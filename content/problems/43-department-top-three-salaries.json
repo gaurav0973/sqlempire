@@ -81,5 +81,24 @@
     "SELECT d.name AS Department, e.name AS Employee, e.salary AS Salary FROM Employee e JOIN Department d ON d.id = e.departmentId WHERE (SELECT COUNT(DISTINCT e2.salary) FROM Employee e2 WHERE e2.departmentId = e.departmentId AND e2.salary > e.salary) < 3"
   ],
   "orderMatters": false,
-  "concepts": ["DENSE_RANK", "PARTITION BY", "CTE"]
+  "concepts": ["DENSE_RANK", "PARTITION BY", "CTE"],
+  "lessons": [
+    {
+      "title": "Top three per department, not overall",
+      "body": "The ranking restarts inside each department. A high earner is someone among the three highest different salaries in their own department. Sorting the whole table and taking three rows would give the wrong answer, because it ignores departments."
+    },
+    {
+      "title": "PARTITION BY ranks inside each group",
+      "body": "A window function with PARTITION BY computes its result separately for each department, without collapsing the rows. ORDER BY salary DESC says the highest salary comes first. The rank is written beside each row, so it can be filtered afterwards.",
+      "example": "DENSE_RANK() OVER (\n  PARTITION BY departmentId\n  ORDER BY salary DESC\n) AS rk"
+    },
+    {
+      "title": "DENSE_RANK versus RANK",
+      "body": "Two people can have the same salary. DENSE_RANK gives them the same rank and the next salary gets the next number (1, 1, 2, 3). RANK would skip numbers after a tie (1, 1, 3). The problem asks for the top three different salaries, which is exactly what DENSE_RANK counts."
+    },
+    {
+      "title": "Filter the ranks, then join the department name",
+      "body": "Put the ranking in a CTE, keep rk <= 3, and join Department on the id to get the department name. A correlated subquery reaches the same answer: count the distinct higher salaries in the same department, and keep the employee when that count is below 3."
+    }
+  ]
 }

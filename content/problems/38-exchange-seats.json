@@ -48,5 +48,24 @@
     "SELECT id, CASE WHEN id % 2 = 1 THEN COALESCE(LEAD(student) OVER (ORDER BY id), student) ELSE LAG(student) OVER (ORDER BY id) END AS student FROM Seat ORDER BY id"
   ],
   "orderMatters": true,
-  "concepts": ["CASE", "scalar subquery", "ORDER BY"]
+  "concepts": ["CASE", "scalar subquery", "ORDER BY"],
+  "lessons": [
+    {
+      "title": "Pairs are an odd id and the even id after it",
+      "body": "Seats pair up as (1, 2), (3, 4), (5, 6). In each pair the odd id swaps with the even one. The student in seat 1 moves to seat 2, and the student in seat 2 moves to seat 1."
+    },
+    {
+      "title": "Odd or even with %",
+      "body": "id % 2 is the remainder after dividing by 2: 1 for odd ids and 0 for even ones. An odd seat moves up by one (id + 1) and an even seat moves down by one (id - 1). Instead of moving students, we change the id each student is shown with."
+    },
+    {
+      "title": "The last seat of an odd row",
+      "body": "With an odd number of students, the last student has an odd id but no even neighbour, so they stay where they are. The total number of seats is (SELECT COUNT(*) FROM Seat), a scalar subquery. If an odd id equals that count, keep it."
+    },
+    {
+      "title": "CASE picks the rule, ORDER BY puts the seats in order",
+      "body": "CASE WHEN checks the three situations in order and returns the new id. After the ids are swapped the rows are out of order, so ORDER BY id puts the seats back in sequence. A window version does the same with LEAD and LAG: take the student from the next row (odd ids) or the previous row (even ids).",
+      "example": "SELECT CASE\n         WHEN id % 2 = 1 AND id = (SELECT COUNT(*) FROM Seat) THEN id\n         WHEN id % 2 = 1 THEN id + 1\n         ELSE id - 1\n       END AS id, student\nFROM Seat\nORDER BY id;"
+    }
+  ]
 }

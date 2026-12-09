@@ -47,5 +47,21 @@
     "SELECT user_id, CONCAT(UPPER(SUBSTRING(name, 1, 1)), LOWER(SUBSTRING(name, 2))) AS name FROM Users ORDER BY user_id"
   ],
   "orderMatters": true,
-  "concepts": ["SUBSTR", "UPPER", "LOWER", "||"]
+  "concepts": ["SUBSTR", "UPPER", "LOWER", "||"],
+  "lessons": [
+    {
+      "title": "A string is a sequence of characters",
+      "body": "Text values can be taken apart and put back together. A string function takes a piece of text and returns another value computed from it, once per row."
+    },
+    {
+      "title": "UPPER, LOWER and SUBSTR",
+      "body": "UPPER(x) makes every letter capital and LOWER(x) makes every letter small. SUBSTR(x, start, length) cuts a piece out: SUBSTR(name, 1, 1) is the first letter, and SUBSTR(name, 2) is everything from the second letter to the end.",
+      "example": "SELECT UPPER(SUBSTR(name, 1, 1)),\n       LOWER(SUBSTR(name, 2))\nFROM Users"
+    },
+    {
+      "title": "Join the pieces",
+      "body": "The two pieces are glued with ||, the concatenation operator in SQLite. In MySQL you write CONCAT(a, b) instead. Capital first letter plus lowercase rest gives the fixed name. ORDER BY user_id finishes the job.",
+      "example": "SELECT user_id,\n       UPPER(SUBSTR(name, 1, 1)) || LOWER(SUBSTR(name, 2)) AS name\nFROM Users\nORDER BY user_id;"
+    }
+  ]
 }

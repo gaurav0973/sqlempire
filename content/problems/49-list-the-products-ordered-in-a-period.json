@@ -87,5 +87,20 @@
     "SELECT p.product_name, SUM(o.unit) AS unit FROM Orders o JOIN Products p ON p.product_id = o.product_id WHERE strftime('%Y-%m', o.order_date) = '2020-02' GROUP BY p.product_id, p.product_name HAVING SUM(o.unit) >= 100"
   ],
   "orderMatters": false,
-  "concepts": ["WHERE", "GROUP BY", "HAVING", "SUM"]
+  "concepts": ["WHERE", "GROUP BY", "HAVING", "SUM"],
+  "lessons": [
+    {
+      "title": "Names are in another table",
+      "body": "Orders knows the product by id and the units ordered. The name is in Products. Join them on product_id so each order row also carries the product's name."
+    },
+    {
+      "title": "Filter to the month, then sum per product",
+      "body": "WHERE order_date BETWEEN '2020-02-01' AND '2020-02-29' keeps only February orders. Then GROUP BY product and SUM(unit) gives each product's total units in that month. The filter has to come first so units from other months are not counted."
+    },
+    {
+      "title": "HAVING keeps products with at least 100 units",
+      "body": "The total exists only after grouping, so the test on it belongs to HAVING, not WHERE. HAVING SUM(unit) >= 100 removes the products that did not reach 100 units.",
+      "example": "SELECT p.product_name, SUM(o.unit) AS unit\nFROM Orders o JOIN Products p ON p.product_id = o.product_id\nWHERE o.order_date BETWEEN '2020-02-01' AND '2020-02-29'\nGROUP BY p.product_id, p.product_name\nHAVING SUM(o.unit) >= 100;"
+    }
+  ]
 }

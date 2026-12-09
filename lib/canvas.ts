@@ -43,4 +43,20 @@ export const CANVAS_SLUGS: ReadonlySet<string> = new Set([
   "product-price-at-a-given-date",
   "last-person-to-fit-in-the-bus",
   "count-salary-categories",
+  // Subqueries
+  "employees-whose-manager-left-the-company",
+  "exchange-seats",
+  "movie-rating",
+  "restaurant-growth",
+  "friend-requests-ii-who-has-the-most-friends",
+  "investments-in-2016",
+  "department-top-three-salaries",
+  // Advanced string functions, regex and clauses
+  "fix-names-in-a-table",
+  "patients-with-a-condition",
+  "delete-duplicate-emails",
+  "second-highest-salary",
+  "group-sold-products-by-the-date",
+  "list-the-products-ordered-in-a-period",
+  "find-users-with-valid-e-mails",
 ]);

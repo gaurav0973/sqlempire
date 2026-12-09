@@ -194,6 +194,8 @@ export function buildFlow(stages: Stage[], tables: FlowInputTable[]): Flow {
   let cur: FlowCard | null = null;
   /** The result card of each part of a UNION, in order. */
   const partCards: FlowCard[] = [];
+  /** The latest inner-query card, for a SELECT that has no FROM and reads only from it. */
+  let sideCard: FlowCard | null = null;
   const rowRef = (card: FlowCard | null, i: number): RowRef[] =>
     card && i < card.rows.length ? [{ card: card.id, row: i }] : [];
 
@@ -265,6 +267,7 @@ export function buildFlow(stages: Stage[], tables: FlowInputTable[]): Flow {
         add(made);
         if (stage.kind === "subquery" && /^Part \d+ result$/.test(stage.title ?? ""))
           partCards.push(made);
+        if (stage.kind === "subquery") sideCard = made;
         if (stage.kind !== "union") cur = before;
         break;
       }
@@ -461,7 +464,9 @@ export function buildFlow(stages: Stage[], tables: FlowInputTable[]): Flow {
           tone: input?.tone ?? OUTPUT_TONE,
           aggregateColumns: stage.aggregateColumns,
           from: (i) => {
-            if (!linkable || !input) return [];
+            // No FROM: the value comes from an inner query, so link to that.
+            if (!input) return sideCard ? rowRef(sideCard, 0) : [];
+            if (!linkable) return [];
             const src = stage.rowSource[i];
             if (src === undefined) return [];
             if (grouped)

@@ -52,5 +52,24 @@
     "SELECT * FROM Patients WHERE conditions REGEXP '(^| )DIAB1'"
   ],
   "orderMatters": false,
-  "concepts": ["LIKE", "%", "REGEXP"]
+  "concepts": ["LIKE", "%", "REGEXP"],
+  "lessons": [
+    {
+      "title": "Conditions are words in one string",
+      "body": "conditions holds several codes separated by spaces, such as 'ACNE DIAB100'. We are looking for a code that starts with DIAB1. We cannot use equality, because the code is just a piece of a longer string."
+    },
+    {
+      "title": "LIKE matches patterns",
+      "body": "LIKE compares text to a pattern. % stands for any run of characters, including none. 'DIAB1%' matches text that starts with DIAB1. '% DIAB1%' matches text with a space and then DIAB1 anywhere inside.",
+      "example": "WHERE conditions LIKE 'DIAB1%'\n   OR conditions LIKE '% DIAB1%'"
+    },
+    {
+      "title": "Why the space matters",
+      "body": "A code can be the first word (no space before it) or come after another word (a space before it). Searching for just '%DIAB1%' would also match DIAB1 buried inside a longer word, such as XDIAB10, which must not count. Requiring the start of the text or a space keeps it to the start of a word."
+    },
+    {
+      "title": "REGEXP says the same in one pattern",
+      "body": "A regular expression describes the pattern more precisely. '(^| )DIAB1' means: at the start of the text, or after a space, then DIAB1. The ^ marks the start, and | means or. It does the same job as the two LIKE conditions."
+    }
+  ]
 }

@@ -107,5 +107,24 @@
     "SELECT * FROM (SELECT u.name AS results FROM MovieRating r JOIN Users u ON u.user_id = r.user_id GROUP BY u.user_id, u.name ORDER BY COUNT(*) DESC, u.name LIMIT 1) UNION ALL SELECT * FROM (SELECT m.title FROM MovieRating r JOIN Movies m ON m.movie_id = r.movie_id WHERE r.created_at BETWEEN '2020-02-01' AND '2020-02-29' GROUP BY m.movie_id, m.title ORDER BY AVG(r.rating) DESC, m.title LIMIT 1)"
   ],
   "orderMatters": true,
-  "concepts": ["UNION ALL", "GROUP BY", "ORDER BY", "LIMIT"]
+  "concepts": ["UNION ALL", "GROUP BY", "ORDER BY", "LIMIT"],
+  "lessons": [
+    {
+      "title": "Two answers in one column",
+      "body": "The result has two rows in one column, called results: first a user's name, then a movie's title. They answer two unrelated questions, so you write two small queries and stack them with UNION ALL."
+    },
+    {
+      "title": "The user who rated the most movies",
+      "body": "Join MovieRating to Users and group by user. COUNT(*) is the number of ratings per user. Sort by that count from highest to lowest, break ties by name, and LIMIT 1 keeps the winner.",
+      "example": "SELECT u.name AS results\nFROM MovieRating r JOIN Users u ON u.user_id = r.user_id\nGROUP BY u.user_id, u.name\nORDER BY COUNT(*) DESC, u.name\nLIMIT 1"
+    },
+    {
+      "title": "The best movie in February 2020",
+      "body": "Filter the ratings to February 2020 with BETWEEN '2020-02-01' AND '2020-02-29', group by movie, and sort by AVG(rating) from highest to lowest, with the title breaking ties. Again LIMIT 1 keeps just the top row."
+    },
+    {
+      "title": "Wrap each part so UNION ALL can stack them",
+      "body": "ORDER BY and LIMIT apply to a whole query, so to use them inside one part of a UNION you put that part in parentheses as a subquery: SELECT * FROM (...). Then UNION ALL stacks the two one-row results into the two rows the problem asks for, in order."
+    }
+  ]
 }

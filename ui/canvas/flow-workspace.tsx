@@ -260,11 +260,15 @@ export function FlowWorkspace({ problem, nav }: { problem: Problem; nav: Problem
                 columns={play.final.columns}
                 rows={play.final.rows}
                 truncated={play.final.truncated}
-                caption="Query result"
+                caption={problem.kind === "mutation" ? "Table after the DELETE" : "Query result"}
                 testId="results-table"
               />
             ) : (
-              <p className="text-ink-muted text-sm">Your query&apos;s result shows up here.</p>
+              <p className="text-ink-muted text-sm">
+                {problem.kind === "mutation"
+                  ? "The table after your statement shows up here."
+                  : "Your query's result shows up here."}
+              </p>
             )}
           </TabPanel>
           <TabPanel
@@ -335,7 +339,10 @@ export function FlowWorkspace({ problem, nav }: { problem: Problem; nav: Problem
               />
             ),
           },
-          editor: { title: "Query", children: editorPanel },
+          editor: {
+            title: problem.kind === "mutation" ? "Statement" : "Query",
+            children: editorPanel,
+          },
         }}
       />
     </div>

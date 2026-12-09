@@ -51,5 +51,24 @@
   ],
   "solutions": ["SELECT * FROM Users WHERE mail REGEXP '^[a-zA-Z][a-zA-Z0-9_.-]*@leetcode\\.com$'"],
   "orderMatters": false,
-  "concepts": ["REGEXP", "anchors"]
+  "concepts": ["REGEXP", "anchors"],
+  "lessons": [
+    {
+      "title": "Rules about the shape of a text",
+      "body": "A valid mail has a prefix that starts with a letter and uses only certain characters, followed by exactly @leetcode.com. That is a rule about the shape of the whole string, more than LIKE can express."
+    },
+    {
+      "title": "A regular expression describes a shape",
+      "body": "REGEXP tests whether a text matches a pattern. Reading the pattern from left to right: ^ is the start of the text, [a-zA-Z] is one letter, then [a-zA-Z0-9_.-]* is any number of letters, digits, underscore, period or dash. The * means zero or more of the thing before it.",
+      "example": "'^[a-zA-Z][a-zA-Z0-9_.-]*@leetcode\\.com$'"
+    },
+    {
+      "title": "Escape the dot, anchor the end",
+      "body": "In a pattern a plain . means any character, so a literal period is written \\. . The $ at the end means the text must finish there, so nothing can follow .com. Without the ^ and $ the pattern could match in the middle of a longer string."
+    },
+    {
+      "title": "WHERE keeps the valid ones",
+      "body": "WHERE mail REGEXP pattern keeps the rows whose mail matches the whole pattern. Rows that start with a digit, contain a forbidden character or use another domain are dropped. The syntax REGEXP works in both MySQL and here."
+    }
+  ]
 }

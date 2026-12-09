@@ -59,5 +59,24 @@
     "SELECT ROUND(SUM(tiv_2016), 2) AS tiv_2016 FROM Insurance WHERE tiv_2015 IN (SELECT tiv_2015 FROM Insurance GROUP BY tiv_2015 HAVING COUNT(*) > 1) AND (lat, lon) IN (SELECT lat, lon FROM Insurance GROUP BY lat, lon HAVING COUNT(*) = 1)"
   ],
   "orderMatters": false,
-  "concepts": ["window functions", "PARTITION BY", "IN"]
+  "concepts": ["window functions", "PARTITION BY", "IN"],
+  "lessons": [
+    {
+      "title": "Two separate conditions on every policyholder",
+      "body": "A policy counts only if both are true: its tiv_2015 is shared with at least one other policyholder, and its city (the pair lat, lon) is not shared with anyone else. Each condition needs facts about other rows, so it needs a subquery or a window function."
+    },
+    {
+      "title": "Find shared values with GROUP BY and HAVING",
+      "body": "Group by tiv_2015 and keep the groups with HAVING COUNT(*) > 1: those are the values that appear more than once. The same for a city: group by (lat, lon) and keep HAVING COUNT(*) = 1 for the ones that appear exactly once.",
+      "example": "SELECT tiv_2015 FROM Insurance\nGROUP BY tiv_2015 HAVING COUNT(*) > 1"
+    },
+    {
+      "title": "IN keeps the rows that match both lists",
+      "body": "WHERE tiv_2015 IN (shared values) AND (lat, lon) IN (unique cities) keeps only the policies that qualify on both counts. A pair of columns can be compared against a list of pairs in the same way as a single column."
+    },
+    {
+      "title": "Add it up and round",
+      "body": "SUM(tiv_2016) adds the 2016 values of the qualifying policies, and ROUND(x, 2) keeps two decimals. A window version asks the same question differently: COUNT(*) OVER (PARTITION BY tiv_2015) puts, on every row, how many rows share its tiv_2015, so it can be filtered directly."
+    }
+  ]
 }

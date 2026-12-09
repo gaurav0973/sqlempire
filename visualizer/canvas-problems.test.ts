@@ -18,8 +18,13 @@ describe("canvas problems", () => {
         rows: t.rows,
       }));
       const SQL = await initSqlJs();
-      for (const sql of [p.starterQuery, ...p.solutions]) {
-        const session = new LevelSession(SQL, p.tables, { kind: "query" });
+      const mode =
+        p.kind === "mutation"
+          ? ({ kind: "mutation", checkQuery: p.checkQuery! } as const)
+          : ({ kind: "query" } as const);
+      // A DELETE problem starts from an unfinished statement, so only its solutions must draw.
+      for (const sql of p.kind === "mutation" ? p.solutions : [p.starterQuery, ...p.solutions]) {
+        const session = new LevelSession(SQL, p.tables, mode);
         const out = session.visualize(sql);
         session.close();
         expect(out.ok, sql).toBe(true);
