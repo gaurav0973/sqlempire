@@ -1,0 +1,96 @@
+{
+  "id": 2,
+  "slug": "where",
+  "title": "WHERE: keeping only the rows you want",
+  "summary": "Ask a yes or no question of every row and keep the ones that say yes.",
+  "covers": ["WHERE", "AND", "OR", "<>", ">=", "BETWEEN"],
+  "intro": [
+    {
+      "title": "WHERE asks a question of every row",
+      "body": "SELECT chooses columns. WHERE chooses rows. For every row in the table SQL asks the question you wrote, and keeps the row only when the answer is yes. Rows that answer no are dropped before anything is shown.\n\nWatch the canvas: the rows that fail are struck through where they sit, with a removed label, and the next table holds only the rows that stayed.",
+      "example": "SELECT name\nFROM Pets\nWHERE age > 3;"
+    },
+    {
+      "title": "Comparing a column with a value",
+      "body": "A question compares a column with a value: = (equal), <> (not equal), < , > , <= and >= . Numbers are written as they are. Text goes in single quotes, and the case must match: 'dog' is not 'Dog'.",
+      "example": "WHERE species = 'dog'\nWHERE age >= 4\nWHERE species <> 'fish'"
+    },
+    {
+      "title": "AND, OR and NOT combine questions",
+      "body": "AND keeps a row only if both questions are yes. OR keeps it if at least one is. NOT flips an answer. When you mix AND and OR, use parentheses so it is clear what goes together: AND binds tighter, so a OR b AND c means a OR (b AND c).",
+      "example": "WHERE species = 'dog' AND age > 3\nWHERE species = 'cat' OR age < 3"
+    },
+    {
+      "title": "WHERE runs before SELECT",
+      "body": "SQL filters the rows first and picks the columns afterwards. That means you can filter on a column you do not show: SELECT name FROM Pets WHERE age > 3 shows only names, but the age test still ran on every row."
+    }
+  ],
+  "tables": [
+    {
+      "name": "Pets",
+      "description": "One row per pet.",
+      "columns": [
+        {
+          "name": "pet_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "species",
+          "type": "TEXT"
+        },
+        {
+          "name": "age",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [1, "Rex", "dog", 5],
+        [2, "Mia", "cat", 3],
+        [3, "Bolt", "dog", 2],
+        [4, "Luna", "cat", 7],
+        [5, "Nemo", "fish", 1],
+        [6, "Coco", "parrot", 4],
+        [7, "Max", "dog", 9],
+        [8, "Kiwi", "parrot", 2]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Pets;",
+  "tasks": [
+    {
+      "prompt": "Show the names of the pets older than 3.",
+      "hint": "WHERE age > 3",
+      "solution": "SELECT name FROM Pets WHERE age > 3",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the name and age of every dog.",
+      "hint": "Text values go in single quotes: 'dog'.",
+      "solution": "SELECT name, age FROM Pets WHERE species = 'dog'",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the names of the dogs that are older than 3.",
+      "hint": "Two questions that must both be yes: join them with AND.",
+      "solution": "SELECT name FROM Pets WHERE species = 'dog' AND age > 3",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the names of the pets that are cats or are younger than 3.",
+      "hint": "Either question is enough: join them with OR.",
+      "solution": "SELECT name FROM Pets WHERE species = 'cat' OR age < 3",
+      "checkColumnNames": true
+    }
+  ],
+  "practice": [
+    "recyclable-and-low-fat-products",
+    "big-countries",
+    "invalid-tweets",
+    "not-boring-movies"
+  ]
+}

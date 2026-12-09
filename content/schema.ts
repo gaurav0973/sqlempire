@@ -168,3 +168,48 @@ export type ProblemSummary = Pick<
 >;
 
 export const leetcodeUrl = (slug: string) => `https://leetcode.com/problems/${slug}/`;
+
+/** One short piece of teaching inside a lesson: a title, paragraphs, and an optional SQL example. */
+const LessonSectionSchema = z.object({
+  title: z.string().min(3),
+  /** Paragraphs separated by blank lines. */
+  body: z.string().min(40),
+  example: z.string().optional(),
+});
+
+/**
+ * A Learn lesson: a concept taught on a tiny sample database, with a live canvas and a few tasks.
+ * Lessons are read in order; every problem stays open regardless.
+ */
+export const LessonSchema = z.object({
+  /** Position in the Learn track, starting at 1. */
+  id: z.number().int().min(1),
+  slug: z.string().regex(/^[a-z0-9-]+$/),
+  title: z.string().min(3).max(80),
+  /** One sentence for the lesson list. */
+  summary: z.string().min(10).max(160),
+  /** Concept names as problems spell them (`Problem.concepts`), used to link problems to this lesson. */
+  covers: z.array(z.string().min(1)).min(1),
+  intro: z.array(LessonSectionSchema).min(2).max(8),
+  tables: z.array(TableSchema).min(1),
+  /** What the editor starts with; it must run and draw. */
+  starterQuery: z.string().min(5),
+  /** Small exercises, each checked against its own solution. */
+  tasks: z
+    .array(
+      z.object({
+        prompt: z.string().min(10),
+        hint: z.string().min(5).optional(),
+        solution: z.string().min(5),
+        orderMatters: z.boolean().optional(),
+        checkColumnNames: z.boolean().optional(),
+      }),
+    )
+    .min(1)
+    .max(6),
+  /** Problem slugs to practise this on, in the order to try them. */
+  practice: z.array(z.string()).max(8),
+});
+export type Lesson = z.infer<typeof LessonSchema>;
+
+export type LessonSummary = Pick<Lesson, "id" | "slug" | "title" | "summary" | "covers">;

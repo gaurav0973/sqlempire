@@ -10,6 +10,18 @@ import { useProgress } from "./use-progress";
 
 export type OutputTab = "visualize" | "results" | "feedback";
 
+/**
+ * What the store needs from a problem. A Learn lesson supplies the same shape (with a slug that starts
+ * with "learn:"), so one store drives both.
+ */
+export type Playable = Pick<
+  Problem,
+  "slug" | "tables" | "kind" | "checkQuery" | "solutions" | "orderMatters" | "checkColumnNames"
+>;
+
+/** Lesson queries are not saved as problem progress. */
+export const isLessonSlug = (slug: string) => slug.startsWith("learn:");
+
 interface PlayState {
   slug: string | null;
   sql: string;
@@ -31,22 +43,22 @@ interface PlayState {
   /** Live preview: why the picture is not following the editor right now (half-typed SQL, etc.). */
   previewNote: string | null;
 
-  init: (problem: Problem, sql: string) => void;
+  init: (problem: Playable, sql: string) => void;
   setSql: (sql: string) => void;
   setTab: (t: OutputTab) => void;
   setHighlight: (r: Range | null) => void;
-  run: (problem: Problem) => Promise<void>;
+  run: (problem: Playable) => Promise<void>;
   /** Re-draw the visualization for the current SQL without checking it. Keeps the last good picture. */
   preview: () => Promise<void>;
-  submit: (problem: Problem) => Promise<void>;
+  submit: (problem: Playable) => Promise<void>;
   dismissSolved: () => void;
 }
 
-const schemaOf = (p: Problem): SchemaInfo => ({
+const schemaOf = (p: Playable): SchemaInfo => ({
   tables: p.tables.map((t) => ({ name: t.name, columns: t.columns.map((c) => c.name) })),
 });
 
-const spec = (p: Problem) => ({
+const spec = (p: Playable) => ({
   solutions: p.solutions,
   orderMatters: p.orderMatters,
   checkColumnNames: p.checkColumnNames,
@@ -99,7 +111,7 @@ export const usePlay = create<PlayState>((set, get) => ({
   setSql(sql) {
     set({ sql, looksRight: false });
     const slug = get().slug;
-    if (slug !== null) useProgress.getState().saveQuery(slug, sql);
+    if (slug !== null && !isLessonSlug(slug)) useProgress.getState().saveQuery(slug, sql);
   },
   setTab: (tab) => set({ tab }),
   setHighlight: (highlight) => set({ highlight }),

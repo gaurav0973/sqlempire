@@ -16,6 +16,7 @@ export function SiteHeader({ total }: { total: number }) {
     return () => removeEventListener("scroll", on);
   }, []);
   const onProblems = path?.startsWith("/problems");
+  const onLearn = path?.startsWith("/learn");
   return (
     <header
       className={`sticky top-0 z-50 transition-[backdrop-filter,background] duration-300 ${scrolled ? "bg-background/60 backdrop-blur-md" : "bg-transparent"}`}
@@ -32,11 +33,18 @@ export function SiteHeader({ total }: { total: number }) {
           SQL Empire
         </Link>
         <Link
+          href="/learn"
+          aria-current={path === "/learn" ? "page" : undefined}
+          className={`hover:text-brand text-sm transition-colors duration-200 ${onLearn ? "text-foreground" : "text-ink-muted"}`}
+        >
+          Learn
+        </Link>
+        <Link
           href="/problems"
           aria-current={path === "/problems" ? "page" : undefined}
           className={`hover:text-brand text-sm transition-colors duration-200 ${onProblems ? "text-foreground" : "text-ink-muted"}`}
         >
-          Problems
+          Practice
         </Link>
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <ProgressStatus total={total} />
