@@ -93,5 +93,25 @@
     "SELECT s.student_id, s.student_name, sub.subject_name, COUNT(e.subject_name) AS attended_exams FROM Students s CROSS JOIN Subjects sub LEFT JOIN Examinations e ON e.student_id = s.student_id AND e.subject_name = sub.subject_name GROUP BY s.student_id, s.student_name, sub.subject_name ORDER BY s.student_id, sub.subject_name"
   ],
   "orderMatters": true,
-  "concepts": ["CROSS JOIN", "LEFT JOIN", "COUNT"]
+  "concepts": ["CROSS JOIN", "LEFT JOIN", "COUNT"],
+  "lessons": [
+    {
+      "title": "Every pair, even the empty ones",
+      "body": "The report needs a row for every student and every subject, even when the student never sat that exam. Examinations alone cannot give that: it only records exams that happened. The full list of pairs has to be built from Students and Subjects first."
+    },
+    {
+      "title": "CROSS JOIN pairs everything with everything",
+      "body": "A CROSS JOIN has no ON condition. It pairs each student with every subject, so 4 students and 3 subjects give 12 rows. It is rarely what you want by accident, but here it is exactly the grid we need.",
+      "example": "SELECT s.student_id, sub.subject_name\nFROM Students s\nCROSS JOIN Subjects sub;"
+    },
+    {
+      "title": "LEFT JOIN brings in the attempts",
+      "body": "Now LEFT JOIN Examinations onto that grid, matching on both student_id and subject_name. A pair with attempts matches several rows (one per attempt). A pair with none keeps its row with NULLs on the right.\n\nBoth parts of the match go in ON. If you filtered in WHERE instead, the empty pairs would be removed."
+    },
+    {
+      "title": "COUNT of a column ignores NULL",
+      "body": "COUNT(*) counts rows, which would give 1 even for a pair with no attempts, because its row is still there. COUNT(e.subject_name) counts only non-NULL values, so empty pairs give 0 and the others give their number of attempts.\n\nGROUP BY student and subject then collapses each pair into one row, and ORDER BY sorts the final result.",
+      "example": "SELECT s.student_id, s.student_name, sub.subject_name,\n       COUNT(e.subject_name) AS attended_exams\nFROM Students s\nCROSS JOIN Subjects sub\nLEFT JOIN Examinations e\n  ON e.student_id = s.student_id AND e.subject_name = sub.subject_name\nGROUP BY s.student_id, s.student_name, sub.subject_name\nORDER BY s.student_id, sub.subject_name;"
+    }
+  ]
 }

@@ -9,6 +9,13 @@ export const CANVAS_SLUGS: ReadonlySet<string> = new Set([
   "big-countries",
   "article-views-i",
   "invalid-tweets",
-  // Basic joins (so far)
+  // Basic joins
+  "replace-employee-id-with-the-unique-identifier",
+  "product-sales-analysis-i",
   "customer-who-visited-but-did-not-make-any-transactions",
+  "rising-temperature",
+  "average-time-of-process-per-machine",
+  "employee-bonus",
+  "students-and-examinations",
+  "managers-with-at-least-5-direct-reports",
 ]);

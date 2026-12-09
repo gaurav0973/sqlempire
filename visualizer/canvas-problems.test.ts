@@ -26,6 +26,9 @@ describe("canvas problems", () => {
         if (!out.ok || !out.viz.supported) throw new Error(`unsupported: ${sql}`);
         const flow = buildFlow(out.viz.stages, inputs);
         expect(flow.finalId, sql).toBeTruthy();
+        // A plain table in FROM is an input card, not a second copy of it.
+        for (const st of flow.steps.filter((x) => x.clause === "FROM"))
+          expect(st.uses.length, `${sql}: FROM uses an input`).toBeGreaterThan(0);
         const final = flow.cards.find((c) => c.id === flow.finalId)!;
         expect(final.rows.length, sql).toBeGreaterThan(0);
         // Every output row must trace back to a source row.

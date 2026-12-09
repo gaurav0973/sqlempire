@@ -61,5 +61,25 @@
     "SELECT name FROM Employee WHERE id IN (SELECT managerId FROM Employee GROUP BY managerId HAVING COUNT(*) >= 5)"
   ],
   "orderMatters": false,
-  "concepts": ["self join", "GROUP BY", "HAVING"]
+  "concepts": ["self join", "GROUP BY", "HAVING"],
+  "lessons": [
+    {
+      "title": "A column that points at the same table",
+      "body": "Employee has a managerId column holding the id of another employee in the same table. So the table describes a hierarchy by pointing at itself. A manager is simply an employee whose id appears in someone's managerId."
+    },
+    {
+      "title": "Self join: match each report to their manager",
+      "body": "Join Employee to itself: m plays the manager and e plays the report, matched where e.managerId = m.id. Each report becomes one wide row that also holds their manager's details.\n\nA manager with five reports appears in five of those rows.",
+      "example": "FROM Employee m\nJOIN Employee e ON e.managerId = m.id"
+    },
+    {
+      "title": "GROUP BY and COUNT: reports per manager",
+      "body": "Group the joined rows by manager (m.id, m.name). Each group is one manager together with all their reports, and COUNT(*) is the number of reports. The canvas shows the groups as coloured bands."
+    },
+    {
+      "title": "HAVING filters groups, WHERE filters rows",
+      "body": "WHERE runs before grouping, so it cannot see COUNT(*). To keep only managers with five or more reports, use HAVING, which runs after the groups exist.",
+      "example": "SELECT m.name\nFROM Employee m\nJOIN Employee e ON e.managerId = m.id\nGROUP BY m.id, m.name\nHAVING COUNT(*) >= 5;"
+    }
+  ]
 }

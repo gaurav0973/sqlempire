@@ -53,5 +53,25 @@
     "SELECT w.id FROM Weather w JOIN Weather y ON DATEDIFF(w.recordDate, y.recordDate) = 1 WHERE w.temperature > y.temperature"
   ],
   "orderMatters": false,
-  "concepts": ["self join", "DATE", "DATEDIFF"]
+  "concepts": ["self join", "DATE", "DATEDIFF"],
+  "lessons": [
+    {
+      "title": "Comparing a row with another row of the same table",
+      "body": "The question compares a day with the day before it. Both days live in the same table, Weather, in different rows. SQL compares columns of one row, so to compare two rows you first need them side by side in one wide row."
+    },
+    {
+      "title": "A self join uses the table twice",
+      "body": "Join Weather to itself, giving each copy its own alias: w for today and y for yesterday. They are two views of the same table, and aliases are what keep them apart.\n\nThe ON condition decides which row plays yesterday for each today: the one whose date is one day earlier.",
+      "example": "FROM Weather w\nJOIN Weather y ON y.recordDate = DATE(w.recordDate, '-1 day')"
+    },
+    {
+      "title": "Dates are not plain numbers",
+      "body": "You cannot subtract one from a date and trust the answer, because months differ in length. Use a date function. In SQLite, DATE(d, '-1 day') gives the previous calendar day, and in MySQL DATEDIFF(a, b) returns the number of days between two dates. Both work here.\n\nMatching on exactly one day also handles the rule that a missing day does not count: with no row for yesterday, today finds no partner and is dropped."
+    },
+    {
+      "title": "Then filter the pairs",
+      "body": "Once each day sits beside its previous day, an ordinary WHERE finishes the job: keep the pairs where today's temperature is higher than yesterday's, and return today's id.",
+      "example": "SELECT w.id\nFROM Weather w\nJOIN Weather y ON y.recordDate = DATE(w.recordDate, '-1 day')\nWHERE w.temperature > y.temperature;"
+    }
+  ]
 }

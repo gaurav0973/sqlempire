@@ -82,5 +82,21 @@
     "SELECT p.product_name, s.year, s.price FROM Sales s JOIN Product p ON p.product_id = s.product_id"
   ],
   "orderMatters": false,
-  "concepts": ["JOIN", "ON"]
+  "concepts": ["JOIN", "ON"],
+  "lessons": [
+    {
+      "title": "Facts in one table, names in another",
+      "body": "Sales stores what was sold but only the product_id, which is just a number. The readable name lives in Product. Keeping each fact in one place avoids repeating a long name on every sale, and a join puts them back together when you need both."
+    },
+    {
+      "title": "INNER JOIN: only rows that match",
+      "body": "JOIN on its own is an inner join. For each sale it looks for the product with the same product_id and glues the two rows together. Rows that find no partner are dropped.\n\nWatch the canvas: each sale row links to exactly one product row, and the joined table has one row per sale.",
+      "example": "SELECT *\nFROM Sales s\nJOIN Product p ON p.product_id = s.product_id;"
+    },
+    {
+      "title": "SELECT trims the joined table",
+      "body": "After the join every column of both tables is available. SELECT then keeps just the ones asked for: the product name, the year and the price. Prefix a column with its table alias (p.product_name) so there is no doubt where it comes from.",
+      "example": "SELECT p.product_name, s.year, s.price\nFROM Sales s\nJOIN Product p ON p.product_id = s.product_id;"
+    }
+  ]
 }

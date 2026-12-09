@@ -79,5 +79,25 @@
     "SELECT e.name, b.bonus FROM Employee e LEFT JOIN Bonus b ON b.empId = e.empId WHERE b.bonus < 1000 OR b.bonus IS NULL"
   ],
   "orderMatters": false,
-  "concepts": ["LEFT JOIN", "IS NULL"]
+  "concepts": ["LEFT JOIN", "IS NULL"],
+  "lessons": [
+    {
+      "title": "Not everyone has a bonus",
+      "body": "Bonus only has rows for employees who received one. Everyone else is simply absent from that table. The question asks for all employees with a bonus under 1000, and that includes people with no bonus at all."
+    },
+    {
+      "title": "LEFT JOIN keeps the employees without a match",
+      "body": "Start from Employee and LEFT JOIN Bonus on empId. Employees with no bonus row are kept, with NULL in the bonus column. A plain JOIN would have dropped them.",
+      "example": "SELECT e.name, b.bonus\nFROM Employee e\nLEFT JOIN Bonus b ON b.empId = e.empId;"
+    },
+    {
+      "title": "NULL fails a comparison",
+      "body": "For an employee with no bonus, b.bonus is NULL, and NULL < 1000 is neither true nor false but unknown. WHERE keeps only rows that are true, so these employees disappear from b.bonus < 1000.\n\nYou have to ask for them explicitly with IS NULL, and combine the two tests with OR.",
+      "example": "WHERE b.bonus < 1000 OR b.bonus IS NULL"
+    },
+    {
+      "title": "WHERE runs after the join",
+      "body": "The order is: FROM and JOIN build the wide table first, then WHERE filters it, then SELECT trims it. The canvas shows the same order, left to right, so you can see the NULL rows survive the join and then survive the filter only because of IS NULL."
+    }
+  ]
 }

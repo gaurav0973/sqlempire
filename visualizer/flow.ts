@@ -162,12 +162,28 @@ export function buildFlow(stages: Stage[], tables: FlowInputTable[]): Flow {
     if (named) return named;
     // An alias prefixes the columns ("v.visit_id"), so compare the bare names.
     const bare = (cols: string[]) => cols.map((c) => c.split(".").pop()).join(",");
-    return inputs.find(
+    const key = (rows: unknown[][]) =>
+      rows
+        .map((r) => JSON.stringify(r))
+        .sort()
+        .join("\n");
+    const hit = inputs.find(
       (c, i) =>
         c.total === t.rows.length &&
         bare(c.columns) === bare(t.columns) &&
-        JSON.stringify(tables[i]!.rows.slice(0, 3)) === JSON.stringify(t.rows.slice(0, 3)),
+        key(tables[i]!.rows) === key(t.rows),
     );
+    // The engine reads a table in primary-key order, which may differ from the order it was written
+    // in. Show the input in the engine's order so every row link points at the right row.
+    if (
+      hit &&
+      JSON.stringify(hit.rows.map((r) => r.cells)) !==
+        JSON.stringify(t.rows.slice(0, FLOW_MAX_ROWS))
+    ) {
+      hit.rows = t.rows.slice(0, FLOW_MAX_ROWS).map((cells) => ({ cells, from: [] }));
+      hit.sig = sigOf(hit.columns, hit.rows);
+    }
+    return hit;
   };
 
   const cards: FlowCard[] = [];
@@ -275,8 +291,63 @@ export function buildFlow(stages: Stage[], tables: FlowInputTable[]): Flow {
         add(card);
         break;
       }
+      case "having": {
+        // HAVING judges whole groups. The verdict goes on each group's first row, a rejected group is
+        // struck through, and the survivors become a group-level card that SELECT links back to.
+        const input = cur;
+        if (!input?.isGroup) {
+          // No group card to attach to (should not happen): fall back to a plain card.
+          add(
+            mkCard({
+              id: `${id}:having`,
+              kind: "step",
+              clause: stage.clause,
+              title: stage.clause,
+              subtitle: stage.condition,
+              table: stage.output,
+              tone: input?.tone ?? OUTPUT_TONE,
+            }),
+          );
+          break;
+        }
+        const keptBuckets: number[] = [];
+        stage.kept.forEach((k, b) => k && keptBuckets.push(b));
+        const seen = new Set<number>();
+        for (const row of input.rows) {
+          const b = row.bucket ?? 0;
+          const pass = !!stage.kept[b];
+          if (!pass) row.outBy = id;
+          if (!seen.has(b)) {
+            seen.add(b);
+            row.verdict = {
+              by: id,
+              pass,
+              label: pass ? "✓ kept" : "✗ removed",
+              text: stage.condition,
+            };
+          }
+        }
+        const card = mkCard({
+          id: `${id}:having`,
+          kind: "step",
+          clause: stage.clause,
+          title: stage.clause,
+          subtitle: stage.condition,
+          table: stage.output,
+          tone: input.tone,
+          from: (i) =>
+            input.rows
+              .map((r, j) => (r.bucket === keptBuckets[i] ? j : -1))
+              .filter((j) => j >= 0)
+              .slice(0, 12)
+              .map((j) => ({ card: input.id, row: j })),
+        });
+        card.isGroup = true;
+        card.rows.forEach((r, i) => (r.bucket = keptBuckets[i]));
+        add(card);
+        break;
+      }
       case "where":
-      case "having":
       case "distinct":
       case "limit": {
         const input = cur;

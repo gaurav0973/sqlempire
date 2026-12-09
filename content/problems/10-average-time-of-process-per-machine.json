@@ -61,5 +61,25 @@
     "SELECT machine_id, ROUND(SUM(CASE WHEN activity_type = 'end' THEN timestamp ELSE -timestamp END) / COUNT(DISTINCT process_id), 3) AS processing_time FROM Activity GROUP BY machine_id"
   ],
   "orderMatters": false,
-  "concepts": ["self join", "AVG", "ROUND"]
+  "concepts": ["self join", "AVG", "ROUND"],
+  "lessons": [
+    {
+      "title": "Two rows describe one event",
+      "body": "Each process run is stored as two rows in Activity: a start row and an end row, each with a timestamp. The time the process took is end minus start, but those two numbers sit in different rows."
+    },
+    {
+      "title": "A self join brings start and end together",
+      "body": "Join Activity to itself: s is a start row and e is the end row of the same run. The ON condition matches the same machine_id and process_id, and requires e to be an 'end' row. A WHERE then keeps s as the 'start' rows.\n\nNow each run is one wide row holding both timestamps.",
+      "example": "FROM Activity s\nJOIN Activity e\n  ON e.machine_id = s.machine_id\n AND e.process_id = s.process_id\n AND e.activity_type = 'end'\nWHERE s.activity_type = 'start'"
+    },
+    {
+      "title": "Do the arithmetic per run",
+      "body": "With both timestamps in one row, e.timestamp - s.timestamp is the duration of that run. It is computed for every row, one value per process run."
+    },
+    {
+      "title": "AVG and ROUND, one answer per machine",
+      "body": "GROUP BY machine_id gathers all the runs of a machine into one group. AVG of the durations gives the group's average, and ROUND(x, 3) trims it to three decimal places.\n\nThe canvas shows the groups as colour-coded bands, with one output row per machine.",
+      "example": "SELECT s.machine_id,\n       ROUND(AVG(e.timestamp - s.timestamp), 3) AS processing_time\nFROM ... GROUP BY s.machine_id;"
+    }
+  ]
 }
