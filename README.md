@@ -1,5 +1,7 @@
 # SQL Empire
 
+[![CI](https://github.com/gaurav0973/sqlempire/actions/workflows/ci.yml/badge.svg)](https://github.com/gaurav0973/sqlempire/actions/workflows/ci.yml)
+
 The 50 problems of LeetCode's Top SQL 50, each with a visualizer that shows every step your query takes:
 FROM and JOIN, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT, UNION and window functions.
 Everything runs in the browser (SQLite compiled to WebAssembly), with no sign-up and no server.
@@ -25,15 +27,15 @@ npm run dev                  # http://localhost:3000
 
 ## Scripts
 
-| Command                    | What it does                                                                                                                      |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`              | Development server                                                                                                                |
-| `npm run build`            | Validates content, generates the demo, then builds the static site into `out/`                                                    |
-| `npm start`                | Serves `out/` on port 3000                                                                                                        |
-| `npm run content:validate` | Checks every problem file and runs every reference solution (`-- --viz` also reports solutions the visualizer can't step through) |
-| `npm test`                 | Unit tests (Vitest): engine, validator, guard, visualizer, progress store                                                         |
-| `npm run check`            | Content validation, typecheck, lint, format check and unit tests                                                                  |
-| `npm run test:e2e`         | Playwright against the built site (no e2e specs are written yet)                                                                  |
+| Command                    | What it does                                                                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`              | Development server                                                                                                                          |
+| `npm run build`            | Validates content, generates the demo, then builds the static site into `out/`                                                              |
+| `npm start`                | Serves `out/` on port 3000                                                                                                                  |
+| `npm run content:validate` | Checks every problem file and runs every reference solution (`-- --viz` also reports solutions the visualizer can't step through)           |
+| `npm test`                 | Unit tests (Vitest): engine, validator, guard, visualizer, progress store                                                                   |
+| `npm run check`            | Content validation, typecheck, lint, format check and unit tests; CI runs this and the build on every push to `main` and every pull request |
+| `npm run test:e2e`         | Playwright against the built site (no e2e specs are written yet)                                                                            |
 
 ## Architecture
 

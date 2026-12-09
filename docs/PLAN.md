@@ -71,13 +71,14 @@ Done:
    - landing page, problem list and problem workspace;
    - dark and light themes;
    - minimal progress (store v3 with migration).
+7. **CI:** GitHub Actions (`.github/workflows/ci.yml`) runs type generation, `npm run check`, the build and
+   a production dependency audit on every push to `main` and every pull request.
 
 To do:
 
 - **Mobile pass:** check the stacked problem page at phone width (not yet checked in a browser).
 - **E2E tests:** Playwright for open problem → write query → visualize → submit → marked solved. Playwright
   is configured, but there are no specs yet.
-- **CI:** a GitHub Actions workflow running `npm run check` and the build.
 - **Security headers:**
   - `vercel.json` and `public/_headers` with a strict CSP (allowing `wasm-unsafe-eval`);
   - fill in `scripts/postbuild-csp.ts`, currently an empty stub.
