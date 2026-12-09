@@ -27,4 +27,12 @@ export const CANVAS_SLUGS: ReadonlySet<string> = new Set([
   "monthly-transactions-i",
   "immediate-food-delivery-ii",
   "game-play-analysis-iv",
+  // Sorting and grouping
+  "number-of-unique-subjects-taught-by-each-teacher",
+  "user-activity-for-the-past-30-days-i",
+  "product-sales-analysis-iii",
+  "classes-with-at-least-5-students",
+  "find-followers-count",
+  "biggest-single-number",
+  "customers-who-bought-all-products",
 ]);

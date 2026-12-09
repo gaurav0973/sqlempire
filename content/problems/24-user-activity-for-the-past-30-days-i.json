@@ -61,5 +61,20 @@
     "SELECT activity_date AS day, COUNT(DISTINCT user_id) AS active_users FROM Activity WHERE activity_date > DATE('2019-07-27', '-30 days') AND activity_date <= '2019-07-27' GROUP BY activity_date"
   ],
   "orderMatters": false,
-  "concepts": ["BETWEEN", "GROUP BY", "COUNT DISTINCT"]
+  "concepts": ["BETWEEN", "GROUP BY", "COUNT DISTINCT"],
+  "lessons": [
+    {
+      "title": "Filter before you group",
+      "body": "The question only cares about a 30-day window. WHERE runs before GROUP BY, so rows outside the window are removed first and never reach a bucket. Filtering early keeps the groups small and the counts honest."
+    },
+    {
+      "title": "BETWEEN covers a range, ends included",
+      "body": "activity_date BETWEEN '2019-06-28' AND '2019-07-27' is true for both end dates and everything in between. 30 days ending on 2019-07-27 starts on 2019-06-28, because the end date itself counts as one of the 30. Dates written as text in this format compare in the right order."
+    },
+    {
+      "title": "One bucket per day, counting distinct users",
+      "body": "Group by activity_date. A user can do several things in one day, giving several rows, so COUNT(DISTINCT user_id) counts each active user once per day. Days with no activity have no rows, so they never form a bucket, which matches 'only list days with at least one active user'.",
+      "example": "SELECT activity_date AS day,\n       COUNT(DISTINCT user_id) AS active_users\nFROM Activity\nWHERE activity_date BETWEEN '2019-06-28' AND '2019-07-27'\nGROUP BY activity_date;"
+    }
+  ]
 }

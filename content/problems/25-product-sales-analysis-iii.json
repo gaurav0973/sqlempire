@@ -83,5 +83,25 @@
     "SELECT s.product_id, s.year AS first_year, s.quantity, s.price FROM Sales s JOIN (SELECT product_id, MIN(year) AS y FROM Sales GROUP BY product_id) f ON f.product_id = s.product_id AND f.y = s.year"
   ],
   "orderMatters": false,
-  "concepts": ["subquery", "MIN", "IN"]
+  "concepts": ["subquery", "MIN", "IN"],
+  "lessons": [
+    {
+      "title": "Find the first year per product",
+      "body": "MIN(year) grouped by product_id gives the earliest year each product was sold. On its own that query returns one row per product, holding the product and its first year. It does not return the quantities or prices, which live on the individual sales."
+    },
+    {
+      "title": "A subquery is a query used as a value or a list",
+      "body": "A query in parentheses can be used inside another query. This one returns pairs of (product_id, first year). The outer query can then ask: which sales have a (product_id, year) pair that appears in that list?",
+      "example": "(SELECT product_id, MIN(year)\n FROM Sales\n GROUP BY product_id)"
+    },
+    {
+      "title": "IN keeps the sales that match the list",
+      "body": "WHERE (product_id, year) IN (subquery) keeps a sale only when its product and year form one of the first-year pairs. All sales of that product in that year are kept, because every one of them matches the pair. Other years of the same product are dropped.",
+      "example": "SELECT product_id, year AS first_year, quantity, price\nFROM Sales\nWHERE (product_id, year) IN (\n  SELECT product_id, MIN(year) FROM Sales GROUP BY product_id\n);"
+    },
+    {
+      "title": "Same idea with a join",
+      "body": "You can get the same rows by joining Sales to the first-year table on product and year. A join and an IN subquery are two ways of asking the same question. The canvas draws the subquery on its own card, so you can see the list it produces before the filter uses it."
+    }
+  ]
 }

@@ -50,5 +50,20 @@
   ],
   "solutions": ["SELECT class FROM Courses GROUP BY class HAVING COUNT(*) >= 5"],
   "orderMatters": false,
-  "concepts": ["GROUP BY", "HAVING"]
+  "concepts": ["GROUP BY", "HAVING"],
+  "lessons": [
+    {
+      "title": "Group first, then count",
+      "body": "Each row of Courses is one student in one class. GROUP BY class gathers all the students of a class into one bucket, and COUNT(*) is the size of the bucket."
+    },
+    {
+      "title": "WHERE cannot see a count",
+      "body": "WHERE runs before the groups exist, so it can only look at single rows. A condition about the size of a group, such as 'at least five students', has to wait until the groups have been built."
+    },
+    {
+      "title": "HAVING filters whole groups",
+      "body": "HAVING runs after GROUP BY and can use aggregates. HAVING COUNT(*) >= 5 keeps the buckets with five or more rows and discards the rest. On the canvas the small groups are struck through and marked removed.",
+      "example": "SELECT class\nFROM Courses\nGROUP BY class\nHAVING COUNT(*) >= 5;"
+    }
+  ]
 }

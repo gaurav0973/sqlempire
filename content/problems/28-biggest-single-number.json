@@ -35,5 +35,25 @@
     "SELECT MAX(num) AS num FROM (SELECT num FROM MyNumbers GROUP BY num HAVING COUNT(*) = 1)"
   ],
   "orderMatters": false,
-  "concepts": ["HAVING", "subquery in FROM", "MAX"]
+  "concepts": ["HAVING", "subquery in FROM", "MAX"],
+  "lessons": [
+    {
+      "title": "A single number appears exactly once",
+      "body": "To find numbers that appear exactly once you first need to know how many times each number appears. That is a count per value, which is a GROUP BY num with COUNT(*)."
+    },
+    {
+      "title": "HAVING COUNT(*) = 1 keeps the singles",
+      "body": "After grouping by num, each bucket holds all the copies of one value. HAVING COUNT(*) = 1 keeps only the buckets with a single row, which are the single numbers.",
+      "example": "SELECT num\nFROM MyNumbers\nGROUP BY num\nHAVING COUNT(*) = 1"
+    },
+    {
+      "title": "A subquery in FROM is a temporary table",
+      "body": "The query above returns a small table of the single numbers. Put it in parentheses in the FROM clause and the outer query treats it like any other table. Here the outer query takes MAX(num) of it.",
+      "example": "SELECT MAX(num) AS num\nFROM (\n  SELECT num FROM MyNumbers GROUP BY num HAVING COUNT(*) = 1\n);"
+    },
+    {
+      "title": "MAX of nothing is NULL",
+      "body": "If there are no single numbers, the inner table is empty. An aggregate without GROUP BY always returns exactly one row, and MAX of no rows is NULL. That is exactly the 'one row with NULL' the problem asks for, with no special code."
+    }
+  ]
 }

@@ -48,5 +48,21 @@
     "SELECT user_id, COUNT(follower_id) AS followers_count FROM Followers GROUP BY user_id ORDER BY user_id"
   ],
   "orderMatters": true,
-  "concepts": ["GROUP BY", "COUNT", "ORDER BY"]
+  "concepts": ["GROUP BY", "COUNT", "ORDER BY"],
+  "lessons": [
+    {
+      "title": "One row per follow",
+      "body": "Each row of Followers means one person follows one user. The number of followers of a user is therefore the number of rows that have that user_id."
+    },
+    {
+      "title": "Group by the user, count the followers",
+      "body": "GROUP BY user_id makes one bucket per followed user. COUNT(follower_id) counts the followers in each bucket. Naming the result followers_count with AS labels the output column.",
+      "example": "SELECT user_id,\n       COUNT(follower_id) AS followers_count\nFROM Followers\nGROUP BY user_id;"
+    },
+    {
+      "title": "Sort the result",
+      "body": "Grouping gives no promise about order. Add ORDER BY user_id, which sorts the final rows ascending. Sorting is always the last step, after the groups and counts exist.",
+      "example": "... GROUP BY user_id\nORDER BY user_id;"
+    }
+  ]
 }

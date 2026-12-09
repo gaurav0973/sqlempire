@@ -63,5 +63,25 @@
     "SELECT customer_id FROM Customer GROUP BY customer_id HAVING COUNT(DISTINCT product_key) = (SELECT COUNT(*) FROM Product)"
   ],
   "orderMatters": false,
-  "concepts": ["HAVING", "COUNT DISTINCT", "scalar subquery"]
+  "concepts": ["HAVING", "COUNT DISTINCT", "scalar subquery"],
+  "lessons": [
+    {
+      "title": "'All products' means a count that matches",
+      "body": "A customer bought every product when the number of different products they bought equals the number of products that exist. So the problem becomes comparing two counts."
+    },
+    {
+      "title": "Count different products per customer",
+      "body": "A customer can buy the same product more than once, giving duplicate rows. Group by customer_id and use COUNT(DISTINCT product_key) so each product counts once per customer."
+    },
+    {
+      "title": "A scalar subquery gives the total",
+      "body": "The total number of products is one fixed number, the same for every customer. (SELECT COUNT(*) FROM Product) is a subquery that returns that single value, so it can sit on the right-hand side of a comparison.",
+      "example": "(SELECT COUNT(*) FROM Product)"
+    },
+    {
+      "title": "HAVING compares the two",
+      "body": "HAVING runs on each customer's bucket and keeps those whose distinct count equals the total. A customer who missed one product has a smaller count and is removed.",
+      "example": "SELECT customer_id\nFROM Customer\nGROUP BY customer_id\nHAVING COUNT(DISTINCT product_key) = (SELECT COUNT(*) FROM Product);"
+    }
+  ]
 }

@@ -52,5 +52,20 @@
     "SELECT teacher_id, COUNT(DISTINCT subject_id) AS cnt FROM Teacher GROUP BY teacher_id"
   ],
   "orderMatters": false,
-  "concepts": ["GROUP BY", "COUNT DISTINCT"]
+  "concepts": ["GROUP BY", "COUNT DISTINCT"],
+  "lessons": [
+    {
+      "title": "GROUP BY makes one bucket per value",
+      "body": "GROUP BY teacher_id sorts the rows into buckets, one for each distinct teacher. Every aggregate function then runs inside each bucket separately, so the result has one row per teacher instead of one row for the whole table."
+    },
+    {
+      "title": "COUNT counts rows, not different things",
+      "body": "A teacher can teach the same subject in several departments, which gives several rows with the same subject_id. COUNT(subject_id) would count each row, so the same subject would be counted again for every department."
+    },
+    {
+      "title": "COUNT(DISTINCT ...) counts different values",
+      "body": "DISTINCT inside the function removes repeats within the bucket before counting. COUNT(DISTINCT subject_id) is the number of different subjects, which is what the question asks for.\n\nCompare the two on the canvas: the bucket for a teacher with the same subject in two departments counts it once.",
+      "example": "SELECT teacher_id,\n       COUNT(DISTINCT subject_id) AS cnt\nFROM Teacher\nGROUP BY teacher_id;"
+    }
+  ]
 }
