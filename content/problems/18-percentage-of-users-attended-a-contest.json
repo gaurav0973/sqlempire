@@ -77,5 +77,25 @@
     "SELECT contest_id, ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM Users), 2) AS percentage FROM Register GROUP BY contest_id ORDER BY percentage DESC, contest_id"
   ],
   "orderMatters": true,
-  "concepts": ["COUNT", "scalar subquery", "ORDER BY"]
+  "concepts": ["COUNT", "scalar subquery", "ORDER BY"],
+  "lessons": [
+    {
+      "title": "A percentage is a part over a whole",
+      "body": "For each contest, the part is the number of users who registered for it and the whole is the number of all users. The percentage is part / whole * 100. The two numbers come from different tables, so they have to be computed separately."
+    },
+    {
+      "title": "COUNT(*) per contest is the part",
+      "body": "Group Register by contest_id and COUNT(*) counts the registrations in each group. That is the numerator for every contest."
+    },
+    {
+      "title": "A scalar subquery supplies the whole",
+      "body": "The total number of users does not depend on the contest, so it is one fixed number. A subquery in parentheses, (SELECT COUNT(*) FROM Users), runs on its own and returns that single value, which the outer query can then use like any number.\n\nMultiply by 100.0, not 100, so SQLite divides as decimals.",
+      "example": "SELECT contest_id,\n       ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM Users), 2) AS percentage\nFROM Register\nGROUP BY contest_id;"
+    },
+    {
+      "title": "Sort with a tie-breaker",
+      "body": "ORDER BY can list several keys. Sort by percentage from highest to lowest, and when two contests tie, by contest_id ascending. The second key is only used for ties.",
+      "example": "ORDER BY percentage DESC, contest_id"
+    }
+  ]
 }

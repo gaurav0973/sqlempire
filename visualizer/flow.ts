@@ -232,6 +232,9 @@ export function buildFlow(stages: Stage[], tables: FlowInputTable[]): Flow {
       case "cte":
       case "subquery":
       case "union": {
+        // A CTE or an inner query runs on the side: the next clause still reads the table it was
+        // reading before. Only a union's result carries on down the chain.
+        const before = cur as FlowCard | null;
         add(
           mkCard({
             id: `${id}:${stage.kind}`,
@@ -242,6 +245,7 @@ export function buildFlow(stages: Stage[], tables: FlowInputTable[]): Flow {
             tone: OUTPUT_TONE,
           }),
         );
+        if (stage.kind !== "union") cur = before;
         break;
       }
       case "join": {

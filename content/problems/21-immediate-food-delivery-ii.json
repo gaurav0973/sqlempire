@@ -57,5 +57,26 @@
     "WITH firsts AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date) AS rn FROM Delivery) SELECT ROUND(SUM(order_date = customer_pref_delivery_date) * 100.0 / COUNT(*), 2) AS immediate_percentage FROM firsts WHERE rn = 1"
   ],
   "orderMatters": false,
-  "concepts": ["subquery", "MIN", "IN", "AVG"]
+  "concepts": ["subquery", "MIN", "IN", "AVG"],
+  "lessons": [
+    {
+      "title": "Two questions hide in one",
+      "body": "The percentage is over each customer's first order only, but Delivery lists every order. So there are two steps: find the first order of each customer, then measure what share of those were immediate."
+    },
+    {
+      "title": "MIN with GROUP BY finds the first order",
+      "body": "MIN(order_date) per customer_id is that customer's earliest date. Run as its own query, it gives one row per customer: their id and the date of their first order.",
+      "example": "SELECT customer_id, MIN(order_date)\nFROM Delivery\nGROUP BY customer_id"
+    },
+    {
+      "title": "IN keeps rows that match a list",
+      "body": "x IN (subquery) is true when the value appears in the subquery's result. Here the pair (customer_id, order_date) must equal a customer's first-order pair, so only first orders survive the WHERE.",
+      "example": "WHERE (customer_id, order_date) IN (\n  SELECT customer_id, MIN(order_date) FROM Delivery GROUP BY customer_id\n)"
+    },
+    {
+      "title": "Percentage of a true or false test",
+      "body": "An order is immediate when order_date = customer_pref_delivery_date. That test is 1 or 0 per row, so AVG of it is the fraction that are immediate. Multiply by 100 and ROUND to 2 places.",
+      "example": "SELECT ROUND(AVG(order_date = customer_pref_delivery_date) * 100, 2) AS immediate_percentage"
+    }
+  ]
 }

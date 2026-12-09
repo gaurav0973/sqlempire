@@ -56,5 +56,21 @@
     "SELECT * FROM Cinema WHERE id % 2 = 1 AND description <> 'boring' ORDER BY rating DESC"
   ],
   "orderMatters": true,
-  "concepts": ["%", "<>", "ORDER BY DESC"]
+  "concepts": ["%", "<>", "ORDER BY DESC"],
+  "lessons": [
+    {
+      "title": "The remainder operator",
+      "body": "% gives the remainder after dividing. id % 2 is 0 for even numbers and 1 for odd ones, so id % 2 = 1 is a test for 'odd'. The same trick finds multiples of any number: id % 5 = 0."
+    },
+    {
+      "title": "Two conditions, and not equal",
+      "body": "A movie qualifies when its id is odd and its description is not 'boring'. AND keeps a row only when both parts are true. <> means not equal, so description <> 'boring' keeps every description except that exact word.",
+      "example": "SELECT *\nFROM Cinema\nWHERE id % 2 = 1 AND description <> 'boring';"
+    },
+    {
+      "title": "ORDER BY DESC sorts biggest first",
+      "body": "ORDER BY sorts the rows that are left. It goes smallest to biggest unless you add DESC, which flips it. Sorting is the very last step: SQL first filters, then sorts what survived.",
+      "example": "SELECT *\nFROM Cinema\nWHERE id % 2 = 1 AND description <> 'boring'\nORDER BY rating DESC;"
+    }
+  ]
 }

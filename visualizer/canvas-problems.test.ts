@@ -26,9 +26,20 @@ describe("canvas problems", () => {
         if (!out.ok || !out.viz.supported) throw new Error(`unsupported: ${sql}`);
         const flow = buildFlow(out.viz.stages, inputs);
         expect(flow.finalId, sql).toBeTruthy();
-        // A plain table in FROM is an input card, not a second copy of it.
-        for (const st of flow.steps.filter((x) => x.clause === "FROM"))
-          expect(st.uses.length, `${sql}: FROM uses an input`).toBeGreaterThan(0);
+        // A FROM reads an input card, or builds its own card (a CTE or subquery). It must never build
+        // a second copy of a plain input table.
+        const bare = (cols: string[]) => cols.map((c) => c.split(".").pop()).join(",");
+        for (const st of flow.steps.filter((x) => x.clause === "FROM")) {
+          const built = flow.cards.find((c) => c.id === st.cardId);
+          if (!built) {
+            expect(st.uses.length, `${sql}: FROM uses an input`).toBeGreaterThan(0);
+            continue;
+          }
+          const copy = flow.inputs.some(
+            (c) => c.total === built.total && bare(c.columns) === bare(built.columns),
+          );
+          expect(copy, `${sql}: FROM duplicates an input`).toBe(false);
+        }
         const final = flow.cards.find((c) => c.id === flow.finalId)!;
         expect(final.rows.length, sql).toBeGreaterThan(0);
         // Every output row must trace back to a source row.

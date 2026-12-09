@@ -76,5 +76,21 @@
     "SELECT p.project_id, ROUND(AVG(e.experience_years), 2) AS average_years FROM Project p JOIN Employee e ON e.employee_id = p.employee_id GROUP BY p.project_id"
   ],
   "orderMatters": false,
-  "concepts": ["JOIN", "GROUP BY", "AVG"]
+  "concepts": ["JOIN", "GROUP BY", "AVG"],
+  "lessons": [
+    {
+      "title": "An aggregate function squeezes many rows into one value",
+      "body": "COUNT, SUM, AVG, MIN and MAX each read a whole set of rows and return a single number. AVG(experience_years) adds up the years and divides by how many rows there are. NULL values are skipped."
+    },
+    {
+      "title": "JOIN first, because the years live elsewhere",
+      "body": "Project only knows which employee is on which project. The years of experience are in Employee. Join them on employee_id so each project row also carries that person's experience_years.",
+      "example": "FROM Project p\nJOIN Employee e ON e.employee_id = p.employee_id"
+    },
+    {
+      "title": "GROUP BY gives one answer per project",
+      "body": "Without GROUP BY, AVG would average every row into one number. GROUP BY project_id first sorts the joined rows into one bucket per project, and then AVG runs inside each bucket. The canvas shows each bucket as a coloured band.",
+      "example": "SELECT p.project_id,\n       ROUND(AVG(e.experience_years), 2) AS average_years\nFROM Project p\nJOIN Employee e ON e.employee_id = p.employee_id\nGROUP BY p.project_id;"
+    }
+  ]
 }

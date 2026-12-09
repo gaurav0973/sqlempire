@@ -18,4 +18,13 @@ export const CANVAS_SLUGS: ReadonlySet<string> = new Set([
   "employee-bonus",
   "students-and-examinations",
   "managers-with-at-least-5-direct-reports",
+  // Basic aggregate functions
+  "not-boring-movies",
+  "average-selling-price",
+  "project-employees-i",
+  "percentage-of-users-attended-a-contest",
+  "queries-quality-and-percentage",
+  "monthly-transactions-i",
+  "immediate-food-delivery-ii",
+  "game-play-analysis-iv",
 ]);
