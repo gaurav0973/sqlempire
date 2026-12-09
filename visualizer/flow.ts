@@ -391,7 +391,7 @@ export function buildFlow(stages: Stage[], tables: FlowInputTable[]): Flow {
             kind: "step",
             clause: stage.clause,
             title: stage.clause,
-            subtitle: stage.terms,
+            subtitle: stage.terms ? `sorted by ${stage.terms}` : undefined,
             table: stage.output,
             tone: input?.tone ?? OUTPUT_TONE,
             from: (i) => (linkable ? rowRef(input, stage.perm[i] ?? -1) : []),

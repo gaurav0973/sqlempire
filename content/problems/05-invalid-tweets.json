@@ -44,5 +44,20 @@
   ],
   "solutions": ["SELECT tweet_id FROM Tweets WHERE LENGTH(content) > 15"],
   "orderMatters": false,
-  "concepts": ["LENGTH", "WHERE"]
+  "concepts": ["LENGTH", "WHERE"],
+  "lessons": [
+    {
+      "title": "A function turns a value into another value",
+      "body": "A function takes a value, does something to it and gives back a new value. LENGTH takes a piece of text and returns how many characters it has: LENGTH('hello') is 5. Spaces and punctuation count.\n\nIn MySQL you may have seen CHAR_LENGTH. It does the same job and works here too."
+    },
+    {
+      "title": "Functions run once per row",
+      "body": "Put a column inside a function and SQL applies it to every row separately. LENGTH(content) is 11 for one tweet and 33 for another. That number is computed on the fly and is not stored anywhere in the table.\n\nBecause it is just a value, you can compare it like any other number."
+    },
+    {
+      "title": "Using a function in WHERE",
+      "body": "A tweet is invalid when its content is longer than 15 characters, so the condition is LENGTH(content) > 15. Strictly greater: a tweet of exactly 15 characters is fine and must be kept out of the result.\n\nCheck the canvas: the row with exactly 15 characters does not pass the WHERE step.",
+      "example": "SELECT tweet_id\nFROM Tweets\nWHERE LENGTH(content) > 15;"
+    }
+  ]
 }

@@ -51,5 +51,26 @@
   ],
   "solutions": ["SELECT product_id FROM Products WHERE low_fats = 'Y' AND recyclable = 'Y'"],
   "orderMatters": false,
-  "concepts": ["SELECT", "WHERE", "AND"]
+  "concepts": ["SELECT", "WHERE", "AND"],
+  "lessons": [
+    {
+      "title": "A table is a list of rows",
+      "body": "A table stores one kind of thing. Each row is one of those things, and each column is one fact about it. In Products every row is one product, with a product_id, a low_fats flag and a recyclable flag.\n\nSQL is a way of asking questions about those rows without opening the table and reading it by eye."
+    },
+    {
+      "title": "SELECT and FROM: what you want, and where from",
+      "body": "FROM names the table to look at. SELECT names the columns you want to see. Together they say: from this table, show me these columns.\n\nSELECT * means every column. Asking for only product_id gives a narrower table with one column, one row per row of the original.",
+      "example": "SELECT product_id\nFROM Products;"
+    },
+    {
+      "title": "WHERE asks a yes or no question of every row",
+      "body": "WHERE reads each row, checks a condition, and keeps the row only when the answer is yes. Rows that answer no are dropped before anything is shown.\n\nA condition compares a column with a value: low_fats = 'Y' is true for rows whose low_fats column holds the letter Y. Text goes in single quotes, numbers do not.",
+      "example": "SELECT product_id\nFROM Products\nWHERE low_fats = 'Y';"
+    },
+    {
+      "title": "AND: both questions must be yes",
+      "body": "The problem wants products that are low fat and recyclable at the same time. Two conditions joined by AND keep a row only when both are true. A product that is low fat but not recyclable is dropped.\n\nWatch the canvas: the WHERE table shows only the rows that survived both checks, and SELECT then keeps just the product_id column.",
+      "example": "SELECT product_id\nFROM Products\nWHERE low_fats = 'Y' AND recyclable = 'Y';"
+    }
+  ]
 }

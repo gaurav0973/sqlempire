@@ -158,6 +158,9 @@ export function FlowCanvas({ flow, note, sql, reducedMotion, onHighlight, ref }:
   );
 
   const refit = useCallback(() => {
+    // Fit ends any replay that is still steering the camera.
+    timers.current.forEach((t) => window.clearTimeout(t));
+    timers.current = [];
     auto.current = true;
     following.current = false;
     tween.current++;

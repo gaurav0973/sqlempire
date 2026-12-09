@@ -58,5 +58,26 @@
     "SELECT DISTINCT author_id AS id FROM Views WHERE author_id = viewer_id ORDER BY id"
   ],
   "orderMatters": true,
-  "concepts": ["DISTINCT", "AS", "ORDER BY"]
+  "concepts": ["DISTINCT", "AS", "ORDER BY"],
+  "lessons": [
+    {
+      "title": "Comparing two columns of the same row",
+      "body": "A condition does not have to compare a column with a fixed value. It can compare two columns of the same row, such as author_id = viewer_id. For each row, SQL looks at both cells and keeps the row if they match.\n\nHere a match means the author was reading their own article."
+    },
+    {
+      "title": "Why duplicates appear, and DISTINCT",
+      "body": "Views has no primary key, so the same author can match on many rows: reading their own article on several days gives several rows. The question wants each author once.\n\nDISTINCT removes repeated rows from the result, keeping one copy of each. It looks at the whole output row, so with a single column it removes repeated ids.",
+      "example": "SELECT DISTINCT author_id\nFROM Views\nWHERE author_id = viewer_id;"
+    },
+    {
+      "title": "AS renames a column",
+      "body": "The result must call the column id, but the table calls it author_id. AS gives the output column a new name. It changes only how the result is labelled, not the data.",
+      "example": "SELECT DISTINCT author_id AS id\nFROM Views\nWHERE author_id = viewer_id;"
+    },
+    {
+      "title": "ORDER BY sorts last",
+      "body": "ORDER BY sorts the final rows, smallest first unless you add DESC. SQL does it after everything else: first FROM, then WHERE, then SELECT and DISTINCT, and only then the sort.\n\nThat is why ORDER BY can use the new name id: by the time it runs, the output column already has that name.",
+      "example": "SELECT DISTINCT author_id AS id\nFROM Views\nWHERE author_id = viewer_id\nORDER BY id;"
+    }
+  ]
 }

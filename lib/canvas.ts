@@ -1,4 +1,14 @@
-/** Problems that open in the three-panel canvas workspace (the prototype is rolled out one at a time). */
+/**
+ * Problems that open in the three-panel canvas workspace. They are rolled out one section at a time,
+ * and each batch is reviewed before the next begins.
+ */
 export const CANVAS_SLUGS: ReadonlySet<string> = new Set([
+  // Select
+  "recyclable-and-low-fat-products",
+  "find-customer-referee",
+  "big-countries",
+  "article-views-i",
+  "invalid-tweets",
+  // Basic joins (so far)
   "customer-who-visited-but-did-not-make-any-transactions",
 ]);

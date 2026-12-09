@@ -54,5 +54,24 @@
     "SELECT name FROM Customer WHERE COALESCE(referee_id, 0) <> 2"
   ],
   "orderMatters": false,
-  "concepts": ["WHERE", "IS NULL", "OR"]
+  "concepts": ["WHERE", "IS NULL", "OR"],
+  "lessons": [
+    {
+      "title": "WHERE keeps rows where the condition is true",
+      "body": "For each row, WHERE evaluates a condition and keeps the row only if it is true. The operators you will use most are = (equal), <> (not equal), < and > .\n\nHere the first idea is simple: keep customers whose referee_id is not 2, written referee_id <> 2."
+    },
+    {
+      "title": "NULL means nothing is there",
+      "body": "Some customers were not referred by anyone, so their referee_id has no value. SQL stores that as NULL. NULL is not zero and not an empty string: it is a marker that the value is missing.\n\nBecause a missing value could be anything, SQL refuses to say it is different from 2. Asking NULL <> 2 gives neither true nor false but unknown."
+    },
+    {
+      "title": "Unknown is dropped, which is the trap",
+      "body": "WHERE keeps a row only when the condition is true. Unknown is not true, so every customer with a NULL referee_id disappears from referee_id <> 2, even though they were clearly not referred by customer 2.\n\nThat is why the obvious answer returns too few rows. Compare the canvas for the plain <> version with the fixed one."
+    },
+    {
+      "title": "Test for NULL on purpose",
+      "body": "IS NULL is the one way to ask whether a value is missing. OR then keeps a row if either condition is true: the referee is not 2, or there is no referee at all.\n\nAn alternative is COALESCE(referee_id, 0), which swaps a missing value for 0 before comparing. Both give the same rows.",
+      "example": "SELECT name\nFROM Customer\nWHERE referee_id <> 2 OR referee_id IS NULL;"
+    }
+  ]
 }
