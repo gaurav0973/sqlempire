@@ -3,24 +3,60 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copy-wasm.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/copy-wasm.mjs && tsx scripts/validate-content.ts",
     "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "postbuild": "tsx scripts/postbuild-csp.ts",
+    "start": "npx serve@14 out -l 3000",
+    "lint": "eslint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "content:validate": "tsx scripts/validate-content.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "check": "npm run content:validate && npm run typecheck && npm run lint && npm run format:check && npm test",
+    "deploy": "npm run build && npx vercel@latest deploy --prod"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-sql": "^6.10.0",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
+    "@lezer/highlight": "^1.2.5",
+    "@tanstack/react-virtual": "^3.14.32",
+    "codemirror": "^6.0.2",
+    "comlink": "^4.4.2",
+    "framer-motion": "^15.0.2",
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "sql.js": "^1.17.0",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^22.20.7",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/sql.js": "^1.16.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "prettier": "^3.10.2",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=20.9"
   }
 }

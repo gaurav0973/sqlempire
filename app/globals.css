@@ -1,26 +1,246 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * SQL Empire design tokens.
+ * Palette: deep maroon (power), gold (reward), parchment (records). All text pairs meet WCAG AA.
+ * Type scale: Tailwind's modular scale (1.125–1.25 ratio) with Cinzel for display headings,
+ * IBM Plex Sans for UI/body and JetBrains Mono for SQL. Spacing: 4px base grid.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f5eedf;
+  --surface: #fffaf0;
+  --surface-2: #efe4cf;
+  --surface-3: #e6d7bb;
+  --ink: #24140f;
+  --ink-muted: #5f4a3c;
+  --line: #d9c7a7;
+  --line-strong: #bfa67e;
+  --primary: #7b1e2b;
+  --primary-hover: #63151f;
+  --on-primary: #fff7e6;
+  --gold: #b8860b;
+  --gold-ink: #7a5408;
+  --gold-soft: #f3dfa8;
+  --success: #2e6b35;
+  --success-soft: #dcefd9;
+  --danger: #a12626;
+  --danger-soft: #f8dcd6;
+  --info: #2d5a7b;
+  --info-soft: #dbe8f1;
+  --focus: #1f5fbf;
+  --editor-bg: #fffcf5;
+  --shadow: 0 1px 0 rgb(36 20 15 / 0.04), 0 8px 24px -12px rgb(36 20 15 / 0.25);
+
+  /* Group / partition colours for the visualizer (background tints + strong edge). */
+  --b0: #f4d6a0; --b0e: #b8860b;
+  --b1: #d9e4f5; --b1e: #3b6aa8;
+  --b2: #f3d1d6; --b2e: #9e2a3b;
+  --b3: #d6ead3; --b3e: #3d7a3a;
+  --b4: #e6dbf3; --b4e: #6b4aa0;
+  --b5: #f9dcc4; --b5e: #b65a1a;
+  --b6: #d2ecec; --b6e: #2a7a7a;
+  --b7: #ece2c6; --b7e: #7a6a2a;
+
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #140c0d;
+  --surface: #1d1214;
+  --surface-2: #28191c;
+  --surface-3: #352226;
+  --ink: #f4e9d4;
+  --ink-muted: #c4b097;
+  --line: #3d2a2c;
+  --line-strong: #5a4043;
+  --primary: #b5404f;
+  --primary-hover: #c94f5f;
+  --on-primary: #fff7e6;
+  --gold: #e2b44f;
+  --gold-ink: #e8c56f;
+  --gold-soft: #3a2c12;
+  --success: #7fcb8a;
+  --success-soft: #1b3320;
+  --danger: #ff9a8f;
+  --danger-soft: #3d1a19;
+  --info: #8fc1e6;
+  --info-soft: #172a38;
+  --focus: #8ab4ff;
+  --editor-bg: #180f11;
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.2), 0 12px 32px -16px rgb(0 0 0 / 0.7);
+
+  --b0: #4a3812; --b0e: #e2b44f;
+  --b1: #1d2e47; --b1e: #8fb4ea;
+  --b2: #4a1d25; --b2e: #f08a9a;
+  --b3: #1e3a20; --b3e: #8fd08a;
+  --b4: #33244a; --b4e: #c3a6f0;
+  --b5: #4a2c14; --b5e: #f0a46a;
+  --b6: #173a3a; --b6e: #7fd6d6;
+  --b7: #3a3318; --b7e: #d9c87a;
+
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-gold-soft: var(--gold-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cinzel), Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --shadow-card: var(--shadow);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01";
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--gold) 35%, transparent);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Subtle parchment grain, no image request. */
+  .parchment {
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 20% 10%, color-mix(in srgb, var(--gold) 10%, transparent) 0, transparent 40%),
+      radial-gradient(circle at 80% 90%, color-mix(in srgb, var(--primary) 8%, transparent) 0, transparent 45%);
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    box-shadow: var(--shadow);
+  }
+  .rule-gold {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .sql {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+  .prose-empire p + p {
+    margin-top: 0.75rem;
+  }
+  .prose-empire code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0.05em 0.35em;
+  }
+  .skip-link {
+    position: absolute;
+    left: 0.5rem;
+    top: -3rem;
+    z-index: 100;
+    padding: 0.5rem 0.75rem;
+    background: var(--primary);
+    color: var(--on-primary);
+    border-radius: 0.5rem;
+  }
+  .skip-link:focus {
+    top: 0.5rem;
+  }
+}
+
+/* CodeMirror: follow theme variables. */
+.cm-editor {
+  height: 100%;
+  background: var(--editor-bg);
+  color: var(--ink);
+  font-size: 14px;
+}
+.cm-editor.cm-focused {
+  outline: none;
+}
+.cm-scroller {
+  font-family: var(--font-mono);
+  line-height: 1.6;
+}
+.cm-gutters {
+  background: var(--editor-bg) !important;
+  color: var(--ink-muted) !important;
+  border-right: 1px solid var(--line) !important;
+}
+.cm-activeLine,
+.cm-activeLineGutter {
+  background: color-mix(in srgb, var(--gold) 9%, transparent) !important;
+}
+.cm-cursor {
+  border-left-color: var(--primary) !important;
+  border-left-width: 2px !important;
+}
+.cm-selectionBackground,
+.cm-focused .cm-selectionBackground {
+  background: color-mix(in srgb, var(--gold) 30%, transparent) !important;
+}
+.cm-clause-highlight {
+  background: color-mix(in srgb, var(--gold) 32%, transparent);
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 70%, transparent);
+  transition: background-color 200ms;
+}
+.cm-tooltip-autocomplete {
+  background: var(--surface) !important;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: 8px;
+  color: var(--ink);
+}
+.cm-tooltip-autocomplete ul li[aria-selected] {
+  background: var(--primary) !important;
+  color: var(--on-primary) !important;
+}
+.cm-placeholder {
+  color: var(--ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
