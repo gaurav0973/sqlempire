@@ -32,18 +32,99 @@ export function closest(word: string, candidates: Iterable<string>): string | un
 }
 
 const KEYWORDS = [
-  "SELECT", "FROM", "WHERE", "GROUP", "BY", "HAVING", "ORDER", "LIMIT", "OFFSET", "JOIN", "LEFT",
-  "INNER", "OUTER", "CROSS", "ON", "USING", "AS", "AND", "OR", "NOT", "NULL", "IS", "IN", "LIKE",
-  "BETWEEN", "DISTINCT", "CASE", "WHEN", "THEN", "ELSE", "END", "ASC", "DESC", "WITH", "UNION",
-  "EXISTS", "OVER", "PARTITION", "COUNT", "SUM", "AVG", "MIN", "MAX",
+  "SELECT",
+  "FROM",
+  "WHERE",
+  "GROUP",
+  "BY",
+  "HAVING",
+  "ORDER",
+  "LIMIT",
+  "OFFSET",
+  "JOIN",
+  "LEFT",
+  "INNER",
+  "OUTER",
+  "CROSS",
+  "ON",
+  "USING",
+  "AS",
+  "AND",
+  "OR",
+  "NOT",
+  "NULL",
+  "IS",
+  "IN",
+  "LIKE",
+  "BETWEEN",
+  "DISTINCT",
+  "CASE",
+  "WHEN",
+  "THEN",
+  "ELSE",
+  "END",
+  "ASC",
+  "DESC",
+  "WITH",
+  "UNION",
+  "EXISTS",
+  "OVER",
+  "PARTITION",
+  "COUNT",
+  "SUM",
+  "AVG",
+  "MIN",
+  "MAX",
 ];
 
 const FUNCTIONS = [
-  "abs", "avg", "coalesce", "count", "date", "datetime", "group_concat", "ifnull", "iif", "instr",
-  "julianday", "length", "lower", "ltrim", "max", "min", "nullif", "printf", "format", "replace",
-  "round", "rtrim", "strftime", "substr", "substring", "sum", "total", "trim", "upper", "time",
-  "row_number", "rank", "dense_rank", "lag", "lead", "first_value", "last_value", "ntile",
-  "cast", "typeof", "unicode", "char", "hex", "concat", "concat_ws", "string_agg", "unixepoch",
+  "abs",
+  "avg",
+  "coalesce",
+  "count",
+  "date",
+  "datetime",
+  "group_concat",
+  "ifnull",
+  "iif",
+  "instr",
+  "julianday",
+  "length",
+  "lower",
+  "ltrim",
+  "max",
+  "min",
+  "nullif",
+  "printf",
+  "format",
+  "replace",
+  "round",
+  "rtrim",
+  "strftime",
+  "substr",
+  "substring",
+  "sum",
+  "total",
+  "trim",
+  "upper",
+  "time",
+  "row_number",
+  "rank",
+  "dense_rank",
+  "lag",
+  "lead",
+  "first_value",
+  "last_value",
+  "ntile",
+  "cast",
+  "typeof",
+  "unicode",
+  "char",
+  "hex",
+  "concat",
+  "concat_ws",
+  "string_agg",
+  "unixepoch",
 ];
 
 const MYSQL_ISMS: Record<string, string> = {
@@ -102,11 +183,14 @@ export function friendlyError(rawMessage: string, sql: string, schema: SchemaInf
 
   if ((m = raw.match(/no such table: (.+)$/i))) {
     const name = m[1]!.trim();
-    const guess = closest(name.replace(/^main\./, ""), schema.tables.map((t) => t.name));
+    const guess = closest(
+      name.replace(/^main\./, ""),
+      schema.tables.map((t) => t.name),
+    );
     return {
       kind: "schema",
       title: `There's no table called "${name}"`,
-      explanation: `This level's database has these tables: ${schema.tables.map((t) => t.name).join(", ")}.`,
+      explanation: `This problem's database has these tables: ${schema.tables.map((t) => t.name).join(", ")}.`,
       suggestion: guess ? `Did you mean "${guess}"?` : "Check the table name in the schema panel.",
       raw,
     };
@@ -131,19 +215,24 @@ export function friendlyError(rawMessage: string, sql: string, schema: SchemaInf
     return {
       kind: "schema",
       title: `SQLite doesn't know the function ${fn}()`,
-      explanation: "Different databases have different built-in functions. This course uses SQLite.",
+      explanation:
+        "Different databases have different built-in functions. This course uses SQLite.",
       suggestion: tip ?? (guess ? `Did you mean ${guess}()?` : undefined),
       raw,
     };
   }
 
-  if (/misuse of aggregate/i.test(raw) || /aggregate functions are not allowed in the GROUP BY/i.test(raw)) {
+  if (
+    /misuse of aggregate/i.test(raw) ||
+    /aggregate functions are not allowed in the GROUP BY/i.test(raw)
+  ) {
     return {
       kind: "runtime",
       title: "Aggregate used in the wrong place",
       explanation:
         "Aggregates like COUNT, SUM or AVG summarise groups of rows, so they can't be used in WHERE (which looks at one row at a time).",
-      suggestion: "Filter on aggregates with HAVING after GROUP BY, e.g. GROUP BY x HAVING COUNT(*) > 2.",
+      suggestion:
+        "Filter on aggregates with HAVING after GROUP BY, e.g. GROUP BY x HAVING COUNT(*) > 2.",
       raw,
     };
   }
@@ -153,7 +242,8 @@ export function friendlyError(rawMessage: string, sql: string, schema: SchemaInf
       kind: "syntax",
       title: "HAVING needs GROUP BY",
       explanation: "HAVING filters groups, so the query has to create groups first.",
-      suggestion: "Add GROUP BY before HAVING, or use WHERE if you meant to filter individual rows.",
+      suggestion:
+        "Add GROUP BY before HAVING, or use WHERE if you meant to filter individual rows.",
       raw,
     };
 
@@ -170,8 +260,10 @@ export function friendlyError(rawMessage: string, sql: string, schema: SchemaInf
     return {
       kind: "runtime",
       title: "Column number out of range",
-      explanation: "A number in ORDER BY or GROUP BY refers to a position in the SELECT list, and that position doesn't exist.",
-      suggestion: "Use a column name instead, or a number between 1 and the number of selected columns.",
+      explanation:
+        "A number in ORDER BY or GROUP BY refers to a position in the SELECT list, and that position doesn't exist.",
+      suggestion:
+        "Use a column name instead, or a number between 1 and the number of selected columns.",
       raw,
     };
 
@@ -216,7 +308,8 @@ export function friendlyError(rawMessage: string, sql: string, schema: SchemaInf
     const upper = near.toUpperCase();
     const kw = closest(upper, KEYWORDS);
     let suggestion: string;
-    if (upper === "FROM" && /,\s*FROM/i.test(sql)) suggestion = "Remove the comma right before FROM.";
+    if (upper === "FROM" && /,\s*FROM/i.test(sql))
+      suggestion = "Remove the comma right before FROM.";
     else if (kw && kw !== upper) suggestion = `Did you mean ${kw}?`;
     else if (upper === "WHERE" && /\bGROUP\s+BY\b[\s\S]*\bWHERE\b/i.test(sql))
       suggestion = "WHERE must come before GROUP BY. To filter groups, use HAVING after GROUP BY.";
@@ -225,12 +318,13 @@ export function friendlyError(rawMessage: string, sql: string, schema: SchemaInf
     else if (upper === "ORDER" && /\bLIMIT\b[\s\S]*\bORDER\b/i.test(sql))
       suggestion = "ORDER BY must come before LIMIT.";
     else if (/^[A-Za-z_]\w*$/.test(near))
-      suggestion = `Check what comes just before "${near}" — often a missing comma between columns or a misspelled keyword.`;
+      suggestion = `Check what comes just before "${near}". Often it's a missing comma between columns or a misspelled keyword.`;
     else suggestion = `Look closely at the part of your query around "${near}".`;
     return {
       kind: "syntax",
       title: `Syntax error near "${near}"`,
-      explanation: "SQLite couldn't understand the query at that point. Clause order is: SELECT … FROM … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT.",
+      explanation:
+        "SQLite couldn't understand the query at that point. Clause order is: SELECT … FROM … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT.",
       suggestion,
       raw,
     };
@@ -240,7 +334,7 @@ export function friendlyError(rawMessage: string, sql: string, schema: SchemaInf
     return {
       kind: "blocked",
       title: "The data is read-only",
-      explanation: "Queries in SQL Empire can only read data.",
+      explanation: "Queries here can only read data.",
       suggestion: "Use a SELECT query.",
       raw,
     };

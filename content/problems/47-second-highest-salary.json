@@ -1,0 +1,50 @@
+{
+  "id": 47,
+  "slug": "second-highest-salary",
+  "title": "Second Highest Salary",
+  "leetcodeId": 176,
+  "section": "strings",
+  "difficulty": "medium",
+  "task": "Employee lists each employee's salary.\n\nReturn the second highest distinct salary as SecondHighestSalary. If there isn't one, return a\nsingle row containing NULL.",
+  "returns": ["SecondHighestSalary"],
+  "concept": {
+    "title": "LIMIT with OFFSET, wrapped to get NULL",
+    "body": "ORDER BY salary DESC LIMIT 1 OFFSET 1 skips the top row and takes the next one. On its own it\nreturns no rows when there is no second salary; wrapping it as a scalar subquery,\nSELECT (subquery) AS name, turns \"no row\" into one row with NULL.",
+    "example": "SELECT (SELECT DISTINCT score FROM t ORDER BY score DESC LIMIT 1 OFFSET 2) AS third;"
+  },
+  "tables": [
+    {
+      "name": "Employee",
+      "description": "One row per employee.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "salary",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [1, 100],
+        [2, 300],
+        [3, 200],
+        [4, 300]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Employee;",
+  "hints": [
+    "Two employees share the top salary of 300, so use DISTINCT before skipping.",
+    "SELECT DISTINCT salary FROM Employee ORDER BY salary DESC LIMIT 1 OFFSET 1, wrapped as SELECT ( ... ) to get NULL when it's missing.",
+    "SELECT (SELECT DISTINCT salary FROM Employee ORDER BY salary DESC LIMIT 1 OFFSET 1) AS SecondHighestSalary;"
+  ],
+  "solutions": [
+    "SELECT (SELECT DISTINCT salary FROM Employee ORDER BY salary DESC LIMIT 1 OFFSET 1) AS SecondHighestSalary",
+    "SELECT MAX(salary) AS SecondHighestSalary FROM Employee WHERE salary < (SELECT MAX(salary) FROM Employee)"
+  ],
+  "orderMatters": false,
+  "concepts": ["LIMIT", "OFFSET", "DISTINCT", "scalar subquery"]
+}

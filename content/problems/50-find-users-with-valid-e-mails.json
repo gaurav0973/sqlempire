@@ -1,0 +1,55 @@
+{
+  "id": 50,
+  "slug": "find-users-with-valid-e-mails",
+  "title": "Find Users With Valid E-Mails",
+  "leetcodeId": 1517,
+  "section": "strings",
+  "difficulty": "easy",
+  "task": "Users stores each user's name and mail address.\n\nReturn the users whose mail is valid. A valid mail has a prefix, then the domain '@leetcode.com'.\nThe prefix must start with a letter and may contain only letters (upper or lower case), digits,\nunderscore '_', period '.' and dash '-'.",
+  "returns": ["user_id", "name", "mail"],
+  "concept": {
+    "title": "Regular expressions",
+    "body": "REGEXP tests text against a regular expression. ^ anchors the start and $ the end, [a-zA-Z] is one\nletter, [a-zA-Z0-9_.-]* is any run of allowed characters, and \\. matches a literal dot. Here\nREGEXP is case-sensitive.",
+    "example": "SELECT * FROM codes WHERE code REGEXP '^[A-Z][0-9]+$';"
+  },
+  "tables": [
+    {
+      "name": "Users",
+      "description": "One row per user.",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "mail",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [1, "Winston", "winston@leetcode.com"],
+        [2, "Jonathan", "jonathanisgreat"],
+        [3, "Annabelle", "bella-@leetcode.com"],
+        [4, "Sally", "sally.come@leetcode.com"],
+        [5, "Marwan", "quarz#2020@leetcode.com"],
+        [6, "David", "david69@gmail.com"],
+        [7, "Shapiro", ".shapo@leetcode.com"],
+        [8, "Mira", "mira@leetcodeXcom"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Users;",
+  "hints": [
+    "Describe the whole address with one pattern, anchored at both ends with ^ and $.",
+    "One letter [a-zA-Z], then [a-zA-Z0-9_.-]*, then @leetcode\\.com. The \\. stops 'leetcodeXcom' from matching.",
+    "SELECT * FROM Users WHERE mail REGEXP '^[a-zA-Z][a-zA-Z0-9_.-]*@leetcode\\.com$';"
+  ],
+  "solutions": ["SELECT * FROM Users WHERE mail REGEXP '^[a-zA-Z][a-zA-Z0-9_.-]*@leetcode\\.com$'"],
+  "orderMatters": false,
+  "concepts": ["REGEXP", "anchors"]
+}

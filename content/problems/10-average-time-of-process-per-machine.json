@@ -1,0 +1,65 @@
+{
+  "id": 10,
+  "slug": "average-time-of-process-per-machine",
+  "title": "Average Time of Process per Machine",
+  "leetcodeId": 1661,
+  "section": "joins",
+  "difficulty": "easy",
+  "task": "Activity logs a 'start' and an 'end' row (with a timestamp in seconds) for each process run on\neach machine. Every process has exactly one start and one end, and the end comes after the start.\n\nFor each machine, find the average time a process takes (end minus start), rounded to 3 decimal\nplaces, as processing_time.",
+  "returns": ["machine_id", "processing_time"],
+  "concept": {
+    "title": "Pairing rows with a self join, then averaging",
+    "body": "Join the table to itself so each 'start' row sits next to its matching 'end' row. Then the\nduration is a simple subtraction, and AVG over a GROUP BY gives one average per machine.\nROUND(x, 3) keeps three decimals.",
+    "example": "SELECT a.id, ROUND(AVG(b.t - a.t), 3) FROM ev a JOIN ev b ON b.id = a.id AND b.kind = 'end' WHERE a.kind = 'start' GROUP BY a.id;"
+  },
+  "tables": [
+    {
+      "name": "Activity",
+      "description": "Start and end events. (machine_id, process_id, activity_type) is the primary key.",
+      "columns": [
+        {
+          "name": "machine_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "process_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "activity_type",
+          "type": "TEXT"
+        },
+        {
+          "name": "timestamp",
+          "type": "REAL"
+        }
+      ],
+      "rows": [
+        [0, 0, "start", 0.712],
+        [0, 0, "end", 1.52],
+        [0, 1, "start", 3.14],
+        [0, 1, "end", 4.12],
+        [1, 0, "start", 0.55],
+        [1, 0, "end", 1.55],
+        [1, 1, "start", 0.43],
+        [1, 1, "end", 1.42],
+        [2, 0, "start", 4.1],
+        [2, 0, "end", 4.512],
+        [2, 1, "start", 2.5],
+        [2, 1, "end", 5]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Activity;",
+  "hints": [
+    "Put each start row next to its end row: join Activity to itself on machine_id and process_id.",
+    "In the join, one side is activity_type = 'start' and the other 'end'. The duration is e.timestamp - s.timestamp.",
+    "SELECT s.machine_id, ROUND(AVG(e.timestamp - s.timestamp), 3) AS processing_time FROM Activity s JOIN Activity e ON e.machine_id = s.machine_id AND e.process_id = s.process_id AND e.activity_type = 'end' WHERE s.activity_type = 'start' GROUP BY s.machine_id;"
+  ],
+  "solutions": [
+    "SELECT s.machine_id, ROUND(AVG(e.timestamp - s.timestamp), 3) AS processing_time FROM Activity s JOIN Activity e ON e.machine_id = s.machine_id AND e.process_id = s.process_id AND e.activity_type = 'end' WHERE s.activity_type = 'start' GROUP BY s.machine_id",
+    "SELECT machine_id, ROUND(SUM(CASE WHEN activity_type = 'end' THEN timestamp ELSE -timestamp END) / COUNT(DISTINCT process_id), 3) AS processing_time FROM Activity GROUP BY machine_id"
+  ],
+  "orderMatters": false,
+  "concepts": ["self join", "AVG", "ROUND"]
+}

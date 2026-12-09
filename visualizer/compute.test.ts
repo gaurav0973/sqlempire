@@ -1,15 +1,31 @@
 import { describe, expect, it } from "vitest";
 import { session, table } from "@/tests/helpers";
-import type { FilterStage, GroupStage, JoinStage, OrderStage, SelectStage, Stage, TableStage } from "./types";
+import type {
+  FilterStage,
+  GroupStage,
+  JoinStage,
+  OrderStage,
+  SelectStage,
+  Stage,
+  TableStage,
+} from "./types";
 
-const soldiers = table("soldiers", "id:INTEGER,name,legion_id:INTEGER,salary:INTEGER,boss_id:INTEGER", [
-  [1, "Ann", 1, 9000, null],
-  [2, "Bob", 1, 2000, 1],
-  [3, "Cy", 2, 5000, 1],
-  [4, "Di", 2, 2000, 3],
-  [5, "Ed", null, 3000, null],
+const soldiers = table(
+  "soldiers",
+  "id:INTEGER,name,legion_id:INTEGER,salary:INTEGER,boss_id:INTEGER",
+  [
+    [1, "Ann", 1, 9000, null],
+    [2, "Bob", 1, 2000, 1],
+    [3, "Cy", 2, 5000, 1],
+    [4, "Di", 2, 2000, 3],
+    [5, "Ed", null, 3000, null],
+  ],
+);
+const legions = table("legions", "id:INTEGER,name", [
+  [1, "Iron"],
+  [2, "Storm"],
+  [3, "Wolves"],
 ]);
-const legions = table("legions", "id:INTEGER,name", [[1, "Iron"], [2, "Storm"], [3, "Wolves"]]);
 
 async function viz(sql: string) {
   const s = await session([soldiers, legions]);
@@ -26,7 +42,9 @@ const kinds = (s: Stage[]) => s.map((x) => x.kind);
 
 describe("computeStages", () => {
   it("SELECT/WHERE/ORDER BY/LIMIT in logical order", async () => {
-    const s = await stages("SELECT name FROM soldiers WHERE salary >= 2500 ORDER BY salary DESC LIMIT 2");
+    const s = await stages(
+      "SELECT name FROM soldiers WHERE salary >= 2500 ORDER BY salary DESC LIMIT 2",
+    );
     expect(kinds(s)).toEqual(["source", "where", "select", "order", "limit", "result"]);
     const where = s[1] as FilterStage;
     expect(where.kept).toEqual([true, false, true, false, true]);
@@ -47,7 +65,9 @@ describe("computeStages", () => {
   });
 
   it("INNER JOIN pairs rows and drops unmatched", async () => {
-    const s = await stages("SELECT s.name, l.name FROM soldiers s JOIN legions l ON s.legion_id = l.id");
+    const s = await stages(
+      "SELECT s.name, l.name FROM soldiers s JOIN legions l ON s.legion_id = l.id",
+    );
     const j = s.find((x) => x.kind === "join") as JoinStage;
     expect(j.output.rows).toHaveLength(4);
     expect(j.pairs.every(([l, r]) => l !== null && r !== null)).toBe(true);
@@ -57,7 +77,9 @@ describe("computeStages", () => {
   });
 
   it("LEFT JOIN keeps unmatched rows with NULLs", async () => {
-    const s = await stages("SELECT l.name, s.name FROM legions l LEFT JOIN soldiers s ON s.legion_id = l.id");
+    const s = await stages(
+      "SELECT l.name, s.name FROM legions l LEFT JOIN soldiers s ON s.legion_id = l.id",
+    );
     const j = s.find((x) => x.kind === "join") as JoinStage;
     const wolves = j.pairs.findIndex(([l]) => l === 2);
     expect(j.pairs[wolves]![1]).toBeNull();
@@ -65,12 +87,16 @@ describe("computeStages", () => {
   });
 
   it("self join", async () => {
-    const s = await stages("SELECT e.name, b.name AS boss FROM soldiers e JOIN soldiers b ON e.boss_id = b.id");
+    const s = await stages(
+      "SELECT e.name, b.name AS boss FROM soldiers e JOIN soldiers b ON e.boss_id = b.id",
+    );
     expect(kinds(s)).toEqual(["source", "join", "select", "result"]);
   });
 
   it("GROUP BY + HAVING collapses rows into buckets", async () => {
-    const s = await stages("SELECT legion_id, COUNT(*) AS n, AVG(salary) FROM soldiers GROUP BY legion_id HAVING n > 1");
+    const s = await stages(
+      "SELECT legion_id, COUNT(*) AS n, AVG(salary) FROM soldiers GROUP BY legion_id HAVING n > 1",
+    );
     expect(kinds(s)).toEqual(["source", "group", "having", "select", "result"]);
     const g = s[1] as GroupStage;
     expect(g.buckets).toHaveLength(3);
@@ -91,7 +117,9 @@ describe("computeStages", () => {
   });
 
   it("GROUP BY ordinal and alias", async () => {
-    const s = await stages("SELECT legion_id AS l, SUM(salary) total FROM soldiers GROUP BY 1 ORDER BY total DESC");
+    const s = await stages(
+      "SELECT legion_id AS l, SUM(salary) total FROM soldiers GROUP BY 1 ORDER BY total DESC",
+    );
     expect(kinds(s)).toEqual(["source", "group", "select", "order", "result"]);
   });
 
@@ -103,7 +131,9 @@ describe("computeStages", () => {
   });
 
   it("window functions keep rows and colour partitions", async () => {
-    const s = await stages("SELECT name, RANK() OVER (PARTITION BY legion_id ORDER BY salary DESC) AS r FROM soldiers");
+    const s = await stages(
+      "SELECT name, RANK() OVER (PARTITION BY legion_id ORDER BY salary DESC) AS r FROM soldiers",
+    );
     const sel = s.find((x) => x.kind === "select") as SelectStage;
     expect(sel.windowColumns).toEqual([1]);
     expect(sel.partitions).toHaveLength(5);
@@ -111,15 +141,21 @@ describe("computeStages", () => {
   });
 
   it("uncorrelated subqueries get their own stage; correlated ones are explained", async () => {
-    const s = await stages("SELECT name FROM soldiers WHERE salary > (SELECT AVG(salary) FROM soldiers)");
+    const s = await stages(
+      "SELECT name FROM soldiers WHERE salary > (SELECT AVG(salary) FROM soldiers)",
+    );
     const sq = s.find((x) => x.kind === "subquery") as TableStage;
     expect(sq.table.rows).toEqual([[4200]]);
-    const c = await stages("SELECT name FROM soldiers o WHERE salary = (SELECT MAX(salary) FROM soldiers i WHERE i.legion_id = o.legion_id)");
+    const c = await stages(
+      "SELECT name FROM soldiers o WHERE salary = (SELECT MAX(salary) FROM soldiers i WHERE i.legion_id = o.legion_id)",
+    );
     expect(c.find((x) => x.kind === "subquery")!.explanation).toMatch(/correlated/);
   });
 
   it("CTEs show their own table first", async () => {
-    const s = await stages("WITH rich AS (SELECT * FROM soldiers WHERE salary > 4000) SELECT name FROM rich");
+    const s = await stages(
+      "WITH rich AS (SELECT * FROM soldiers WHERE salary > 4000) SELECT name FROM rich",
+    );
     expect(kinds(s)[0]).toBe("cte");
     expect((s[0] as TableStage).table.rows).toHaveLength(2);
   });
@@ -135,10 +171,38 @@ describe("computeStages", () => {
     expect(l.kept).toEqual([false, true, true, false, false]);
   });
 
+  it("steps through each part of a UNION, then stacks and de-duplicates", async () => {
+    const s = await stages(
+      "SELECT name FROM soldiers WHERE salary > 2500 UNION SELECT name FROM legions",
+    );
+    const k = kinds(s);
+    expect(k.slice(0, 4)).toEqual(["source", "where", "select", "subquery"]);
+    expect(k.slice(-3)).toEqual(["union", "distinct", "result"]);
+    const stacked = s.find((x) => x.kind === "union") as TableStage;
+    expect(stacked.table.rows).toHaveLength(6);
+    expect(stacked.bands).toEqual([0, 0, 0, 1, 1, 1]);
+    expect(s[1]!.clause).toBe("1 · WHERE");
+  });
+
+  it("UNION ALL keeps duplicates and applies a trailing ORDER BY to the whole result", async () => {
+    const sql =
+      "SELECT 'a' AS k, COUNT(*) AS n FROM soldiers UNION ALL SELECT 'b', COUNT(*) FROM legions ORDER BY n";
+    const s = await stages(sql);
+    expect(kinds(s)).not.toContain("distinct");
+    const tail = s[s.length - 2] as TableStage;
+    expect(sql.slice(...tail.range!)).toBe("ORDER BY n");
+    expect((s[s.length - 1] as TableStage).table.rows).toEqual([
+      ["b", 3],
+      ["a", 5],
+    ]);
+  });
+
   it("degrades gracefully for unsupported syntax but still returns the result", async () => {
-    const out = await viz("SELECT name FROM soldiers UNION SELECT name FROM legions");
+    const out = await viz(
+      "SELECT name, ROW_NUMBER() OVER w FROM soldiers WINDOW w AS (ORDER BY salary)",
+    );
     expect(out.viz.supported).toBe(false);
-    expect(out.final.rows.length).toBe(8);
+    expect(out.final.rows.length).toBe(5);
   });
 
   it("reports SQL errors instead of stages", async () => {

@@ -1,70 +1,87 @@
 "use client";
 import Link from "next/link";
-import { forwardRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from "react";
+import {
+  forwardRef,
+  type AnchorHTMLAttributes,
+  type ButtonHTMLAttributes,
+  type ReactNode,
+} from "react";
+import { cn } from "@/lib/utils";
+import { buttonClass, type ButtonSize, type ButtonVariant } from "./button-class";
+import { Chip } from "./chai/ui/chip";
 
-type Variant = "primary" | "secondary" | "ghost" | "gold" | "danger";
-type Size = "sm" | "md" | "lg";
+type Variant = ButtonVariant;
+type Size = ButtonSize;
 
-const variants: Record<Variant, string> = {
-  primary: "bg-primary text-on-primary hover:bg-primary-hover shadow-sm",
-  secondary: "bg-surface text-ink border border-line-strong hover:bg-surface-2",
-  ghost: "text-ink hover:bg-surface-2",
-  gold: "bg-gold text-[#24140f] hover:brightness-105 shadow-sm",
-  danger: "bg-danger text-on-primary hover:brightness-110",
-};
-const sizes: Record<Size, string> = {
-  sm: "h-8 px-3 text-sm gap-1.5",
-  md: "h-10 px-4 text-sm gap-2",
-  lg: "h-12 px-6 text-base gap-2",
-};
+export { buttonClass };
 
-export function buttonClass(variant: Variant = "secondary", size: Size = "md", extra = "") {
-  return `inline-flex items-center justify-center rounded-lg font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none select-none ${variants[variant]} ${sizes[size]} ${extra}`;
-}
+export const Button = forwardRef<
+  HTMLButtonElement,
+  ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size }
+>(function Button(
+  { variant = "soft", size = "md", className = "", type = "button", ...rest },
+  ref,
+) {
+  return (
+    <button ref={ref} type={type} className={buttonClass(variant, size, className)} {...rest} />
+  );
+});
 
-export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size }>(
-  function Button({ variant = "secondary", size = "md", className = "", type = "button", ...rest }, ref) {
-    return <button ref={ref} type={type} className={buttonClass(variant, size, className)} {...rest} />;
-  },
-);
+export const ButtonLink = forwardRef<
+  HTMLAnchorElement,
+  AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; variant?: Variant; size?: Size }
+>(function ButtonLink({ href, variant = "soft", size = "md", className = "", ...rest }, ref) {
+  return <Link ref={ref} href={href} className={buttonClass(variant, size, className)} {...rest} />;
+});
 
-export const ButtonLink = forwardRef<HTMLAnchorElement, AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; variant?: Variant; size?: Size }>(
-  function ButtonLink({ href, variant = "secondary", size = "md", className = "", ...rest }, ref) {
-    return <Link ref={ref} href={href} className={buttonClass(variant, size, className)} {...rest} />;
-  },
-);
+export const IconButton = forwardRef<
+  HTMLButtonElement,
+  ButtonHTMLAttributes<HTMLButtonElement> & { label: string; active?: boolean }
+>(function IconButton({ label, active, className = "", type = "button", children, ...rest }, ref) {
+  return (
+    <button
+      ref={ref}
+      type={type}
+      aria-label={label}
+      title={label}
+      aria-pressed={active}
+      className={cn(
+        "inline-flex size-9 cursor-pointer items-center justify-center rounded-md transition-colors duration-200 disabled:pointer-events-none disabled:opacity-40",
+        active
+          ? "bg-surface-3 text-foreground"
+          : "text-ink-muted hover:bg-surface-2 hover:text-foreground",
+        className,
+      )}
+      {...rest}
+    >
+      {children}
+    </button>
+  );
+});
 
-export const IconButton = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { label: string; active?: boolean }>(
-  function IconButton({ label, active, className = "", type = "button", children, ...rest }, ref) {
-    return (
-      <button
-        ref={ref}
-        type={type}
-        aria-label={label}
-        title={label}
-        className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors disabled:opacity-40 disabled:pointer-events-none ${active ? "bg-primary text-on-primary" : "text-ink hover:bg-surface-2"} ${className}`}
-        {...rest}
-      >
-        {children}
-      </button>
-    );
-  },
-);
-
-export function Badge({ children, tone = "neutral", className = "" }: { children: ReactNode; tone?: "neutral" | "gold" | "primary" | "success" | "danger" | "info"; className?: string }) {
-  const tones = {
-    neutral: "bg-surface-2 text-ink-muted border-line",
-    gold: "bg-gold-soft text-gold-ink border-gold/40",
-    primary: "bg-primary/10 text-primary border-primary/30",
-    success: "bg-success-soft text-success border-success/30",
-    danger: "bg-danger-soft text-danger border-danger/30",
-    info: "bg-info-soft text-info border-info/30",
-  };
-  return <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${tones[tone]} ${className}`}>{children}</span>;
+/** Outlined meta label. Tones are text and a thin stroke, never a fill. */
+export function Badge({
+  children,
+  tone = "neutral",
+  className = "",
+}: {
+  children: ReactNode;
+  tone?: "neutral" | "success" | "danger" | "special";
+  className?: string;
+}) {
+  return (
+    <Chip tone={tone === "neutral" ? "default" : tone} className={className}>
+      {children}
+    </Chip>
+  );
 }
 
 export function Kbd({ children }: { children: ReactNode }) {
-  return <kbd className="rounded border border-line-strong bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-ink-muted">{children}</kbd>;
+  return (
+    <kbd className="border-border bg-surface-2 text-ink-muted rounded border px-1.5 py-0.5 font-mono text-[11px]">
+      {children}
+    </kbd>
+  );
 }
 
 export interface TabDef<T extends string> {
@@ -73,7 +90,7 @@ export interface TabDef<T extends string> {
   badge?: ReactNode;
 }
 
-/** Accessible tabs (roving tabindex, arrow keys). Panels are rendered by the caller with matching ids. */
+/** Accessible tabs (roving tabindex, arrow keys), ChaiUI "line" style. Panels are rendered by the caller with matching ids. */
 export function Tabs<T extends string>({
   tabs,
   value,
@@ -90,7 +107,7 @@ export function Tabs<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className={`flex items-center gap-1 ${className}`}>
+    <div role="tablist" aria-label={label} className={cn("flex items-center gap-1", className)}>
       {tabs.map((t, i) => {
         const selected = t.id === value;
         return (
@@ -115,7 +132,13 @@ export function Tabs<T extends string>({
                 document.getElementById(`${idPrefix}-tab-${tabs[j]!.id}`)?.focus();
               }
             }}
-            className={`relative inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors ${selected ? "bg-surface text-ink shadow-sm ring-1 ring-line" : "text-ink-muted hover:text-ink"}`}
+            className={cn(
+              "relative inline-flex h-9 cursor-pointer items-center gap-1.5 px-2.5 text-sm font-medium transition-colors duration-200",
+              "after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:transition-colors",
+              selected
+                ? "text-foreground after:bg-foreground"
+                : "text-ink-muted hover:text-foreground after:bg-transparent",
+            )}
           >
             {t.label}
             {t.badge}
@@ -126,9 +149,28 @@ export function Tabs<T extends string>({
   );
 }
 
-export function TabPanel({ idPrefix, id, active, children, className = "" }: { idPrefix: string; id: string; active: boolean; children: ReactNode; className?: string }) {
+export function TabPanel({
+  idPrefix,
+  id,
+  active,
+  children,
+  className = "",
+}: {
+  idPrefix: string;
+  id: string;
+  active: boolean;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <div role="tabpanel" id={`${idPrefix}-panel-${id}`} aria-labelledby={`${idPrefix}-tab-${id}`} hidden={!active} tabIndex={0} className={className}>
+    <div
+      role="tabpanel"
+      id={`${idPrefix}-panel-${id}`}
+      aria-labelledby={`${idPrefix}-tab-${id}`}
+      hidden={!active}
+      tabIndex={0}
+      className={className}
+    >
       {active ? children : null}
     </div>
   );

@@ -1,0 +1,54 @@
+{
+  "id": 26,
+  "slug": "classes-with-at-least-5-students",
+  "title": "Classes With at Least 5 Students",
+  "leetcodeId": 596,
+  "section": "grouping",
+  "difficulty": "easy",
+  "task": "Courses says which student is enrolled in which class.\n\nFind all classes that have at least five students.",
+  "returns": ["class"],
+  "concept": {
+    "title": "HAVING filters groups",
+    "body": "WHERE runs before grouping, so it can't use COUNT. HAVING runs after GROUP BY and keeps only the\ngroups whose aggregate passes the test.",
+    "example": "SELECT city FROM shops GROUP BY city HAVING COUNT(*) >= 3;"
+  },
+  "tables": [
+    {
+      "name": "Courses",
+      "description": "Enrolments. (student, class) is the primary key.",
+      "columns": [
+        {
+          "name": "student",
+          "type": "TEXT"
+        },
+        {
+          "name": "class",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        ["A", "Math"],
+        ["B", "English"],
+        ["C", "Math"],
+        ["D", "Biology"],
+        ["E", "Math"],
+        ["F", "Computer"],
+        ["G", "Math"],
+        ["H", "Math"],
+        ["I", "Math"],
+        ["J", "English"],
+        ["K", "English"],
+        ["L", "English"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Courses;",
+  "hints": [
+    "Count students per class with GROUP BY class.",
+    "Keep the groups with HAVING COUNT(*) >= 5. English has 4, so it shouldn't appear.",
+    "SELECT class FROM Courses GROUP BY class HAVING COUNT(*) >= 5;"
+  ],
+  "solutions": ["SELECT class FROM Courses GROUP BY class HAVING COUNT(*) >= 5"],
+  "orderMatters": false,
+  "concepts": ["GROUP BY", "HAVING"]
+}

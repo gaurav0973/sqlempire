@@ -15,16 +15,22 @@ export function lintQuery(sql: string, schema: SchemaInfo): string[] {
   }
   // Aliases defined in the query are known too.
   toks.forEach((t, i) => {
-    if (toks[i - 1]?.upper === "AS" && (t.type === "word" || t.type === "quoted")) known.add(identName(t).toLowerCase());
+    if (toks[i - 1]?.upper === "AS" && (t.type === "word" || t.type === "quoted"))
+      known.add(identName(t).toLowerCase());
   });
   for (const t of toks) {
     if (t.type === "quoted" && t.value.startsWith('"') && !known.has(identName(t).toLowerCase())) {
-      out.push(`${t.value} is in double quotes, which SQL reads as a column name. For text, use single quotes: '${identName(t)}'.`);
+      out.push(
+        `${t.value} is in double quotes, which SQL reads as a column name. For text, use single quotes: '${identName(t)}'.`,
+      );
       break;
     }
   }
   for (let i = 0; i < toks.length - 1; i++) {
-    if ((toks[i]!.value === "=" || toks[i]!.value === "!=" || toks[i]!.value === "<>") && toks[i + 1]!.upper === "NULL") {
+    if (
+      (toks[i]!.value === "=" || toks[i]!.value === "!=" || toks[i]!.value === "<>") &&
+      toks[i + 1]!.upper === "NULL"
+    ) {
       out.push(`"${toks[i]!.value} NULL" is never true. Use IS NULL or IS NOT NULL instead.`);
       break;
     }

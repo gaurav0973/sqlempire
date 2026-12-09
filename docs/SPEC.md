@@ -1,79 +1,147 @@
-# SQL Empire — Product & Engineering Spec
+# SQL Empire: product spec
 
-> Source brief for the project. Implementation decisions live in `/DECISIONS.md`, known gaps in `/KNOWN_LIMITATIONS.md`, and the execution plan in `docs/PLAN.md`.
+Status: current as of December 2026. This replaces the original "gamified empire" brief; see
+[Change of plans](#change-of-plans-december-2026) at the end. Architecture and build status live in
+[`PLAN.md`](./PLAN.md); the problem list is [`question.md`](./question.md).
 
-You are a senior full-stack engineer and product designer. Build "SQL Empire", a gamified, visual SQL learning platform, to be deployed at sqlempire.mauryai.ai. Make all reasonable decisions yourself, do not ask me questions, and state your assumptions in a short DECISIONS.md.
+## Product goal
 
-## PRODUCT GOAL
-A learner with ZERO SQL knowledge should be able to start at Level 0 and, through ~50 progressive levels, learn SQL by SEEING what each query does. The core differentiator is a visual query simulator: when the learner runs a query, they watch the data move through each SQL clause step by step. This visualization is the main goal. Gamification wraps around it.
+Someone working through LeetCode's Top SQL 50 can open any of the 50 problems, write a query, and **watch
+it run**: the data moves through each clause in SQL's logical order, step by step. The visualizer is the
+product. Everything else (the problem text, checking, progress) exists to put a learner in front of it
+with a real problem.
 
-## V1 SCOPE (strict)
-- NO authentication, NO accounts, NO backend database, NO payments.
-- All progress (XP, completed levels, streak, last query per level) is stored in localStorage behind a storage abstraction (`ProgressStore` interface), so I can swap in a real backend and auth later without touching UI code.
-- SQL runs 100% in the browser using SQLite compiled to WASM (sql.js) in a Web Worker, so user queries are sandboxed, cost nothing to host, and cannot touch a server.
+The site is deployed at sqlempire.mauryai.ai. The name is kept for now; the empire theme is not.
 
-## CONTENT
-- Create 50 ORIGINAL levels, plus Level 0 (an interactive "What is a table?" tutorial). Do NOT copy LeetCode problem text, names or datasets. Follow the same concept progression as the LeetCode "SQL 50" study plan, with original scenarios and data (empire/kingdom theme works well: soldiers, cities, tax records, trade caravans, battles):
-  1. Select (SELECT, WHERE, aliases, DISTINCT, LIKE, IS NULL)
-  2. Basic Joins (INNER, LEFT, self join)
-  3. Basic Aggregate Functions (COUNT, SUM, AVG, MIN, MAX)
-  4. Sorting and Grouping (ORDER BY, GROUP BY, HAVING)
-  5. Advanced Select and Joins (CASE, multi-table joins, conditional aggregation)
-  6. Subqueries (scalar, IN/EXISTS, correlated)
-  7. Advanced String Functions / Regex / Clauses (string functions, window functions basics, date functions)
-- Levels live as DATA, not code: one JSON/YAML file per level validated with a Zod schema at build time. Each level has: id, title, territory, difficulty, story text, concept explanation (plain English, beginner-friendly), schema + seed data, task, starter query, 3 progressive hints, reference solution(s), whether row order matters, XP reward, and "concepts introduced".
-- Validation of answers: execute the learner's query and the reference solution in the worker, compare result sets (column names and values; ignore row order unless the level says order matters; handle NULLs and numeric float tolerance). Give specific feedback: wrong columns, wrong row count, extra/missing rows with a diff view. Never just say "wrong".
+## Scope
 
-## THE VISUAL SIMULATOR (core feature)
-When the learner clicks "Run" or "Visualize", show a step-by-step animated pipeline in SQL's logical execution order:
-FROM/JOIN -> WHERE -> GROUP BY -> HAVING -> SELECT (incl. DISTINCT, window functions) -> ORDER BY -> LIMIT
-- Parse the query using a SQL parser (e.g. node-sql-parser, SQLite dialect) and compute the intermediate result after each stage by running derived queries against SQLite in the worker. Show each stage as a table.
-- Animations: rows highlight, rows that fail a WHERE fade out and slide away, JOINs draw connecting lines between matched rows (and show unmatched rows for LEFT JOIN with NULLs), GROUP BY visibly collapses rows into buckets, aggregates tick up, ORDER BY animates rows re-sorting, LIMIT cuts off the rest.
-- Controls: Play / Pause / Step forward / Step back / Speed slider / Scrub timeline / Skip to final result. Each step shows a one-line plain-English explanation ("WHERE kept 4 of 10 rows because salary > 5000").
-- Highlight the SQL clause in the editor that corresponds to the current step.
-- If the query is unsupported by the stepper (parser failure, unsupported syntax), degrade gracefully: still run it and show the result table, with a friendly note that step visualization is unavailable for this query.
-- Respect prefers-reduced-motion (switch to step-by-step with no animation).
-- Handle large tables well (virtualize rows, cap visualized rows with a "showing first N" indicator).
+- No accounts, no backend, no payments. A fully static site.
+- SQL runs only in the browser: SQLite compiled to WASM (sql.js) inside a Web Worker.
+- Progress (solved, attempts, hints used, last query per problem) is stored in localStorage behind a
+  `ProgressStore` interface, so a real backend can replace it later without touching UI code.
 
-## GAMIFICATION (v1 level)
-- A map of "territories" (the 7 sections) with levels as nodes; levels unlock sequentially, but allow a "jump ahead" option.
-- XP, ranks (Soldier -> Commander -> General -> Emperor), a daily streak, stars per level (3 stars: solved; fewer hints used; solved efficiently), subtle celebration animations on success.
-- No fake leaderboards or social features in v1.
+## Content
+
+- Exactly the 50 problems in `docs/question.md`, in the same order and the same seven sections:
+  Select; Basic joins; Basic aggregate functions; Sorting and grouping; Advanced select and joins;
+  Subqueries; Advanced string functions, regex and clauses.
+- **Kept identical to LeetCode:** the problem, its title, difficulty, the table and column names, the output
+  columns, and the ordering rule. An answer written here should be accepted on LeetCode.
+- **Written for this site:** the statement (in our own words, not copied), the sample rows (our own, chosen
+  to include the edge cases each problem is about), the concept note and the three hints.
+- Every problem shows its LeetCode number and links to the original. The site states that it is not
+  affiliated with LeetCode.
+- Problems are data: one JSON file per problem (`content/problems/NN-slug.json`), validated with Zod at build
+  time. A problem has: id, slug, title, LeetCode id, section, difficulty, task, return columns, order note,
+  concept, tables (schema and rows), starter query, three hints, one or more reference solutions, whether
+  order matters, whether column names are checked, and the concepts it uses.
+- A problem that asks for a statement other than SELECT (only #46, Delete Duplicate Emails) is a
+  `mutation`: the learner's DELETE runs on a fresh copy of the tables and a check query compares what is left.
+- Every reference solution runs on every build. When a problem has several, each must agree with the others
+  and return the declared columns, or the build fails.
+
+### SQLite versus MySQL
+
+LeetCode accepts MySQL; the site runs SQLite. Differences are closed where it is cheap and explained where
+it is not:
+
+- Added as custom functions: `DATEDIFF`, `DATE_FORMAT`, `YEAR`, `MONTH`, `DAY`, `CHAR_LENGTH`.
+- Already in SQLite 3.54: `IF`/`IIF`, `CONCAT`, `REGEXP` (supplied by us), window functions.
+- Integer division truncates in SQLite. Hints mention it on the problems where it matters.
+- Each problem page carries a short "this runs on SQLite" note.
+
+## The visualizer (core feature)
+
+On Run, the query is split into SQL's logical stages and each stage is shown as a table:
+
+FROM / JOIN → WHERE → GROUP BY → HAVING → SELECT (including window functions) → DISTINCT → ORDER BY → LIMIT
+
+plus, where the query uses them, subqueries and CTEs (shown as their own stages), UNION / UNION ALL /
+INTERSECT / EXCEPT (each part step by step, then the parts stacked and colour-coded, then the dedupe), and
+DELETE (the rows removed, then what remains).
+
+- Each intermediate result comes from a derived query run against SQLite, so what is shown is what SQLite
+  computes, not a reimplementation.
+- Animation: rows failing WHERE fade and strike through; JOINs draw lines between matched rows and show
+  LEFT JOIN's unmatched rows with NULLs; GROUP BY collapses rows into coloured buckets; aggregates count up;
+  ORDER BY re-sorts; LIMIT cuts the rest.
+- One plain-English sentence per step ("WHERE kept 5 of 10 rows: only rows where … is true").
+- Controls: play, pause, step back and forward, scrub, jump to the result, speed.
+- The SQL clause for the current step is highlighted in the editor.
+- A query the stepper cannot handle still runs; the result is shown with a note that steps are unavailable.
+- `prefers-reduced-motion` switches to steps without animation. Visualized rows are capped (200) with a
+  "showing first N" note.
+
+## Progress (minimal by design)
+
+- A problem list with a checkmark per solved problem and a count per section.
+- "N / 50 solved" in the header and a "Continue" button to the next unsolved problem.
+- No XP, ranks, streaks, stars, map, unlocking or leaderboards. Every problem is open.
 
 ## UX
-- Layout: left panel (story, task, concept, hints, schema browser), center (SQL editor), right/bottom (visualizer and results tabs).
-- Editor: CodeMirror 6 or Monaco, with SQL highlighting, autocompletion of the level's tables and columns, and Ctrl/Cmd+Enter to run.
-- Schema viewer showing tables, columns, types, and sample rows, with PK/FK relationships.
-- Beginner-friendly: friendly error messages that translate SQLite errors into plain English with a suggested fix (e.g. unknown column -> "Did you mean X?").
-- Fully responsive (usable on mobile; the visualizer may stack vertically), dark and light mode, keyboard accessible, WCAG AA contrast, ARIA labels, and visible focus states.
-- Distinct, polished visual identity (empire theme: deep maroon, gold, parchment accents) and NOT a generic template look. Use a proper type scale and spacing system.
 
-## TECH STACK
-- Next.js (App Router) + TypeScript (strict) + Tailwind CSS, Framer Motion for animation, Zustand for state, sql.js in a Web Worker (via Comlink), Zod for schemas.
-- Statically exportable and deployable to Vercel or Cloudflare Pages; no server required in v1.
-- Clean architecture with separate modules: `engine/` (worker, query runner, validator), `visualizer/` (stage computation + animation components), `content/` (level files + loader), `store/` (ProgressStore interface + localStorage implementation), `ui/`.
+- **Problem page:** left column holds the problem (statement, return columns, order rule, tables, concept),
+  a Tables tab with every row and PK/FK markers, a Hints tab (revealed one at a time), and the editor below.
+  The right side is a large output area with three tabs: Step by step, Result, Feedback.
+- **Editor:** CodeMirror 6, SQL highlighting, completion of the problem's tables and columns. Ctrl/Cmd+Enter
+  runs and visualizes; adding Shift submits.
+- **Feedback** is specific, never just "wrong": wrong columns, wrong row count, extra or missing rows with a
+  diff, wrong order (on ordered problems). SQLite errors are translated into plain English with a suggested
+  fix.
+- **Landing page:** one central element, a live demo of a real solution stepping through its clauses.
+- Responsive (panels stack on narrow screens), keyboard accessible, WCAG AA contrast, visible focus.
 
-## PRODUCTION READINESS (all required)
-- Safety: queries only run inside the sandboxed worker; enforce a per-query timeout (terminate and restart the worker on infinite loops/heavy queries), row-count output caps, and block dangerous statements (only allow SELECT/WITH queries; no PRAGMA/ATTACH/DDL/DML from the learner).
-- Reliability: error boundaries, graceful handling of worker crashes, and localStorage failure/quota (fall back to in-memory with a notice). Version the stored progress schema with migrations.
-- Performance: lazy-load the WASM and the heavy visualizer, code-split per route, Lighthouse >= 90 on Performance/Accessibility/Best Practices/SEO, and cache WASM assets properly.
-- Security: strict CSP headers (allow wasm), security headers, no inline secrets, dependency audit clean.
-- SEO and sharing: per-level pages with metadata, OpenGraph images, sitemap, robots.txt, and a good landing page that explains the product and lets someone try Level 1 immediately without any signup.
-- Analytics: privacy-friendly and optional (Plausible or similar, env-flag controlled), with no cookies and no personal data.
-- Testing: unit tests (Vitest) for the validator, the stage computation, the parser edge cases and the progress store; e2e tests (Playwright) for the core flow: open level -> write query -> visualize -> pass -> XP updates. All 50 reference solutions must be automatically verified by a test that runs them against their seed data and checks they pass their own validator.
-- Quality gates: ESLint + Prettier + `tsc --noEmit` + tests in a GitHub Actions CI workflow; fail the build if a level file is invalid.
-- DX: README with setup, architecture diagram (mermaid), how to add a new level, and the deploy steps for sqlempire.mauryai.ai (including the DNS/CNAME record for the subdomain). Include `.env.example`.
+### Visual identity: ChaiUI
 
-## BUILD ORDER (work in this order, committing at each milestone)
-1. Project scaffold, design system, layout shell, CI.
-2. SQL worker + safe runner + validator + 5 sample levels (end to end, with tests).
-3. Visualizer v1 for SELECT/WHERE/ORDER BY/LIMIT, then extend to JOIN, GROUP BY/HAVING, subqueries and window functions.
-4. Level 0 tutorial and the full 50-level content, with the reference-solution test suite.
-5. Gamification layer: map, XP, ranks, streak, stars.
-6. Polish: accessibility pass, mobile pass, performance pass, SEO, landing page.
-7. Final checklist: run all tests, Lighthouse, and a manual smoke test; write DECISIONS.md and a KNOWN_LIMITATIONS.md.
+The chaicode.com look, through the ChaiUI design system (components under `ui/chai/`):
 
-## DEFINITION OF DONE
-A first-time visitor with no SQL knowledge can open the site, finish Level 0, solve Level 1 by writing `SELECT`, watch an animated step-by-step visualization of their query, earn XP, and continue through levels, all without signing up, on desktop and on mobile. All tests pass and the app is deployable with a single command.
+- dark by default on neutral near-black, with a light theme;
+- white Manrope type, Montserrat for titles, Onest for the wordmark;
+- one cream highlight phrase per paragraph;
+- hairline cards with no shadows;
+- one solid button per screen (asymmetric corners), outline buttons beside it;
+- orange is never a fill;
+- copy is in sentence case, with no em dashes and no all-caps eyebrows.
 
-Start by writing a short plan, then execute it milestone by milestone. Do not stop at a prototype; deliver production-quality code.
+## Technical requirements
+
+- Next.js (App Router, static export), TypeScript strict, Tailwind v4, framer-motion, Zustand, sql.js in a
+  Web Worker via Comlink, Zod.
+- **Safety:**
+  - learner SQL runs only in the worker;
+  - a statement guard allows SELECT/WITH only (DELETE on mutation problems);
+  - the database is read-only (`PRAGMA query_only`);
+  - row caps apply to output, validation and visualization;
+  - a main-thread watchdog terminates and restarts the worker on timeout.
+- **Reliability:**
+  - error boundaries;
+  - recovery from a worker crash;
+  - a localStorage failure falls back to memory;
+  - stored progress is versioned with migrations (v3 today; earlier empire-era progress is dropped, keeping only settings).
+- **Performance:**
+  - the WASM and the visualizer are loaded lazily;
+  - the WASM file is versioned so it can be cached forever;
+  - the landing demo is computed at build time, so the landing page loads no SQL engine.
+- **SEO:** per-problem pages with titles and descriptions.
+- **Analytics:** optional Plausible, off unless an env var is set; no cookies, no personal data.
+- **Quality gate (`npm run check`):** content validation (all reference solutions), typecheck, ESLint,
+  Prettier, Vitest.
+
+## Definition of done
+
+A visitor can open the site, pick any of the 50 problems, write a query, watch every step of it run, submit it,
+see specific feedback, and have it marked solved, without signing up, on desktop and on mobile. The build
+fails if any problem file is invalid or any reference solution disagrees. The site deploys with one command.
+
+## Change of plans (December 2026)
+
+The original brief asked for 50 original, empire-themed levels (soldiers, cities, a territory map, XP and
+ranks from Soldier to Emperor) with a maroon, gold and parchment look. That was replaced:
+
+| Before | Now |
+| --- | --- |
+| 50 original levels plus a Level 0 tutorial | The 50 LeetCode Top SQL 50 problems, same tables and outputs |
+| Empire story per level | Plain problem statement in our own words |
+| Territory map, unlocks, XP, ranks, streak, stars | Solved checkmarks and per-section counts |
+| Maroon, gold and parchment | ChaiUI (chaicode.com look) |
+| Gamification wraps the visualizer | The visualizer is the product |

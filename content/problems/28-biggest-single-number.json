@@ -1,0 +1,39 @@
+{
+  "id": 28,
+  "slug": "biggest-single-number",
+  "title": "Biggest Single Number",
+  "leetcodeId": 619,
+  "section": "grouping",
+  "difficulty": "easy",
+  "task": "MyNumbers is a list of integers, possibly with repeats. A single number is one that appears\nexactly once.\n\nReturn the largest single number as num. If there is none, return a single row with NULL.",
+  "returns": ["num"],
+  "concept": {
+    "title": "Aggregating an aggregate",
+    "body": "First find the single numbers with GROUP BY num HAVING COUNT(*) = 1. Then wrap that in another\nquery and take MAX. MAX over zero rows returns one row containing NULL, which is exactly what we\nwant when nothing qualifies.",
+    "example": "SELECT MAX(x) FROM (SELECT x FROM t GROUP BY x HAVING COUNT(*) = 1);"
+  },
+  "tables": [
+    {
+      "name": "MyNumbers",
+      "description": "A list of numbers (duplicates possible).",
+      "columns": [
+        {
+          "name": "num",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [[8], [8], [3], [3], [1], [4], [5], [6], [6]]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM MyNumbers;",
+  "hints": [
+    "Which numbers appear once? GROUP BY num HAVING COUNT(*) = 1.",
+    "Put that query in FROM ( ... ) and take MAX(num) of it.",
+    "SELECT MAX(num) AS num FROM (SELECT num FROM MyNumbers GROUP BY num HAVING COUNT(*) = 1);"
+  ],
+  "solutions": [
+    "SELECT MAX(num) AS num FROM (SELECT num FROM MyNumbers GROUP BY num HAVING COUNT(*) = 1)"
+  ],
+  "orderMatters": false,
+  "concepts": ["HAVING", "subquery in FROM", "MAX"]
+}

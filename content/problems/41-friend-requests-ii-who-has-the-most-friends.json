@@ -1,0 +1,53 @@
+{
+  "id": 41,
+  "slug": "friend-requests-ii-who-has-the-most-friends",
+  "title": "Friend Requests II: Who Has the Most Friends",
+  "leetcodeId": 602,
+  "section": "subqueries",
+  "difficulty": "medium",
+  "task": "RequestAccepted has one row per accepted friend request, from requester_id to accepter_id. Once\naccepted, both people are friends with each other.\n\nFind the person with the most friends and how many they have, as id and num. Exactly one person\nhas the most.",
+  "returns": ["id", "num"],
+  "concept": {
+    "title": "UNION ALL to count both sides",
+    "body": "A person can appear in either column. Stack the two columns into one list with UNION ALL (keeping\nduplicates), then group that list and count how often each id appears.",
+    "example": "SELECT id, COUNT(*) FROM (SELECT a AS id FROM pairs UNION ALL SELECT b FROM pairs) GROUP BY id;"
+  },
+  "tables": [
+    {
+      "name": "RequestAccepted",
+      "description": "Accepted requests. (requester_id, accepter_id) is the primary key.",
+      "columns": [
+        {
+          "name": "requester_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "accepter_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "accept_date",
+          "type": "DATE"
+        }
+      ],
+      "rows": [
+        [1, 2, "2016-06-03"],
+        [1, 3, "2016-06-08"],
+        [2, 3, "2016-06-08"],
+        [3, 4, "2016-06-09"],
+        [5, 3, "2016-06-10"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM RequestAccepted;",
+  "hints": [
+    "Every request adds a friend to both people. Put both columns into one list.",
+    "SELECT requester_id AS id FROM RequestAccepted UNION ALL SELECT accepter_id FROM RequestAccepted, then GROUP BY id and COUNT(*).",
+    "SELECT id, COUNT(*) AS num FROM (SELECT requester_id AS id FROM RequestAccepted UNION ALL SELECT accepter_id FROM RequestAccepted) GROUP BY id ORDER BY num DESC LIMIT 1;"
+  ],
+  "solutions": [
+    "SELECT id, COUNT(*) AS num FROM (SELECT requester_id AS id FROM RequestAccepted UNION ALL SELECT accepter_id FROM RequestAccepted) GROUP BY id ORDER BY num DESC LIMIT 1"
+  ],
+  "orderMatters": false,
+  "concepts": ["UNION ALL", "GROUP BY", "LIMIT"]
+}

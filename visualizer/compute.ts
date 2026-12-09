@@ -8,8 +8,26 @@
  */
 import type { Executor, ResultSet, SqlValue } from "@/engine/types";
 import { rowKey } from "@/engine/validator";
-import { findCalls, findSubqueries, parseQuery, substituteAliases, type ParsedQuery } from "./clauses";
-import type { FilterStage, GroupStage, JoinStage, OrderStage, SelectStage, Stage, TableStage, Viz, VizTable } from "./types";
+import {
+  findCalls,
+  findSubqueries,
+  parseQuery,
+  splitCompound,
+  substituteAliases,
+  type CompoundQuery,
+  type ParsedQuery,
+} from "./clauses";
+import type {
+  FilterStage,
+  GroupStage,
+  JoinStage,
+  OrderStage,
+  SelectStage,
+  Stage,
+  TableStage,
+  Viz,
+  VizTable,
+} from "./types";
 
 export interface ComputeOptions {
   maxRows: number;
@@ -20,7 +38,8 @@ export interface ComputeOptions {
 const qi = (s: string) => `"${s.replace(/"/g, '""')}"`;
 const plural = (n: number, w: string, pl = w + "s") => `${n.toLocaleString()} ${n === 1 ? w : pl}`;
 const squash = (s: string) => s.replace(/\s+/g, " ").trim();
-const clip = (s: string, n = 80) => (squash(s).length > n ? squash(s).slice(0, n - 1) + "…" : squash(s));
+const clip = (s: string, n = 80) =>
+  squash(s).length > n ? squash(s).slice(0, n - 1) + "…" : squash(s);
 
 class Unsupported extends Error {}
 
@@ -60,8 +79,24 @@ function describeOrder(terms: string[]): string {
 }
 
 export function computeStages(sql: string, exec: Executor, opts: ComputeOptions): Viz {
+  const compound = splitCompound(sql);
+  if (compound) {
+    try {
+      return { supported: true, stages: buildCompound(sql, compound, exec, opts) };
+    } catch (e) {
+      const msg =
+        e instanceof Unsupported
+          ? e.message
+          : `Step-by-step view isn't available for this query (${(e as Error).message}).`;
+      return { supported: false, reason: msg };
+    }
+  }
   const parsed = parseQuery(sql);
-  if (!parsed.ok) return { supported: false, reason: `Step-by-step view isn't available because ${parsed.reason}.` };
+  if (!parsed.ok)
+    return {
+      supported: false,
+      reason: `Step-by-step view isn't available because ${parsed.reason}.`,
+    };
   try {
     return { supported: true, stages: build(parsed.query, exec, opts) };
   } catch (e) {
@@ -112,7 +147,9 @@ function build(q: ParsedQuery, exec: Executor, opts: ComputeOptions): Stage[] {
     fromSql = ` FROM ${q.from.text}`;
     const canQualify = segs.every((s) => s.alias);
     if (!canQualify && segs.length > 1)
-      throw new Unsupported("Step-by-step view needs every joined subquery to have a name (add AS name after it).");
+      throw new Unsupported(
+        "Step-by-step view needs every joined subquery to have a name (add AS name after it).",
+      );
     const segCols = canQualify
       ? segs.map((s) => T(`${pre}SELECT ${qi(s.alias!)}.* FROM ${q.from!.text} LIMIT 0`).columns)
       : [T(`${pre}SELECT *${fromSql} LIMIT 0`).columns];
@@ -121,7 +158,11 @@ function build(q: ParsedQuery, exec: Executor, opts: ComputeOptions): Stage[] {
 
     const s0 = segs[0]!;
     const first = T(`${pre}SELECT * FROM ${s0.sourceText}`);
-    const sourceName = s0.isSubquery ? (s0.alias ? `subquery "${s0.alias}"` : "a subquery") : `the ${s0.tableName} table`;
+    const sourceName = s0.isSubquery
+      ? s0.alias
+        ? `subquery "${s0.alias}"`
+        : "a subquery"
+      : `the ${s0.tableName} table`;
     stages.push({
       id: id(),
       kind: "source",
@@ -137,7 +178,10 @@ function build(q: ParsedQuery, exec: Executor, opts: ComputeOptions): Stage[] {
     for (let i = 1; i < segs.length; i++) {
       const seg = segs[i]!;
       const right = T(`${pre}SELECT * FROM ${seg.sourceText}`);
-      const colsSql = segs.slice(0, i + 1).map((s) => `${qi(s.alias!)}.*`).join(", ");
+      const colsSql = segs
+        .slice(0, i + 1)
+        .map((s) => `${qi(s.alias!)}.*`)
+        .join(", ");
       const joined = T(`${pre}SELECT ${colsSql} FROM ${sql.slice(q.from.body[0], seg.range[1])}`);
       const leftWidth = segCols.slice(0, i).reduce((a, c) => a + c.length, 0);
       const findLeft = indexByContent(current.rows);
@@ -153,12 +197,27 @@ function build(q: ParsedQuery, exec: Executor, opts: ComputeOptions): Stage[] {
       });
       const usedL = new Set(pairs.map((p) => p[0]));
       const usedR = new Set(pairs.map((p) => p[1]));
-      const unmatchedLeft = current.rows.map((_, k) => k).filter((k) => !usedL.has(k) || pairs.some((p) => p[0] === k && p[1] === null));
+      const unmatchedLeft = current.rows
+        .map((_, k) => k)
+        .filter((k) => !usedL.has(k) || pairs.some((p) => p[0] === k && p[1] === null));
       const unmatchedRight = right.rows.map((_, k) => k).filter((k) => !usedR.has(k));
-      const rightLabel = seg.isSubquery ? seg.alias ?? "subquery" : seg.alias && seg.alias !== seg.tableName ? `${seg.tableName} ${seg.alias}` : seg.tableName!;
-      const leftLabel = i === 1 ? (s0.alias && s0.alias !== s0.tableName ? `${s0.tableName} ${s0.alias}` : s0.alias ?? "left") : "joined rows so far";
+      const rightLabel = seg.isSubquery
+        ? (seg.alias ?? "subquery")
+        : seg.alias && seg.alias !== seg.tableName
+          ? `${seg.tableName} ${seg.alias}`
+          : seg.tableName!;
+      const leftLabel =
+        i === 1
+          ? s0.alias && s0.alias !== s0.tableName
+            ? `${s0.tableName} ${s0.alias}`
+            : (s0.alias ?? "left")
+          : "joined rows so far";
       const kind = seg.joinType === "," ? "CROSS JOIN" : seg.joinType;
-      const cond = seg.on ? clip(seg.on) : seg.using ? `the ${clip(seg.using)} values are equal` : undefined;
+      const cond = seg.on
+        ? clip(seg.on)
+        : seg.using
+          ? `the ${clip(seg.using)} values are equal`
+          : undefined;
       let explanation: string;
       if (kind.includes("CROSS") || (!seg.on && !seg.using && !kind.includes("NATURAL")))
         explanation = `${kind} paired every row on the left with every row on the right: ${current.rows.length} × ${right.rows.length} = ${plural(joined.rows.length, "row")}.`;
@@ -204,7 +263,9 @@ function build(q: ParsedQuery, exec: Executor, opts: ComputeOptions): Stage[] {
         table = null;
       }
       if (table) {
-        const vals = table.rows.slice(0, 5).map((r) => (r.length === 1 ? String(r[0]) : `(${r.join(", ")})`));
+        const vals = table.rows
+          .slice(0, 5)
+          .map((r) => (r.length === 1 ? String(r[0]) : `(${r.join(", ")})`));
         stages.push({
           id: id(),
           kind: "subquery",
@@ -250,9 +311,9 @@ function build(q: ParsedQuery, exec: Executor, opts: ComputeOptions): Stage[] {
       totalCount: total,
       explanation:
         keptCount === total
-          ? `WHERE checked ${cond} on all ${plural(total, "row")} — every one passed.`
+          ? `WHERE checked ${cond} on all ${plural(total, "row")}, and every one passed.`
           : keptCount === 0
-            ? `WHERE checked ${cond} — no row passed, so the result will be empty.`
+            ? `WHERE checked ${cond}, and no row passed, so the result will be empty.`
             : `WHERE kept ${keptCount} of ${plural(total, "row")}: only rows where ${cond} is true.`,
       note: /=\s*NULL\b|<>\s*NULL\b|!=\s*NULL\b/i.test(q.where.text)
         ? "Tip: comparing with = NULL is never true. Use IS NULL / IS NOT NULL."
@@ -265,7 +326,8 @@ function build(q: ParsedQuery, exec: Executor, opts: ComputeOptions): Stage[] {
   // ---- Aggregation analysis ----------------------------------------------------------------
   const itemCalls = items.map((it) => (it.star ? [] : findCalls(it.expr)));
   const havingCalls = q.having ? findCalls(q.having.text) : [];
-  const hasAgg = itemCalls.some((c) => c.some((x) => !x.window)) || havingCalls.some((x) => !x.window);
+  const hasAgg =
+    itemCalls.some((c) => c.some((x) => !x.window)) || havingCalls.some((x) => !x.window);
   const grouped = !!q.groupBy || hasAgg;
   const groupTerms = q.groupBy ? q.groupBy.terms.map((t) => substituteAliases(t, items, true)) : [];
   const groupSql = q.groupBy ? ` GROUP BY ${groupTerms.join(", ")}` : "";
@@ -300,7 +362,9 @@ function build(q: ParsedQuery, exec: Executor, opts: ComputeOptions): Stage[] {
     const keyCols = groupTerms.map((t, k) => `(${t}) AS __g${k}`).join(", ");
     const bucketOf = new Map<string, number>();
     if (q.groupBy) {
-      const G = T(`${pre}SELECT ${keyCols}${srcSelect ? ", " + srcSelect : ""}${fromSql}${whereSql}`);
+      const G = T(
+        `${pre}SELECT ${keyCols}${srcSelect ? ", " + srcSelect : ""}${fromSql}${whereSql}`,
+      );
       const kw = groupTerms.length;
       buckets = [];
       const rowsOnly = G.rows.map((r) => r.slice(kw));
@@ -324,7 +388,9 @@ function build(q: ParsedQuery, exec: Executor, opts: ComputeOptions): Stage[] {
       buckets = [{ key: [], size: input.rows.length }];
       bucketOf.set(rowKey([]), 0);
     }
-    const aggNames = [...new Set([...itemCalls.flat(), ...havingCalls].filter((c) => !c.window).map((c) => c.name))];
+    const aggNames = [
+      ...new Set([...itemCalls.flat(), ...havingCalls].filter((c) => !c.window).map((c) => c.name)),
+    ];
     stages.push({
       id: id(),
       kind: "group",
@@ -336,14 +402,16 @@ function build(q: ParsedQuery, exec: Executor, opts: ComputeOptions): Stage[] {
       buckets,
       implicit: !q.groupBy,
       explanation: q.groupBy
-        ? `GROUP BY ${clip(q.groupBy.text, 50)} sorted ${plural(input.rows.length, "row")} into ${plural(buckets.length, "group")} — one per distinct value.`
+        ? `GROUP BY ${clip(q.groupBy.text, 50)} sorted ${plural(input.rows.length, "row")} into ${plural(buckets.length, "group")}, one per distinct value.`
         : `${aggNames.join(", ")} summarise${aggNames.length === 1 ? "s" : ""} rows, so all ${plural(input.rows.length, "row")} collapse into a single group.`,
     } satisfies GroupStage);
 
     // ---- HAVING -----------------------------------------------------------------------------
     if (q.having) {
       const aggTexts = [...new Set(havingCalls.filter((c) => !c.window).map((c) => c.text))];
-      const parts = [keyCols, ...aggTexts, `CASE WHEN ${havingSub} THEN 1 ELSE 0 END AS __pass`].filter(Boolean).join(", ");
+      const parts = [keyCols, ...aggTexts, `CASE WHEN ${havingSub} THEN 1 ELSE 0 END AS __pass`]
+        .filter(Boolean)
+        .join(", ");
       const H = T(`${pre}SELECT ${parts}${fromSql}${whereSql}${groupSql}`);
       const kw = groupTerms.length;
       const kept = buckets.map(() => false);
@@ -355,7 +423,11 @@ function build(q: ParsedQuery, exec: Executor, opts: ComputeOptions): Stage[] {
         kept[b] = truthy(r[r.length - 1]!);
       }
       const keptCount = kept.filter(Boolean).length;
-      const hTable: VizTable = { columns: [...keyLabels, ...aggTexts.map((t) => clip(t, 30))], rows, truncated: H.truncated };
+      const hTable: VizTable = {
+        columns: [...keyLabels, ...aggTexts.map((t) => clip(t, 30))],
+        rows,
+        truncated: H.truncated,
+      };
       stages.push({
         id: id(),
         kind: "having",
@@ -369,17 +441,30 @@ function build(q: ParsedQuery, exec: Executor, opts: ComputeOptions): Stage[] {
         totalCount: buckets.length,
         explanation:
           keptCount === buckets.length
-            ? `HAVING checked ${clip(q.having.text)} for each group — all ${plural(buckets.length, "group")} passed.`
+            ? `HAVING checked ${clip(q.having.text)} for each group, and all ${plural(buckets.length, "group")} passed.`
             : `HAVING kept ${keptCount} of ${plural(buckets.length, "group")}: only groups where ${clip(q.having.text)} is true.`,
       } satisfies FilterStage);
     }
 
     // ---- SELECT (grouped) -------------------------------------------------------------------
-    const S = T(`${pre}SELECT ${keyCols ? keyCols + ", " : ""}${listText}${fromSql}${whereSql}${groupSql}${havingSql}`);
+    const S = T(
+      `${pre}SELECT ${keyCols ? keyCols + ", " : ""}${listText}${fromSql}${whereSql}${groupSql}${havingSql}`,
+    );
     const kw = groupTerms.length;
-    const output: VizTable = { columns: S.columns.slice(kw), rows: S.rows.map((r) => r.slice(kw)), truncated: S.truncated };
-    const rowSource = S.rows.map((r) => (kw ? bucketOf.get(rowKey(r.slice(0, kw))) ?? -1 : 0));
-    const aggList = [...new Set(itemCalls.flat().filter((c) => !c.window).map((c) => clip(c.text, 30)))];
+    const output: VizTable = {
+      columns: S.columns.slice(kw),
+      rows: S.rows.map((r) => r.slice(kw)),
+      truncated: S.truncated,
+    };
+    const rowSource = S.rows.map((r) => (kw ? (bucketOf.get(rowKey(r.slice(0, kw))) ?? -1) : 0));
+    const aggList = [
+      ...new Set(
+        itemCalls
+          .flat()
+          .filter((c) => !c.window)
+          .map((c) => clip(c.text, 30)),
+      ),
+    ];
     stages.push({
       id: id(),
       kind: "select",
@@ -401,10 +486,18 @@ function build(q: ParsedQuery, exec: Executor, opts: ComputeOptions): Stage[] {
     const input = current ?? { columns: [], rows: [[]], truncated: false };
     const width = current ? input.columns.length : 0;
     const winCall = itemCalls.flat().find((c) => c.window);
-    const partSql = winCall?.partitionBy ? `, (${substituteAliases(winCall.partitionBy, items, false)}) AS __p` : "";
-    const S = T(`${pre}SELECT ${srcSelect ? srcSelect + ", " : ""}${listText}${partSql}${fromSql}${whereSql}`);
+    const partSql = winCall?.partitionBy
+      ? `, (${substituteAliases(winCall.partitionBy, items, false)}) AS __p`
+      : "";
+    const S = T(
+      `${pre}SELECT ${srcSelect ? srcSelect + ", " : ""}${listText}${partSql}${fromSql}${whereSql}`,
+    );
     const outEnd = partSql ? S.columns.length - 1 : S.columns.length;
-    const output: VizTable = { columns: S.columns.slice(width, outEnd), rows: S.rows.map((r) => r.slice(width, outEnd)), truncated: S.truncated };
+    const output: VizTable = {
+      columns: S.columns.slice(width, outEnd),
+      rows: S.rows.map((r) => r.slice(width, outEnd)),
+      truncated: S.truncated,
+    };
     const srcRows = S.rows.map((r) => r.slice(0, width));
     const align = matchConsuming(input.rows, srcRows);
     let partitions: number[] | undefined;
@@ -421,10 +514,22 @@ function build(q: ParsedQuery, exec: Executor, opts: ComputeOptions): Stage[] {
       ? input.columns.map((_, k) => k)
       : input.columns
           .map((c, k) => ({ k, name: c.split(".").pop()!.toLowerCase() }))
-          .filter(({ name }) => new RegExp(`(^|[^a-z0-9_])${name.replace(/[^a-z0-9_]/g, "")}([^a-z0-9_]|$)`).test(listLower))
+          .filter(({ name }) =>
+            new RegExp(`(^|[^a-z0-9_])${name.replace(/[^a-z0-9_]/g, "")}([^a-z0-9_]|$)`).test(
+              listLower,
+            ),
+          )
           .map(({ k }) => k);
-    const cols = output.columns.length <= 4 ? output.columns.join(", ") : `${output.columns.length} columns`;
-    const winNames = [...new Set(itemCalls.flat().filter((c) => c.window).map((c) => c.name))];
+    const cols =
+      output.columns.length <= 4 ? output.columns.join(", ") : `${output.columns.length} columns`;
+    const winNames = [
+      ...new Set(
+        itemCalls
+          .flat()
+          .filter((c) => c.window)
+          .map((c) => c.name),
+      ),
+    ];
     stages.push({
       id: id(),
       kind: "select",
@@ -439,10 +544,10 @@ function build(q: ParsedQuery, exec: Executor, opts: ComputeOptions): Stage[] {
       usedInputColumns,
       partitions,
       explanation: winNames.length
-        ? `SELECT picked ${cols} and computed ${winNames.join(", ")} over ${winCall?.partitionBy ? `each ${clip(winCall.partitionBy, 30)} partition` : "the whole result"} — window functions look at neighbouring rows without merging them.`
+        ? `SELECT picked ${cols} and computed ${winNames.join(", ")} over ${winCall?.partitionBy ? `each ${clip(winCall.partitionBy, 30)} partition` : "the whole result"}. Window functions look at neighbouring rows without merging them.`
         : current
           ? `SELECT picked ${cols} for each of the ${plural(output.rows.length, "row")}.`
-          : `SELECT computed ${cols} — no table needed.`,
+          : `SELECT computed ${cols} (no table needed).`,
     } satisfies SelectStage);
     selectOutput = output;
   }
@@ -471,7 +576,7 @@ function build(q: ParsedQuery, exec: Executor, opts: ComputeOptions): Stage[] {
       totalCount: current.rows.length,
       explanation:
         keptCount === current.rows.length
-          ? "DISTINCT looked for duplicate rows — there were none."
+          ? "DISTINCT looked for duplicate rows, and there were none."
           : `DISTINCT removed ${plural(current.rows.length - keptCount, "duplicate row")}, leaving ${plural(keptCount, "unique row")}.`,
     } satisfies FilterStage);
     current = output;
@@ -480,7 +585,9 @@ function build(q: ParsedQuery, exec: Executor, opts: ComputeOptions): Stage[] {
   // ---- ORDER BY ----------------------------------------------------------------------------
   const distinctKw = q.select.distinct ? "DISTINCT " : "";
   if (q.orderBy) {
-    const O = T(`${pre}SELECT ${distinctKw}${listText}${fromSql}${whereSql}${groupSql}${havingSql} ORDER BY ${q.orderBy.text}`);
+    const O = T(
+      `${pre}SELECT ${distinctKw}${listText}${fromSql}${whereSql}${groupSql}${havingSql} ORDER BY ${q.orderBy.text}`,
+    );
     const perm = matchConsuming(current.rows, O.rows).map((p, i) => (p >= 0 ? p : i));
     const output = { ...O, columns: current.columns };
     stages.push({
@@ -513,7 +620,8 @@ function build(q: ParsedQuery, exec: Executor, opts: ComputeOptions): Stage[] {
         limExpr = parts[1]!;
       }
     }
-    const v = exec.query(`SELECT CAST((${limExpr}) AS INTEGER), CAST((${offExpr}) AS INTEGER)`, 1).rows[0]!;
+    const v = exec.query(`SELECT CAST((${limExpr}) AS INTEGER), CAST((${offExpr}) AS INTEGER)`, 1)
+      .rows[0]!;
     const lim = Number(v[0]);
     const off = Math.max(0, Number(v[1]) || 0);
     const kept = current.rows.map((_, i) => i >= off && (lim < 0 || i < off + lim));
@@ -551,8 +659,136 @@ function build(q: ParsedQuery, exec: Executor, opts: ComputeOptions): Stage[] {
     id: id(),
     kind: "result",
     clause: "RESULT",
-    table: { columns: final.columns, rows: final.rows.slice(0, cap), truncated: final.truncated || final.rows.length > cap },
+    table: {
+      columns: final.columns,
+      rows: final.rows.slice(0, cap),
+      truncated: final.truncated || final.rows.length > cap,
+    },
     explanation: `Final result: ${plural(final.rows.length, "row")}${final.truncated ? "+" : ""} × ${plural(final.columns.length, "column")}.`,
+  } satisfies TableStage);
+  return stages;
+}
+
+/** Keep only [from, to) and the WITH prefix of `sql`; blank everything else so offsets still line up. */
+function isolate(sql: string, withEnd: number, from: number, to: number): string {
+  return sql.slice(0, withEnd) + " ".repeat(from - withEnd) + sql.slice(from, to);
+}
+
+/**
+ * UNION / UNION ALL / INTERSECT / EXCEPT: step through each part in turn, then show the parts being
+ * stacked (and, for UNION, duplicates removed), then any ORDER BY / LIMIT on the combined rows.
+ */
+function buildCompound(
+  sql: string,
+  c: CompoundQuery,
+  exec: Executor,
+  opts: ComputeOptions,
+): Stage[] {
+  const cap = opts.maxRows;
+  const stages: Stage[] = [];
+  const partRows: VizTable[] = [];
+  c.parts.forEach(([from, to], k) => {
+    const text = isolate(sql, c.withEnd, from, to);
+    const parsed = parseQuery(text);
+    if (!parsed.ok)
+      throw new Unsupported(
+        `Step-by-step view isn't available because part ${k + 1} of the query can't be read (${parsed.reason}).`,
+      );
+    const sub = build(parsed.query, exec, { maxRows: cap });
+    for (const st of sub) {
+      if (k > 0 && st.kind === "cte") continue; // already shown with part 1
+      const prefixed = {
+        ...st,
+        id: `p${k}-${st.id}`,
+        clause: st.kind === "result" ? `PART ${k + 1}` : `${k + 1} · ${st.clause}`,
+      };
+      if (st.kind === "result") {
+        partRows.push(st.table);
+        stages.push({
+          ...(prefixed as TableStage),
+          kind: "subquery",
+          title: `Part ${k + 1} result`,
+          range: [from, to],
+          explanation: `Part ${k + 1} produced ${plural(st.table.rows.length, "row")}.`,
+        });
+      } else stages.push(prefixed);
+    }
+  });
+
+  // Stack the parts. Column names come from the first part, as in SQL.
+  const columns = partRows[0]!.columns;
+  const stacked: VizTable = {
+    columns,
+    rows: partRows.flatMap((t) => t.rows),
+    truncated: partRows.some((t) => t.truncated),
+  };
+  const bands = partRows.flatMap((t, k) => t.rows.map(() => k));
+  const words = [...new Set(c.ops.map((o) => o.word))];
+  const opRange: [number, number] = [c.ops[0]!.range[0], c.ops[c.ops.length - 1]!.range[1]];
+  const counts = partRows.map((t) => t.rows.length).join(" + ");
+  stages.push({
+    id: "union",
+    kind: "union",
+    clause: words.join(" / "),
+    title: `Parts stacked (${words.join(", ")})`,
+    range: opRange,
+    table: stacked,
+    bands,
+    explanation: `${words.join(" / ")} stacks the parts on top of each other: ${counts} = ${plural(stacked.rows.length, "row")}. Column names come from part 1.`,
+  } satisfies TableStage);
+
+  const final = opts.final ?? exec.query(sql, cap);
+  const combined = c.tail ? exec.query(isolate(sql, 0, 0, c.tail[0]), cap) : final;
+  if (!words.every((w) => w === "UNION ALL")) {
+    // UNION removes duplicates (INTERSECT / EXCEPT keep only some rows): mark what survives.
+    const match = matchConsuming(stacked.rows, combined.rows);
+    const kept = stacked.rows.map(() => false);
+    for (const m of match) if (m >= 0) kept[m] = true;
+    const keptCount = kept.filter(Boolean).length;
+    stages.push({
+      id: "union-dedupe",
+      kind: "distinct",
+      clause: words.filter((w) => w !== "UNION ALL").join(" / "),
+      range: opRange,
+      input: stacked,
+      kept,
+      output: {
+        columns: combined.columns,
+        rows: combined.rows.slice(0, cap),
+        truncated: combined.truncated,
+      },
+      keptCount,
+      totalCount: stacked.rows.length,
+      explanation: words.includes("UNION")
+        ? `UNION (without ALL) removes duplicate rows: kept ${keptCount} of ${plural(stacked.rows.length, "row")}.`
+        : `${words.join(" / ")} kept ${keptCount} of ${plural(stacked.rows.length, "row")}.`,
+    } satisfies FilterStage);
+  }
+  if (c.tail) {
+    stages.push({
+      id: "tail",
+      kind: "subquery",
+      clause: squash(sql.slice(c.tail[0], c.tail[1]))
+        .split(" ")
+        .slice(0, 2)
+        .join(" ")
+        .toUpperCase(),
+      title: "Sorted / limited",
+      range: c.tail,
+      table: { columns: final.columns, rows: final.rows.slice(0, cap), truncated: final.truncated },
+      explanation: `${clip(sql.slice(c.tail[0], c.tail[1]), 50)} applies to the combined rows.`,
+    } satisfies TableStage);
+  }
+  stages.push({
+    id: "result",
+    kind: "result",
+    clause: "RESULT",
+    table: {
+      columns: final.columns,
+      rows: final.rows.slice(0, cap),
+      truncated: final.truncated || final.rows.length > cap,
+    },
+    explanation: `Final result: ${plural(final.rows.length, "row")} × ${plural(final.columns.length, "column")}.`,
   } satisfies TableStage);
   return stages;
 }

@@ -22,8 +22,7 @@ export interface FriendlyError {
 }
 
 export type RunOutcome =
-  | { ok: true; result: ResultSet; ms: number }
-  | { ok: false; error: FriendlyError };
+  { ok: true; result: ResultSet; ms: number } | { ok: false; error: FriendlyError };
 
 export interface DiffInfo {
   missing: SqlValue[][];
@@ -56,8 +55,7 @@ export interface Verdict {
 }
 
 export type CheckOutcome =
-  | { ok: true; run: ResultSet; ms: number; verdict: Verdict }
-  | { ok: false; error: FriendlyError };
+  { ok: true; run: ResultSet; ms: number; verdict: Verdict } | { ok: false; error: FriendlyError };
 
 export interface SchemaInfo {
   tables: { name: string; columns: string[] }[];

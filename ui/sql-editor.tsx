@@ -1,10 +1,26 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } from "@codemirror/autocomplete";
+import {
+  autocompletion,
+  closeBrackets,
+  closeBracketsKeymap,
+  completionKeymap,
+} from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { SQLite, sql } from "@codemirror/lang-sql";
-import { bracketMatching, HighlightStyle, indentOnInput, syntaxHighlighting } from "@codemirror/language";
-import { Compartment, EditorState, StateEffect, StateField, type Extension } from "@codemirror/state";
+import {
+  bracketMatching,
+  HighlightStyle,
+  indentOnInput,
+  syntaxHighlighting,
+} from "@codemirror/language";
+import {
+  Compartment,
+  EditorState,
+  StateEffect,
+  StateField,
+  type Extension,
+} from "@codemirror/state";
 import {
   Decoration,
   type DecorationSet,
@@ -19,11 +35,11 @@ import {
 import { tags as t } from "@lezer/highlight";
 
 const highlightStyle = HighlightStyle.define([
-  { tag: t.keyword, color: "var(--primary)", fontWeight: "600" },
+  { tag: t.keyword, color: "var(--foreground)", fontWeight: "650" },
   { tag: [t.string, t.special(t.string)], color: "var(--success)" },
   { tag: [t.number, t.bool, t.null], color: "var(--info)" },
   { tag: t.comment, color: "var(--ink-muted)", fontStyle: "italic" },
-  { tag: [t.function(t.variableName), t.standard(t.name)], color: "var(--gold-ink)" },
+  { tag: [t.function(t.variableName), t.standard(t.name)], color: "var(--highlight)" },
   { tag: [t.operator, t.punctuation], color: "var(--ink-muted)" },
   { tag: [t.typeName], color: "var(--info)" },
 ]);
@@ -37,7 +53,10 @@ const highlightField = StateField.define<DecorationSet>({
       if (e.is(setHighlight)) {
         const r = e.value;
         const len = tr.state.doc.length;
-        deco = r && r[0] < r[1] && r[1] <= len ? Decoration.set([Decoration.mark({ class: "cm-clause-highlight" }).range(r[0], r[1])]) : Decoration.none;
+        deco =
+          r && r[0] < r[1] && r[1] <= len
+            ? Decoration.set([Decoration.mark({ class: "cm-clause-highlight" }).range(r[0], r[1])])
+            : Decoration.none;
       }
     }
     if (tr.docChanged) deco = Decoration.none;
@@ -57,11 +76,22 @@ export interface SqlEditorProps {
   readOnly?: boolean;
 }
 
-export function SqlEditor({ value, onChange, onRun, onCheck, schema, highlight, label = "SQL editor", readOnly }: SqlEditorProps) {
+export function SqlEditor({
+  value,
+  onChange,
+  onRun,
+  onCheck,
+  schema,
+  highlight,
+  label = "SQL editor",
+  readOnly,
+}: SqlEditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const handlers = useRef({ onChange, onRun, onCheck });
-  handlers.current = { onChange, onRun, onCheck };
+  useEffect(() => {
+    handlers.current = { onChange, onRun, onCheck };
+  }, [onChange, onRun, onCheck]);
   const langConf = useRef(new Compartment());
   const roConf = useRef(new Compartment());
 
@@ -83,7 +113,7 @@ export function SqlEditor({ value, onChange, onRun, onCheck, schema, highlight, 
         autocompletion({ activateOnTyping: true, icons: false }),
         highlightActiveLine(),
         syntaxHighlighting(highlightStyle),
-        placeholderExt("Write your SQL here… e.g. SELECT * FROM soldiers;"),
+        placeholderExt("Write your SQL here, for example SELECT * FROM Products;"),
         highlightField,
         langConf.current.of(langExt(schema)),
         roConf.current.of(EditorState.readOnly.of(!!readOnly)),
@@ -91,7 +121,11 @@ export function SqlEditor({ value, onChange, onRun, onCheck, schema, highlight, 
         EditorView.contentAttributes.of({ "aria-label": label, "aria-multiline": "true" }),
         keymap.of([
           { key: "Mod-Enter", preventDefault: true, run: () => (handlers.current.onRun(), true) },
-          { key: "Shift-Mod-Enter", preventDefault: true, run: () => (handlers.current.onCheck?.(), true) },
+          {
+            key: "Shift-Mod-Enter",
+            preventDefault: true,
+            run: () => (handlers.current.onCheck?.(), true),
+          },
           ...closeBracketsKeymap,
           ...defaultKeymap,
           ...historyKeymap,
@@ -121,19 +155,24 @@ export function SqlEditor({ value, onChange, onRun, onCheck, schema, highlight, 
 
   useEffect(() => {
     view.current?.dispatch({
-      effects: langConf.current.reconfigure(sql({ dialect: SQLite, schema, upperCaseKeywords: true })),
+      effects: langConf.current.reconfigure(
+        sql({ dialect: SQLite, schema, upperCaseKeywords: true }),
+      ),
     });
   }, [schema]);
 
   useEffect(() => {
-    view.current?.dispatch({ effects: roConf.current.reconfigure(EditorState.readOnly.of(!!readOnly)) });
+    view.current?.dispatch({
+      effects: roConf.current.reconfigure(EditorState.readOnly.of(!!readOnly)),
+    });
   }, [readOnly]);
 
   useEffect(() => {
     const v = view.current;
     if (!v) return;
     v.dispatch({ effects: setHighlight.of(highlight ?? null) });
-    if (highlight) v.dispatch({ effects: EditorView.scrollIntoView(highlight[0], { y: "nearest" }) });
+    if (highlight)
+      v.dispatch({ effects: EditorView.scrollIntoView(highlight[0], { y: "nearest" }) });
   }, [highlight]);
 
   return <div ref={host} className="h-full min-h-0 overflow-hidden" data-testid="sql-editor" />;

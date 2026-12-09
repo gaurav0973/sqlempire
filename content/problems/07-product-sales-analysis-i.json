@@ -1,0 +1,86 @@
+{
+  "id": 7,
+  "slug": "product-sales-analysis-i",
+  "title": "Product Sales Analysis I",
+  "leetcodeId": 1068,
+  "section": "joins",
+  "difficulty": "easy",
+  "task": "Sales records each sale (sale_id, year) of a product, with the quantity and the unit price.\nProduct gives the name of each product_id.\n\nFor every sale, report the product name, the year and the price.",
+  "returns": ["product_name", "year", "price"],
+  "concept": {
+    "title": "INNER JOIN",
+    "body": "JOIN ... ON combines each row of one table with the matching rows of another. Here every sale has\na product, so a plain (inner) JOIN keeps every sale and attaches its product's name.",
+    "example": "SELECT o.id, c.name FROM orders o JOIN customers c ON c.id = o.customer_id;"
+  },
+  "tables": [
+    {
+      "name": "Sales",
+      "description": "One row per sale. (sale_id, year) is the primary key.",
+      "columns": [
+        {
+          "name": "sale_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "product_id",
+          "type": "INTEGER",
+          "references": {
+            "table": "Product",
+            "column": "product_id"
+          }
+        },
+        {
+          "name": "year",
+          "type": "INTEGER"
+        },
+        {
+          "name": "quantity",
+          "type": "INTEGER"
+        },
+        {
+          "name": "price",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [1, 100, 2008, 10, 5000],
+        [2, 100, 2009, 12, 5000],
+        [7, 200, 2011, 15, 9000],
+        [8, 300, 2011, 3, 1200],
+        [9, 100, 2012, 4, 4800]
+      ]
+    },
+    {
+      "name": "Product",
+      "description": "Product names.",
+      "columns": [
+        {
+          "name": "product_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "product_name",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [100, "Nokia"],
+        [200, "Apple"],
+        [300, "Samsung"],
+        [400, "Pixel"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Sales;",
+  "hints": [
+    "Each sale knows its product_id; the name is in Product.",
+    "JOIN Product ON Product.product_id = Sales.product_id.",
+    "SELECT p.product_name, s.year, s.price FROM Sales s JOIN Product p ON p.product_id = s.product_id;"
+  ],
+  "solutions": [
+    "SELECT p.product_name, s.year, s.price FROM Sales s JOIN Product p ON p.product_id = s.product_id"
+  ],
+  "orderMatters": false,
+  "concepts": ["JOIN", "ON"]
+}

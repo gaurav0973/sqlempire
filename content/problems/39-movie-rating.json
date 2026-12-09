@@ -1,0 +1,111 @@
+{
+  "id": 39,
+  "slug": "movie-rating",
+  "title": "Movie Rating",
+  "leetcodeId": 1341,
+  "section": "subqueries",
+  "difficulty": "medium",
+  "task": "Movies and Users list movies and users. MovieRating has one row per rating a user gave a movie,\nwith the date created_at.\n\nReturn two rows in a single column named results:\nfirst, the name of the user who rated the most movies (on a tie, the alphabetically smaller name);\nsecond, the title of the movie with the highest average rating in February 2020 (on a tie, the\nalphabetically smaller title).",
+  "returns": ["results"],
+  "orderNote": "The user's name first, then the movie title.",
+  "concept": {
+    "title": "Two answers stacked with UNION ALL",
+    "body": "Each answer is its own query: group, sort by the aggregate (and the name to break ties), and LIMIT\n1. SQLite needs each part wrapped in a subquery before UNION ALL, because ORDER BY and LIMIT\notherwise apply to the whole union.",
+    "example": "SELECT * FROM (SELECT name FROM a ORDER BY score DESC LIMIT 1) UNION ALL SELECT * FROM (SELECT title FROM b ORDER BY score DESC LIMIT 1);"
+  },
+  "tables": [
+    {
+      "name": "Movies",
+      "description": "One row per movie.",
+      "columns": [
+        {
+          "name": "movie_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "title",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [1, "Avengers"],
+        [2, "Frozen 2"],
+        [3, "Joker"]
+      ]
+    },
+    {
+      "name": "Users",
+      "description": "One row per user.",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [1, "Daniel"],
+        [2, "Monica"],
+        [3, "Maria"],
+        [4, "James"]
+      ]
+    },
+    {
+      "name": "MovieRating",
+      "description": "One row per rating. (movie_id, user_id) is the primary key.",
+      "columns": [
+        {
+          "name": "movie_id",
+          "type": "INTEGER",
+          "references": {
+            "table": "Movies",
+            "column": "movie_id"
+          }
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "references": {
+            "table": "Users",
+            "column": "user_id"
+          }
+        },
+        {
+          "name": "rating",
+          "type": "INTEGER"
+        },
+        {
+          "name": "created_at",
+          "type": "DATE"
+        }
+      ],
+      "rows": [
+        [1, 1, 3, "2020-01-12"],
+        [1, 2, 4, "2020-02-11"],
+        [1, 3, 2, "2020-02-12"],
+        [1, 4, 1, "2020-01-01"],
+        [2, 1, 5, "2020-02-17"],
+        [2, 2, 2, "2020-02-01"],
+        [2, 3, 2, "2020-03-01"],
+        [3, 1, 3, "2020-02-22"],
+        [3, 2, 4, "2020-02-25"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Movies;",
+  "hints": [
+    "Solve each half separately. Who rated most: join Users to MovieRating, GROUP BY user, ORDER BY COUNT(*) DESC, name, LIMIT 1.",
+    "Best February movie: filter created_at to '2020-02-01'..'2020-02-29', GROUP BY movie, ORDER BY AVG(rating) DESC, title, LIMIT 1.",
+    "SELECT * FROM (SELECT u.name AS results FROM MovieRating r JOIN Users u ON u.user_id = r.user_id GROUP BY u.user_id, u.name ORDER BY COUNT(*) DESC, u.name LIMIT 1) UNION ALL SELECT * FROM (SELECT m.title FROM MovieRating r JOIN Movies m ON m.movie_id = r.movie_id WHERE r.created_at BETWEEN '2020-02-01' AND '2020-02-29' GROUP BY m.movie_id, m.title ORDER BY AVG(r.rating) DESC, m.title LIMIT 1);"
+  ],
+  "solutions": [
+    "SELECT * FROM (SELECT u.name AS results FROM MovieRating r JOIN Users u ON u.user_id = r.user_id GROUP BY u.user_id, u.name ORDER BY COUNT(*) DESC, u.name LIMIT 1) UNION ALL SELECT * FROM (SELECT m.title FROM MovieRating r JOIN Movies m ON m.movie_id = r.movie_id WHERE r.created_at BETWEEN '2020-02-01' AND '2020-02-29' GROUP BY m.movie_id, m.title ORDER BY AVG(r.rating) DESC, m.title LIMIT 1)"
+  ],
+  "orderMatters": true,
+  "concepts": ["UNION ALL", "GROUP BY", "ORDER BY", "LIMIT"]
+}

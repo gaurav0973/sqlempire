@@ -1,0 +1,62 @@
+{
+  "id": 4,
+  "slug": "article-views-i",
+  "title": "Article Views I",
+  "leetcodeId": 1148,
+  "section": "select",
+  "difficulty": "easy",
+  "task": "Each row of Views says that viewer_id looked at article_id (written by author_id) on view_date.\nThe table has no primary key, so the same row can appear more than once. When author_id equals\nviewer_id, the author was reading their own article.\n\nFind every author who viewed at least one of their own articles. Name the column id, list each\nauthor once, and sort by id ascending.",
+  "returns": ["id"],
+  "orderNote": "Sorted by id, ascending.",
+  "concept": {
+    "title": "DISTINCT, aliases and ORDER BY",
+    "body": "DISTINCT removes duplicate rows from the result. AS gives a column a new name. ORDER BY sorts the\nfinal rows (ascending unless you add DESC). You can compare two columns of the same row in WHERE.",
+    "example": "SELECT DISTINCT city AS place FROM trips WHERE origin = destination ORDER BY place;"
+  },
+  "tables": [
+    {
+      "name": "Views",
+      "description": "One row per view (duplicates possible).",
+      "columns": [
+        {
+          "name": "article_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "author_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "viewer_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "view_date",
+          "type": "DATE"
+        }
+      ],
+      "rows": [
+        [1, 3, 5, "2019-08-01"],
+        [1, 3, 6, "2019-08-02"],
+        [2, 7, 7, "2019-08-01"],
+        [2, 7, 6, "2019-08-02"],
+        [4, 7, 1, "2019-07-22"],
+        [3, 4, 4, "2019-07-21"],
+        [3, 4, 4, "2019-07-21"],
+        [5, 2, 2, "2019-07-25"],
+        [6, 9, 3, "2019-07-26"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Views;",
+  "hints": [
+    "An author viewing their own article means author_id = viewer_id in the same row.",
+    "Author 4 shows up twice. DISTINCT keeps one copy, and AS id renames the column.",
+    "SELECT DISTINCT author_id AS id FROM Views WHERE author_id = viewer_id ORDER BY id;"
+  ],
+  "solutions": [
+    "SELECT DISTINCT author_id AS id FROM Views WHERE author_id = viewer_id ORDER BY id"
+  ],
+  "orderMatters": true,
+  "concepts": ["DISTINCT", "AS", "ORDER BY"]
+}

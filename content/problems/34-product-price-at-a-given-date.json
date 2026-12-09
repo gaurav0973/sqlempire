@@ -1,0 +1,55 @@
+{
+  "id": 34,
+  "slug": "product-price-at-a-given-date",
+  "title": "Product Price at a Given Date",
+  "leetcodeId": 1164,
+  "section": "advanced",
+  "difficulty": "medium",
+  "task": "Products records price changes: on change_date, product_id got new_price. Before its first change,\nevery product cost 10.\n\nFind the price of every product on 2019-08-16.",
+  "returns": ["product_id", "price"],
+  "concept": {
+    "title": "Latest value before a date",
+    "body": "For each product, the price on a date is the last change on or before that date. A correlated\nsubquery (one that refers to the outer row) can look that up; COALESCE(x, 10) supplies the\ndefault when there's no earlier change.",
+    "example": "SELECT id, COALESCE((SELECT v FROM hist h WHERE h.id = i.id AND h.d <= '2024-01-01' ORDER BY h.d DESC LIMIT 1), 0) FROM items i;"
+  },
+  "tables": [
+    {
+      "name": "Products",
+      "description": "Price changes. (product_id, change_date) is the primary key.",
+      "columns": [
+        {
+          "name": "product_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "new_price",
+          "type": "INTEGER"
+        },
+        {
+          "name": "change_date",
+          "type": "DATE"
+        }
+      ],
+      "rows": [
+        [1, 20, "2019-08-14"],
+        [2, 50, "2019-08-14"],
+        [1, 30, "2019-08-15"],
+        [1, 35, "2019-08-16"],
+        [2, 65, "2019-08-17"],
+        [3, 20, "2019-08-18"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Products;",
+  "hints": [
+    "Start from the list of products: SELECT DISTINCT product_id FROM Products.",
+    "For each one, find the new_price of the latest change with change_date <= '2019-08-16'. If there is none, the price is 10.",
+    "SELECT p.product_id, COALESCE((SELECT new_price FROM Products x WHERE x.product_id = p.product_id AND x.change_date <= '2019-08-16' ORDER BY x.change_date DESC LIMIT 1), 10) AS price FROM (SELECT DISTINCT product_id FROM Products) p;"
+  ],
+  "solutions": [
+    "SELECT p.product_id, COALESCE((SELECT new_price FROM Products x WHERE x.product_id = p.product_id AND x.change_date <= '2019-08-16' ORDER BY x.change_date DESC LIMIT 1), 10) AS price FROM (SELECT DISTINCT product_id FROM Products) p",
+    "SELECT product_id, new_price AS price FROM Products WHERE (product_id, change_date) IN (SELECT product_id, MAX(change_date) FROM Products WHERE change_date <= '2019-08-16' GROUP BY product_id) UNION SELECT product_id, 10 AS price FROM Products GROUP BY product_id HAVING MIN(change_date) > '2019-08-16'"
+  ],
+  "orderMatters": false,
+  "concepts": ["correlated subquery", "COALESCE", "UNION"]
+}

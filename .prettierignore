@@ -6,3 +6,5 @@ playwright-report
 test-results
 public/sqljs
 package-lock.json
+docs
+content/generated

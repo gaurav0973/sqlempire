@@ -1,0 +1,52 @@
+{
+  "id": 38,
+  "slug": "exchange-seats",
+  "title": "Exchange Seats",
+  "leetcodeId": 626,
+  "section": "subqueries",
+  "difficulty": "medium",
+  "task": "Seat gives each student's seat id; ids start at 1 and have no gaps.\n\nSwap the seats of every two neighbouring students: 1 with 2, 3 with 4, and so on. If the number of\nstudents is odd, the last student stays put. Return id and student, sorted by id.",
+  "returns": ["id", "student"],
+  "orderNote": "Sorted by id, ascending.",
+  "concept": {
+    "title": "Rewriting ids with CASE",
+    "body": "Instead of moving names, change the ids: odd ids go up by one, even ids go down by one, except the\nlast odd id when the count is odd. A scalar subquery gives the number of rows to test against.",
+    "example": "SELECT CASE WHEN id % 2 = 1 THEN id + 1 ELSE id - 1 END AS id, name FROM seats ORDER BY id;"
+  },
+  "tables": [
+    {
+      "name": "Seat",
+      "description": "One row per seat.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "student",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [1, "Abbot"],
+        [2, "Doris"],
+        [3, "Emerson"],
+        [4, "Green"],
+        [5, "Jeames"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Seat;",
+  "hints": [
+    "Rather than swapping names, compute a new id for each student.",
+    "Odd id: id + 1, unless it's the last row (id = (SELECT COUNT(*) FROM Seat)). Even id: id - 1.",
+    "SELECT CASE WHEN id % 2 = 1 AND id = (SELECT COUNT(*) FROM Seat) THEN id WHEN id % 2 = 1 THEN id + 1 ELSE id - 1 END AS id, student FROM Seat ORDER BY id;"
+  ],
+  "solutions": [
+    "SELECT CASE WHEN id % 2 = 1 AND id = (SELECT COUNT(*) FROM Seat) THEN id WHEN id % 2 = 1 THEN id + 1 ELSE id - 1 END AS id, student FROM Seat ORDER BY id",
+    "SELECT id, CASE WHEN id % 2 = 1 THEN COALESCE(LEAD(student) OVER (ORDER BY id), student) ELSE LAG(student) OVER (ORDER BY id) END AS student FROM Seat ORDER BY id"
+  ],
+  "orderMatters": true,
+  "concepts": ["CASE", "scalar subquery", "ORDER BY"]
+}

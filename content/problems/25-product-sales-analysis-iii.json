@@ -1,0 +1,87 @@
+{
+  "id": 25,
+  "slug": "product-sales-analysis-iii",
+  "title": "Product Sales Analysis III",
+  "leetcodeId": 1070,
+  "section": "grouping",
+  "difficulty": "medium",
+  "task": "Sales records sales of products by year, with the quantity and price of each sale. A product can\nhave several sales in the same year.\n\nFor every product, find the first year it was sold, and return every sale of that product made in\nthat year: the product_id, that year as first_year, the quantity and the price.",
+  "returns": ["product_id", "first_year", "quantity", "price"],
+  "concept": {
+    "title": "Matching a row against its group's minimum",
+    "body": "A subquery grouped by product finds each product's first year. Keeping the sales whose\n(product_id, year) pair is IN that list returns every sale from the first year, not just one.",
+    "example": "SELECT * FROM scores WHERE (player, round) IN (SELECT player, MIN(round) FROM scores GROUP BY player);"
+  },
+  "tables": [
+    {
+      "name": "Sales",
+      "description": "One row per sale.",
+      "columns": [
+        {
+          "name": "sale_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "product_id",
+          "type": "INTEGER",
+          "references": {
+            "table": "Product",
+            "column": "product_id"
+          }
+        },
+        {
+          "name": "year",
+          "type": "INTEGER"
+        },
+        {
+          "name": "quantity",
+          "type": "INTEGER"
+        },
+        {
+          "name": "price",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [1, 100, 2008, 10, 5000],
+        [2, 100, 2009, 12, 5000],
+        [7, 200, 2011, 15, 9000],
+        [8, 200, 2011, 4, 9500],
+        [9, 300, 2013, 3, 1200],
+        [10, 300, 2012, 6, 1300]
+      ]
+    },
+    {
+      "name": "Product",
+      "description": "Product names.",
+      "columns": [
+        {
+          "name": "product_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "product_name",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [100, "Nokia"],
+        [200, "Apple"],
+        [300, "Samsung"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Sales;",
+  "hints": [
+    "Find each product's first year: SELECT product_id, MIN(year) FROM Sales GROUP BY product_id.",
+    "Keep all sales whose (product_id, year) is in that list. Product 200 has two sales in 2011, and both count.",
+    "SELECT product_id, year AS first_year, quantity, price FROM Sales WHERE (product_id, year) IN (SELECT product_id, MIN(year) FROM Sales GROUP BY product_id);"
+  ],
+  "solutions": [
+    "SELECT product_id, year AS first_year, quantity, price FROM Sales WHERE (product_id, year) IN (SELECT product_id, MIN(year) FROM Sales GROUP BY product_id)",
+    "SELECT s.product_id, s.year AS first_year, s.quantity, s.price FROM Sales s JOIN (SELECT product_id, MIN(year) AS y FROM Sales GROUP BY product_id) f ON f.product_id = s.product_id AND f.y = s.year"
+  ],
+  "orderMatters": false,
+  "concepts": ["subquery", "MIN", "IN"]
+}

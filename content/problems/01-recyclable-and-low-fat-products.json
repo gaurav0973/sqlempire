@@ -1,0 +1,55 @@
+{
+  "id": 1,
+  "slug": "recyclable-and-low-fat-products",
+  "title": "Recyclable and Low Fat Products",
+  "leetcodeId": 1757,
+  "section": "select",
+  "difficulty": "easy",
+  "task": "Each row of Products describes one product. low_fats is 'Y' when the product is low in fat and\nrecyclable is 'Y' when its packaging can be recycled ('N' otherwise).\n\nList the ids of the products that are low fat and recyclable at the same time.",
+  "returns": ["product_id"],
+  "concept": {
+    "title": "Filtering rows with WHERE and AND",
+    "body": "WHERE keeps only the rows for which a condition is true and throws the others away. When two\nthings must both be true, join the conditions with AND. Text values go in single quotes.",
+    "example": "SELECT name FROM items WHERE color = 'red' AND size = 'L';"
+  },
+  "tables": [
+    {
+      "name": "Products",
+      "description": "One row per product.",
+      "columns": [
+        {
+          "name": "product_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "low_fats",
+          "type": "TEXT"
+        },
+        {
+          "name": "recyclable",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [0, "Y", "N"],
+        [1, "Y", "Y"],
+        [2, "N", "Y"],
+        [3, "Y", "Y"],
+        [4, "N", "N"],
+        [5, "Y", "N"],
+        [6, "N", "Y"],
+        [7, "Y", "Y"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Products;",
+  "hints": [
+    "Two conditions must be true for the same row. That calls for AND.",
+    "Compare each column with the text 'Y', in single quotes.",
+    "SELECT product_id FROM Products WHERE low_fats = 'Y' AND recyclable = 'Y';"
+  ],
+  "solutions": ["SELECT product_id FROM Products WHERE low_fats = 'Y' AND recyclable = 'Y'"],
+  "orderMatters": false,
+  "concepts": ["SELECT", "WHERE", "AND"]
+}

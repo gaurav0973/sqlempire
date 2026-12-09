@@ -22,7 +22,8 @@ export function buildSeedSql(tables: Table[]): string {
       let def = `${quoteIdent(c.name)} ${type}`;
       if (c.pk) def += " PRIMARY KEY";
       if (!c.nullable && !c.pk) def += " NOT NULL";
-      if (c.references) def += ` REFERENCES ${quoteIdent(c.references.table)}(${quoteIdent(c.references.column)})`;
+      if (c.references)
+        def += ` REFERENCES ${quoteIdent(c.references.table)}(${quoteIdent(c.references.column)})`;
       return def;
     });
     out.push(`CREATE TABLE ${quoteIdent(t.name)} (${cols.join(", ")});`);
@@ -48,8 +49,94 @@ function getRegex(pattern: string): RegExp {
   return re;
 }
 
-/** Create an in-memory database for a level, seeded and then locked read-only. */
-export function createLevelDatabase(SQL: SqlJsStatic, tables: Table[]): Database {
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+/** Parse 'YYYY-MM-DD[ HH:MM[:SS]]' into parts, or null. */
+function dateParts(
+  v: SqlJsValue,
+): { y: number; m: number; d: number; hh: number; mi: number; ss: number } | null {
+  if (v === null || v === undefined) return null;
+  const m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+  if (!m) return null;
+  return { y: +m[1]!, m: +m[2]!, d: +m[3]!, hh: +(m[4] ?? 0), mi: +(m[5] ?? 0), ss: +(m[6] ?? 0) };
+}
+
+const pad = (n: number, w = 2) => String(n).padStart(w, "0");
+
+/**
+ * A few MySQL functions that LeetCode solutions use often, so answers carry over unchanged.
+ * SQLite already has IF, IFNULL, CONCAT, SUBSTRING, ROUND, UPPER, LOWER and GROUP_CONCAT.
+ */
+function registerMysqlCompat(db: Database) {
+  db.create_function("datediff", (a: SqlJsValue, b: SqlJsValue) => {
+    const x = dateParts(a);
+    const y = dateParts(b);
+    if (!x || !y) return null;
+    return Math.round((Date.UTC(x.y, x.m - 1, x.d) - Date.UTC(y.y, y.m - 1, y.d)) / 86_400_000);
+  });
+  db.create_function("date_format", (v: SqlJsValue, fmt: SqlJsValue) => {
+    const p = dateParts(v);
+    if (!p || fmt === null) return null;
+    return String(fmt).replace(/%([a-zA-Z%])/g, (_, c: string) => {
+      switch (c) {
+        case "Y":
+          return String(p.y);
+        case "y":
+          return pad(p.y % 100);
+        case "m":
+          return pad(p.m);
+        case "c":
+          return String(p.m);
+        case "d":
+          return pad(p.d);
+        case "e":
+          return String(p.d);
+        case "M":
+          return MONTHS[p.m - 1] ?? "";
+        case "b":
+          return (MONTHS[p.m - 1] ?? "").slice(0, 3);
+        case "H":
+          return pad(p.hh);
+        case "i":
+          return pad(p.mi);
+        case "s":
+        case "S":
+          return pad(p.ss);
+        case "%":
+          return "%";
+        default:
+          return c;
+      }
+    });
+  });
+  db.create_function("year", (v: SqlJsValue) => dateParts(v)?.y ?? null);
+  db.create_function("month", (v: SqlJsValue) => dateParts(v)?.m ?? null);
+  db.create_function("day", (v: SqlJsValue) => dateParts(v)?.d ?? null);
+  db.create_function("char_length", (v: SqlJsValue) => (v === null ? null : [...String(v)].length));
+}
+
+/**
+ * Create an in-memory database for a problem, seeded and then (unless `writable`) locked read-only.
+ * Writable databases are short-lived copies used for DELETE problems.
+ */
+export function createLevelDatabase(
+  SQL: SqlJsStatic,
+  tables: Table[],
+  opts: { writable?: boolean } = {},
+): Database {
   const db = new SQL.Database();
   db.run("PRAGMA foreign_keys = OFF;");
   db.exec(buildSeedSql(tables));
@@ -58,8 +145,9 @@ export function createLevelDatabase(SQL: SqlJsStatic, tables: Table[]): Database
     if (pattern === null || value === null) return null;
     return getRegex(String(pattern)).test(String(value)) ? 1 : 0;
   });
+  registerMysqlCompat(db);
   // Defense in depth: even if a write statement got past the guard, SQLite refuses it.
-  db.run("PRAGMA query_only = ON;");
+  if (!opts.writable) db.run("PRAGMA query_only = ON;");
   return db;
 }
 

@@ -1,0 +1,57 @@
+{
+  "id": 33,
+  "slug": "consecutive-numbers",
+  "title": "Consecutive Numbers",
+  "leetcodeId": 180,
+  "section": "advanced",
+  "difficulty": "medium",
+  "task": "Logs is a sequence of numbers, in id order (ids run 1, 2, 3, ... without gaps).\n\nFind every number that appears at least three times in a row. List each such number once, in a\ncolumn named ConsecutiveNums.",
+  "returns": ["ConsecutiveNums"],
+  "concept": {
+    "title": "Looking at neighbouring rows with LAG and LEAD",
+    "body": "Window functions see other rows without grouping. LAG(num) OVER (ORDER BY id) is the previous\nrow's num; LEAD(num) is the next one's. If both equal num, that row sits in the middle of a run of\nthree.",
+    "example": "SELECT day, temp, LAG(temp) OVER (ORDER BY day) AS yesterday FROM weather;"
+  },
+  "tables": [
+    {
+      "name": "Logs",
+      "description": "A sequence of numbers.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "num",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [1, 1],
+        [2, 1],
+        [3, 1],
+        [4, 2],
+        [5, 1],
+        [6, 2],
+        [7, 2],
+        [8, 3],
+        [9, 3],
+        [10, 3],
+        [11, 3]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Logs;",
+  "hints": [
+    "Compare each row with the one before and the one after.",
+    "In a CTE, add LAG(num) OVER (ORDER BY id) and LEAD(num) OVER (ORDER BY id), then keep rows where all three are equal.",
+    "WITH t AS (SELECT num, LAG(num) OVER (ORDER BY id) AS prev, LEAD(num) OVER (ORDER BY id) AS next FROM Logs) SELECT DISTINCT num AS ConsecutiveNums FROM t WHERE num = prev AND num = next;"
+  ],
+  "solutions": [
+    "WITH t AS (SELECT num, LAG(num) OVER (ORDER BY id) AS prev, LEAD(num) OVER (ORDER BY id) AS next FROM Logs) SELECT DISTINCT num AS ConsecutiveNums FROM t WHERE num = prev AND num = next",
+    "SELECT DISTINCT a.num AS ConsecutiveNums FROM Logs a JOIN Logs b ON b.id = a.id + 1 JOIN Logs c ON c.id = a.id + 2 WHERE a.num = b.num AND b.num = c.num"
+  ],
+  "orderMatters": false,
+  "concepts": ["LAG", "LEAD", "window functions", "self join"]
+}

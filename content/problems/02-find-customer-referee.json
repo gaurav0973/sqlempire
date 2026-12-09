@@ -1,0 +1,58 @@
+{
+  "id": 2,
+  "slug": "find-customer-referee",
+  "title": "Find Customer Referee",
+  "leetcodeId": 584,
+  "section": "select",
+  "difficulty": "easy",
+  "task": "Customer lists every customer and, in referee_id, the id of the customer who referred them\n(NULL when nobody did).\n\nFind the names of all customers who were not referred by the customer with id 2.",
+  "returns": ["name"],
+  "concept": {
+    "title": "NULL is not a value you can compare",
+    "body": "NULL means \"unknown\". Any comparison with NULL, such as referee_id <> 2, gives unknown rather than\ntrue, so WHERE drops that row. To include rows with a missing value, test for it explicitly with\nIS NULL (or IS NOT NULL).",
+    "example": "SELECT name FROM people WHERE manager_id <> 7 OR manager_id IS NULL;"
+  },
+  "tables": [
+    {
+      "name": "Customer",
+      "description": "One row per customer. referee_id points at another customer.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "referee_id",
+          "type": "INTEGER",
+          "nullable": true
+        }
+      ],
+      "rows": [
+        [1, "Asha", null],
+        [2, "Ben", null],
+        [3, "Chen", 2],
+        [4, "Dara", null],
+        [5, "Eli", 1],
+        [6, "Femi", 2],
+        [7, "Gita", 5]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Customer;",
+  "hints": [
+    "Try WHERE referee_id <> 2 first and count the rows. Who is missing?",
+    "Customers with no referee have NULL, and NULL <> 2 is not true. Add them back with OR ... IS NULL.",
+    "SELECT name FROM Customer WHERE referee_id <> 2 OR referee_id IS NULL;"
+  ],
+  "solutions": [
+    "SELECT name FROM Customer WHERE referee_id <> 2 OR referee_id IS NULL",
+    "SELECT name FROM Customer WHERE COALESCE(referee_id, 0) <> 2"
+  ],
+  "orderMatters": false,
+  "concepts": ["WHERE", "IS NULL", "OR"]
+}

@@ -1,0 +1,61 @@
+{
+  "id": 22,
+  "slug": "game-play-analysis-iv",
+  "title": "Game Play Analysis IV",
+  "leetcodeId": 550,
+  "section": "aggregates",
+  "difficulty": "medium",
+  "task": "Activity has one row per player per day they logged in, with the device used and the number of\ngames played.\n\nFind the fraction of players who logged in again on the day right after their first login. Divide\nthe number of such players by the total number of players, round to 2 decimal places, and call\nthe column fraction.",
+  "returns": ["fraction"],
+  "concept": {
+    "title": "Combining an aggregate subquery with a join",
+    "body": "First compute each player's first login date in a subquery (or CTE). Then join it back to the\nactivity on \"the next day\" to see who returned. Counting the matches and dividing by the number\nof players gives the fraction.",
+    "example": "WITH f AS (SELECT id, MIN(day) AS d FROM log GROUP BY id) SELECT COUNT(l.id) * 1.0 / COUNT(*) FROM f LEFT JOIN log l ON l.id = f.id AND l.day = DATE(f.d, '+1 day');"
+  },
+  "tables": [
+    {
+      "name": "Activity",
+      "description": "One row per player per login day.",
+      "columns": [
+        {
+          "name": "player_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "device_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "event_date",
+          "type": "DATE"
+        },
+        {
+          "name": "games_played",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [1, 2, "2016-03-01", 5],
+        [1, 2, "2016-03-02", 6],
+        [2, 3, "2017-06-25", 1],
+        [3, 1, "2016-03-02", 0],
+        [3, 4, "2018-07-03", 5],
+        [4, 1, "2016-03-05", 2],
+        [4, 1, "2016-03-06", 3],
+        [5, 2, "2016-03-08", 1]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Activity;",
+  "hints": [
+    "Each player's first login is MIN(event_date) per player_id.",
+    "LEFT JOIN Activity to that on player_id and event_date = DATE(first, '+1 day'). Matches are the returning players.",
+    "WITH f AS (SELECT player_id, MIN(event_date) AS first FROM Activity GROUP BY player_id) SELECT ROUND(COUNT(a.player_id) * 1.0 / COUNT(*), 2) AS fraction FROM f LEFT JOIN Activity a ON a.player_id = f.player_id AND a.event_date = DATE(f.first, '+1 day');"
+  ],
+  "solutions": [
+    "WITH f AS (SELECT player_id, MIN(event_date) AS first FROM Activity GROUP BY player_id) SELECT ROUND(COUNT(a.player_id) * 1.0 / COUNT(*), 2) AS fraction FROM f LEFT JOIN Activity a ON a.player_id = f.player_id AND a.event_date = DATE(f.first, '+1 day')",
+    "SELECT ROUND(COUNT(*) * 1.0 / (SELECT COUNT(DISTINCT player_id) FROM Activity), 2) AS fraction FROM Activity WHERE (player_id, DATE(event_date, '-1 day')) IN (SELECT player_id, MIN(event_date) FROM Activity GROUP BY player_id)"
+  ],
+  "orderMatters": false,
+  "concepts": ["CTE", "MIN", "LEFT JOIN", "DATE"]
+}

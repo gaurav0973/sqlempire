@@ -1,0 +1,52 @@
+{
+  "id": 36,
+  "slug": "count-salary-categories",
+  "title": "Count Salary Categories",
+  "leetcodeId": 1907,
+  "section": "advanced",
+  "difficulty": "medium",
+  "task": "Accounts holds the monthly income of each bank account.\n\nCount the accounts in each salary category:\n'Low Salary' for income below 20000;\n'Average Salary' for income from 20000 to 50000, inclusive;\n'High Salary' for income above 50000.\nAll three categories must appear, even when a category has no accounts (show 0).",
+  "returns": ["category", "accounts_count"],
+  "concept": {
+    "title": "UNION ALL to build fixed rows",
+    "body": "GROUP BY only produces groups that have rows, so an empty category would disappear. Instead, write\none small query per category and stack them with UNION ALL. Each part counts its own accounts,\nand a count of no rows is 0.",
+    "example": "SELECT 'cheap' AS band, COUNT(*) FROM items WHERE price < 10 UNION ALL SELECT 'dear', COUNT(*) FROM items WHERE price >= 10;"
+  },
+  "tables": [
+    {
+      "name": "Accounts",
+      "description": "Monthly income per account.",
+      "columns": [
+        {
+          "name": "account_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "income",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [3, 108939],
+        [2, 52747],
+        [8, 87709],
+        [6, 91796],
+        [7, 50000],
+        [9, 20000]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Accounts;",
+  "hints": [
+    "If you GROUP BY a CASE expression, a category with no accounts won't show up.",
+    "Write three SELECTs, each with a fixed label and a COUNT, and combine them with UNION ALL.",
+    "SELECT 'Low Salary' AS category, COUNT(*) AS accounts_count FROM Accounts WHERE income < 20000 UNION ALL SELECT 'Average Salary', COUNT(*) FROM Accounts WHERE income BETWEEN 20000 AND 50000 UNION ALL SELECT 'High Salary', COUNT(*) FROM Accounts WHERE income > 50000;"
+  ],
+  "solutions": [
+    "SELECT 'Low Salary' AS category, COUNT(*) AS accounts_count FROM Accounts WHERE income < 20000 UNION ALL SELECT 'Average Salary', COUNT(*) FROM Accounts WHERE income BETWEEN 20000 AND 50000 UNION ALL SELECT 'High Salary', COUNT(*) FROM Accounts WHERE income > 50000",
+    "SELECT 'Low Salary' AS category, SUM(income < 20000) AS accounts_count FROM Accounts UNION ALL SELECT 'Average Salary', SUM(income BETWEEN 20000 AND 50000) FROM Accounts UNION ALL SELECT 'High Salary', SUM(income > 50000) FROM Accounts"
+  ],
+  "orderMatters": false,
+  "concepts": ["UNION ALL", "COUNT", "BETWEEN"]
+}

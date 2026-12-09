@@ -1,0 +1,53 @@
+{
+  "id": 32,
+  "slug": "triangle-judgement",
+  "title": "Triangle Judgement",
+  "leetcodeId": 610,
+  "section": "advanced",
+  "difficulty": "easy",
+  "task": "Each row of Triangle holds three segment lengths x, y and z.\n\nFor every row, report x, y, z and a column triangle that says 'Yes' if the three segments can form\na triangle and 'No' otherwise. They can when every pair of sides adds up to more than the third.",
+  "returns": ["x", "y", "z", "triangle"],
+  "concept": {
+    "title": "CASE WHEN for computed labels",
+    "body": "CASE WHEN condition THEN a ELSE b END returns a when the condition is true and b otherwise. It\nworks like an if/else for every row, inside the SELECT list.",
+    "example": "SELECT name, CASE WHEN age >= 18 THEN 'adult' ELSE 'minor' END AS status FROM people;"
+  },
+  "tables": [
+    {
+      "name": "Triangle",
+      "description": "Three lengths per row.",
+      "columns": [
+        {
+          "name": "x",
+          "type": "INTEGER"
+        },
+        {
+          "name": "y",
+          "type": "INTEGER"
+        },
+        {
+          "name": "z",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [13, 15, 30],
+        [10, 20, 15],
+        [3, 4, 5],
+        [1, 1, 2],
+        [7, 7, 7]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Triangle;",
+  "hints": [
+    "Three checks must all pass: x + y > z, x + z > y and y + z > x.",
+    "Put them in CASE WHEN ... AND ... AND ... THEN 'Yes' ELSE 'No' END.",
+    "SELECT x, y, z, CASE WHEN x + y > z AND x + z > y AND y + z > x THEN 'Yes' ELSE 'No' END AS triangle FROM Triangle;"
+  ],
+  "solutions": [
+    "SELECT x, y, z, CASE WHEN x + y > z AND x + z > y AND y + z > x THEN 'Yes' ELSE 'No' END AS triangle FROM Triangle"
+  ],
+  "orderMatters": false,
+  "concepts": ["CASE"]
+}

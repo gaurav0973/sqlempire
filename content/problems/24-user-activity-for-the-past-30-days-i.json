@@ -1,0 +1,65 @@
+{
+  "id": 24,
+  "slug": "user-activity-for-the-past-30-days-i",
+  "title": "User Activity for the Past 30 Days I",
+  "leetcodeId": 1141,
+  "section": "grouping",
+  "difficulty": "easy",
+  "task": "Activity logs what users did on a social site: user_id, session_id, activity_date and\nactivity_type.\n\nFor the 30 days ending on 2019-07-27 (inclusive), report the number of different active users on\neach day, as active_users. A user is active on a day if they did any activity that day. Only list\ndays with at least one active user, and call the date column day.",
+  "returns": ["day", "active_users"],
+  "concept": {
+    "title": "Date ranges with BETWEEN",
+    "body": "BETWEEN a AND b includes both ends. 30 days ending on 2019-07-27 starts on 2019-06-28 (that day\nplus 29 days before it). DATE('2019-07-27', '-29 days') computes it for you.",
+    "example": "SELECT day, COUNT(DISTINCT user) FROM log WHERE day BETWEEN '2024-01-01' AND '2024-01-31' GROUP BY day;"
+  },
+  "tables": [
+    {
+      "name": "Activity",
+      "description": "One row per user action (duplicates possible).",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "session_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "activity_date",
+          "type": "DATE"
+        },
+        {
+          "name": "activity_type",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [1, 1, "2019-07-20", "open_session"],
+        [1, 1, "2019-07-20", "scroll_down"],
+        [1, 1, "2019-07-20", "end_session"],
+        [2, 4, "2019-07-20", "open_session"],
+        [2, 4, "2019-07-21", "send_message"],
+        [2, 4, "2019-07-21", "end_session"],
+        [3, 2, "2019-07-21", "open_session"],
+        [3, 2, "2019-07-21", "send_message"],
+        [3, 2, "2019-07-21", "end_session"],
+        [4, 3, "2019-06-25", "open_session"],
+        [4, 3, "2019-06-28", "end_session"],
+        [5, 6, "2019-07-28", "open_session"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Activity;",
+  "hints": [
+    "Keep only dates from 2019-06-28 to 2019-07-27 with BETWEEN.",
+    "GROUP BY activity_date and count users with COUNT(DISTINCT user_id).",
+    "SELECT activity_date AS day, COUNT(DISTINCT user_id) AS active_users FROM Activity WHERE activity_date BETWEEN '2019-06-28' AND '2019-07-27' GROUP BY activity_date;"
+  ],
+  "solutions": [
+    "SELECT activity_date AS day, COUNT(DISTINCT user_id) AS active_users FROM Activity WHERE activity_date BETWEEN '2019-06-28' AND '2019-07-27' GROUP BY activity_date",
+    "SELECT activity_date AS day, COUNT(DISTINCT user_id) AS active_users FROM Activity WHERE activity_date > DATE('2019-07-27', '-30 days') AND activity_date <= '2019-07-27' GROUP BY activity_date"
+  ],
+  "orderMatters": false,
+  "concepts": ["BETWEEN", "GROUP BY", "COUNT DISTINCT"]
+}

@@ -1,0 +1,65 @@
+{
+  "id": 13,
+  "slug": "managers-with-at-least-5-direct-reports",
+  "title": "Managers with at Least 5 Direct Reports",
+  "leetcodeId": 570,
+  "section": "joins",
+  "difficulty": "medium",
+  "task": "Employee lists every employee with their department and, in managerId, the id of their manager\n(NULL for someone with no manager).\n\nFind the names of managers who have at least five direct reports.",
+  "returns": ["name"],
+  "concept": {
+    "title": "Counting per group with HAVING",
+    "body": "GROUP BY managerId puts each manager's reports in one bucket. HAVING filters buckets after\ncounting (WHERE can't see counts). Join back to the table to get the manager's name.",
+    "example": "SELECT team_id FROM players GROUP BY team_id HAVING COUNT(*) >= 11;"
+  },
+  "tables": [
+    {
+      "name": "Employee",
+      "description": "One row per employee.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "department",
+          "type": "TEXT"
+        },
+        {
+          "name": "managerId",
+          "type": "INTEGER",
+          "nullable": true
+        }
+      ],
+      "rows": [
+        [101, "John", "A", null],
+        [102, "Dan", "A", 101],
+        [103, "James", "A", 101],
+        [104, "Amy", "A", 101],
+        [105, "Anne", "A", 101],
+        [106, "Ron", "B", 101],
+        [107, "Lena", "B", 106],
+        [108, "Omar", "B", 106],
+        [109, "Ivy", "B", 106],
+        [110, "Kai", "B", 106]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Employee;",
+  "hints": [
+    "Count how many rows point at each managerId.",
+    "GROUP BY managerId HAVING COUNT(*) >= 5 gives the manager ids; join to Employee for the names.",
+    "SELECT m.name FROM Employee m JOIN Employee e ON e.managerId = m.id GROUP BY m.id, m.name HAVING COUNT(*) >= 5;"
+  ],
+  "solutions": [
+    "SELECT m.name FROM Employee m JOIN Employee e ON e.managerId = m.id GROUP BY m.id, m.name HAVING COUNT(*) >= 5",
+    "SELECT name FROM Employee WHERE id IN (SELECT managerId FROM Employee GROUP BY managerId HAVING COUNT(*) >= 5)"
+  ],
+  "orderMatters": false,
+  "concepts": ["self join", "GROUP BY", "HAVING"]
+}

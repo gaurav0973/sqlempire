@@ -1,0 +1,81 @@
+{
+  "id": 14,
+  "slug": "confirmation-rate",
+  "title": "Confirmation Rate",
+  "leetcodeId": 1934,
+  "section": "joins",
+  "difficulty": "medium",
+  "task": "Signups lists every user. Confirmations has one row per confirmation message a user requested,\nwith action 'confirmed' or 'timeout'.\n\nA user's confirmation rate is the number of 'confirmed' messages divided by the number of\nmessages requested. Users who never requested one have a rate of 0. Report each user's rate,\nrounded to 2 decimal places, as confirmation_rate.",
+  "returns": ["user_id", "confirmation_rate"],
+  "concept": {
+    "title": "Averages of conditions",
+    "body": "A condition like action = 'confirmed' is 1 when true and 0 when false, so AVG of it is the share of\ntrue rows. After a LEFT JOIN, users without messages get NULL; IFNULL turns that into 0.",
+    "example": "SELECT team, ROUND(IFNULL(AVG(result = 'win'), 0), 2) FROM teams LEFT JOIN games USING (team) GROUP BY team;"
+  },
+  "tables": [
+    {
+      "name": "Signups",
+      "description": "One row per user.",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "time_stamp",
+          "type": "DATE"
+        }
+      ],
+      "rows": [
+        [3, "2020-03-21 10:16:13"],
+        [7, "2020-01-04 13:57:59"],
+        [2, "2020-07-29 23:09:44"],
+        [6, "2020-12-09 10:39:37"]
+      ]
+    },
+    {
+      "name": "Confirmations",
+      "description": "One row per confirmation request.",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "references": {
+            "table": "Signups",
+            "column": "user_id"
+          }
+        },
+        {
+          "name": "time_stamp",
+          "type": "DATE"
+        },
+        {
+          "name": "action",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [3, "2021-01-06 03:30:46", "timeout"],
+        [3, "2021-07-14 14:00:00", "timeout"],
+        [7, "2021-06-12 11:57:29", "confirmed"],
+        [7, "2021-06-13 12:58:28", "confirmed"],
+        [7, "2021-06-14 13:59:27", "confirmed"],
+        [2, "2021-01-22 00:00:00", "confirmed"],
+        [2, "2021-02-28 23:59:59", "timeout"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Signups;",
+  "hints": [
+    "Every user must appear, so LEFT JOIN Confirmations onto Signups.",
+    "AVG(c.action = 'confirmed') is the share of confirmed messages. For users with none it's NULL: wrap it in IFNULL(..., 0).",
+    "SELECT s.user_id, ROUND(IFNULL(AVG(c.action = 'confirmed'), 0), 2) AS confirmation_rate FROM Signups s LEFT JOIN Confirmations c ON c.user_id = s.user_id GROUP BY s.user_id;"
+  ],
+  "solutions": [
+    "SELECT s.user_id, ROUND(IFNULL(AVG(c.action = 'confirmed'), 0), 2) AS confirmation_rate FROM Signups s LEFT JOIN Confirmations c ON c.user_id = s.user_id GROUP BY s.user_id",
+    "SELECT s.user_id, ROUND(SUM(CASE WHEN c.action = 'confirmed' THEN 1.0 ELSE 0 END) / COUNT(*), 2) AS confirmation_rate FROM Signups s LEFT JOIN Confirmations c ON c.user_id = s.user_id GROUP BY s.user_id"
+  ],
+  "orderMatters": false,
+  "concepts": ["LEFT JOIN", "AVG", "IFNULL", "ROUND"]
+}

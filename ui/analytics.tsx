@@ -7,5 +7,11 @@ import { SITE } from "@/lib/site";
  */
 export function Analytics() {
   if (!SITE.plausibleDomain) return null;
-  return <Script src={SITE.plausibleSrc} data-domain={SITE.plausibleDomain} strategy="afterInteractive" />;
+  return (
+    <Script
+      src={SITE.plausibleSrc}
+      data-domain={SITE.plausibleDomain}
+      strategy="afterInteractive"
+    />
+  );
 }

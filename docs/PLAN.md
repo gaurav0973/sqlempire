@@ -1,36 +1,96 @@
-# SQL Empire — Build Plan
+# SQL Empire: architecture and status
 
-Spec: [`SPEC.md`](./SPEC.md). Decisions: [`../DECISIONS.md`](../DECISIONS.md).
+Spec: [`SPEC.md`](./SPEC.md). Setup and scripts: [`../README.md`](../README.md).
 
 ## Architecture in one paragraph
 
-A statically exported Next.js (App Router) site. Every level page is pre-rendered at build time from a
-Zod-validated JSON file. In the browser, a Web Worker (Comlink) hosts sql.js (SQLite/WASM); all learner
-SQL runs there, behind a statement guard (SELECT/WITH only), an output row cap and a main-thread
-watchdog that terminates and respawns the worker on timeout. The visualizer slices the learner's SQL
-into clauses with a small tokenizer (exact source ranges for editor highlighting), uses
-node-sql-parser for structure (joins, aggregates, windows), and runs *derived queries* for each logical
-stage (FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT). Rows are matched
-between stages by value (multiset), which is exact for animation purposes. Progress lives behind an
-async `ProgressStore` interface (localStorage, falling back to memory), versioned with migrations.
+A statically exported Next.js (App Router) site. Each of the 50 problem pages is pre-rendered at build
+time from a Zod-validated JSON file in `content/problems/`. In the browser, a Web Worker (Comlink) hosts
+sql.js (SQLite/WASM), with MySQL-compatible date and string functions registered on top. All learner SQL runs
+there, behind:
+
+- a statement guard (SELECT/WITH, plus DELETE on the one mutation problem);
+- a read-only database;
+- row caps;
+- a main-thread watchdog that terminates and restarts the worker on timeout.
+
+The visualizer works in three passes:
+
+1. A small parser slices the learner's SQL into clauses, keeping exact source ranges for highlighting in the
+   editor. Compound queries (UNION and friends) are split into parts first.
+2. For each logical stage, it builds a *derived query* that SQLite runs, so every intermediate table is
+   computed by SQLite itself.
+3. Rows are matched between stages by value, to drive the animation.
+
+Progress lives behind an async `ProgressStore` (localStorage, falling back to memory), versioned with
+migrations.
 
 ## Modules
 
 | Path | Responsibility |
 | --- | --- |
-| `engine/` | sql.js bootstrap, statement guard, capped executor, validator, friendly errors, worker + client |
-| `visualizer/` | clause tokenizer, stage planner/computation (pure, testable in Node), animated stage components, player |
-| `content/` | level + dataset JSON, Zod schema, loader, build-time manifest generation |
-| `store/` | `ProgressStore` interface, localStorage/memory implementations, migrations, XP/rank/streak/stars rules, Zustand stores |
-| `ui/` | design-system primitives and app components (editor, panels, map, tables) |
-| `app/` | routes: `/`, `/learn`, `/level/[id]`, sitemap, robots, OG images |
+| `content/` | `problems/*.json`, Zod schema (`schema.ts`), loader with cross-file checks, `generated/demo.json` |
+| `engine/` | sql.js bootstrap and MySQL-compat functions (`database.ts`), guard, session (run, check, visualize, mutation), validator, friendly errors, worker and client |
+| `visualizer/` | lexer and clause parser (`clauses.ts`), stage computation (`compute.ts`), stage views, grid, player |
+| `store/` | `ProgressStore`, localStorage/memory implementations, migrations, rules (solved count, next unsolved), Zustand stores |
+| `ui/` | problem workspace, problem panel, tables panel, problem list, editor, header; `ui/chai/` holds ChaiUI registry components |
+| `app/` | `/` landing, `/problems` list, `/problems/[slug]` workspace, error and not-found pages |
+| `scripts/` | `validate-content.ts` (runs every reference solution), `build-demo.ts` (landing demo), `copy-wasm.mjs` |
 
-## Milestones (one commit each)
+## Key decisions
 
-1. **Scaffold** — static export config, design tokens (maroon/gold/parchment, type + spacing scale), fonts, theme toggle, layout shell, ESLint/Prettier/Vitest/Playwright config, GitHub Actions CI.
-2. **Engine** — worker + Comlink client, guard, timeout/respawn, row caps, validator with diff feedback, friendly errors, 5 sample levels playable end to end, unit tests.
-3. **Visualizer** — tokenizer + stage computation for SELECT/WHERE/ORDER BY/LIMIT, then JOIN (incl. LEFT/self), GROUP BY/HAVING/aggregates, DISTINCT, CTEs/subqueries, window functions; animated player with full controls and editor clause highlight; graceful fallback.
-4. **Content** — Level 0 interactive tutorial + 50 original levels across 7 territories; reference-solution test suite.
-5. **Gamification** — territory map, unlocks + jump ahead, XP, ranks, streak, stars, celebrations.
-6. **Polish** — a11y, mobile, performance (lazy WASM/visualizer), SEO (metadata, OG images, sitemap, robots), landing page, CSP/security headers, analytics flag.
-7. **Ship** — full test run, Lighthouse, smoke test, README (mermaid, add-a-level, deploy + DNS), DECISIONS.md, KNOWN_LIMITATIONS.md.
+- **Exact problem shape, own words and data.** Table and column names, outputs and ordering match LeetCode
+  so answers transfer. Statements are rewritten and sample rows are original, to avoid copying LeetCode's text.
+- **Several reference solutions per problem.** Each is checked against the others on every build. This
+  catches content mistakes that a single solution checked against itself never would. Tricky expected outputs
+  were also checked by hand.
+- **SQLite, not MySQL.** It is the only engine that runs well in the browser. The common MySQL functions LeetCode
+  answers use are added as custom functions. The remaining gap (integer division) is called out in hints.
+- **Derived queries over a reimplementation.** Each stage is real SQLite output, so the visualizer cannot
+  disagree with the final result.
+- **Mutation problems run on a scratch copy.** The learner's DELETE never changes the problem's tables; a
+  check query reads what is left.
+- **Minimal progress.** Solved state only. No XP or ranks, so nothing competes with the visualizer for attention.
+- **The landing demo is precomputed** (`scripts/build-demo.ts`) so the landing page ships no WASM.
+
+## Milestones
+
+Done:
+
+1. **Scaffold:** static export, Tailwind, lint/format/test tooling.
+2. **Engine:** worker and client, guard, watchdog, row caps, validator with diff feedback, friendly errors, tests.
+3. **Visualizer:**
+   - SELECT, WHERE, JOIN (inner, left, cross, self), GROUP BY, HAVING, aggregates, DISTINCT, ORDER BY,
+     LIMIT, subqueries and CTEs, window functions;
+   - the player and editor highlighting;
+   - fallback for queries it can't step through.
+4. **Change of plans: content.** The 50 Top SQL 50 problems as JSON. All reference solutions agree and can
+   be stepped through (`npm run content:validate -- --viz`).
+5. **Visualizer additions:** UNION / UNION ALL / INTERSECT / EXCEPT, and DELETE.
+6. **ChaiUI redesign:**
+   - landing page, problem list and problem workspace;
+   - dark and light themes;
+   - minimal progress (store v3 with migration).
+
+To do:
+
+- **Mobile pass:** check the stacked problem page at phone width (not yet checked in a browser).
+- **E2E tests:** Playwright for open problem → write query → visualize → submit → marked solved. Playwright
+  is configured, but there are no specs yet.
+- **CI:** a GitHub Actions workflow running `npm run check` and the build.
+- **Security headers:**
+  - `vercel.json` and `public/_headers` with a strict CSP (allowing `wasm-unsafe-eval`);
+  - fill in `scripts/postbuild-csp.ts`, currently an empty stub.
+- **SEO:** sitemap, robots.txt and OpenGraph images.
+- **Lighthouse pass** (target 90+ on all four).
+- **Name:** decide whether to keep "SQL Empire" now that the theme is gone.
+
+## Known limitations
+
+- SQLite integer division truncates where MySQL would give a decimal; a learner's query can be right for MySQL
+  and wrong here on a few problems.
+- The visualizer caps each stage at 200 rows. The stepper does not cover every possible query shape; anything
+  it can't handle falls back to showing the result.
+- Only the sample rows on the site are checked. A query can pass here and still fail one of LeetCode's hidden
+  test cases.
+- Progress is per browser; clearing site data clears it.

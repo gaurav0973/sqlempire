@@ -1,0 +1,61 @@
+{
+  "id": 30,
+  "slug": "the-number-of-employees-which-report-to-each-employee",
+  "title": "The Number of Employees Which Report to Each Employee",
+  "leetcodeId": 1731,
+  "section": "advanced",
+  "difficulty": "easy",
+  "task": "Employees lists every employee with their age and, in reports_to, the id of their manager (NULL if\nnone). A manager is anyone with at least one employee reporting directly to them.\n\nFor each manager, report their employee_id and name, the number of direct reports as\nreports_count, and the average age of those reports rounded to the nearest whole number as\naverage_age. Sort by employee_id.",
+  "returns": ["employee_id", "name", "reports_count", "average_age"],
+  "orderNote": "Sorted by employee_id, ascending.",
+  "concept": {
+    "title": "Self join with aggregates",
+    "body": "Join the table to itself: one alias for the manager, one for the report, linked by\nreport.reports_to = manager.employee_id. Then GROUP BY the manager and aggregate the reports.\nROUND(x) with no second argument rounds to a whole number (SQLite returns it as a decimal such as\n37.0, which counts as 37).",
+    "example": "SELECT m.name, COUNT(*) FROM staff m JOIN staff e ON e.boss = m.id GROUP BY m.id, m.name;"
+  },
+  "tables": [
+    {
+      "name": "Employees",
+      "description": "One row per employee.",
+      "columns": [
+        {
+          "name": "employee_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "reports_to",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "age",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [9, "Hercy", null, 43],
+        [6, "Alice", 9, 41],
+        [4, "Bob", 9, 36],
+        [2, "Winston", null, 37],
+        [3, "Zara", 6, 28],
+        [5, "Lior", 6, 29]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Employees;",
+  "hints": [
+    "Join Employees to itself: m for the manager, e for the employee, ON e.reports_to = m.employee_id.",
+    "GROUP BY m.employee_id, m.name, then COUNT(*) and ROUND(AVG(e.age)).",
+    "SELECT m.employee_id, m.name, COUNT(*) AS reports_count, ROUND(AVG(e.age)) AS average_age FROM Employees m JOIN Employees e ON e.reports_to = m.employee_id GROUP BY m.employee_id, m.name ORDER BY m.employee_id;"
+  ],
+  "solutions": [
+    "SELECT m.employee_id, m.name, COUNT(*) AS reports_count, ROUND(AVG(e.age)) AS average_age FROM Employees m JOIN Employees e ON e.reports_to = m.employee_id GROUP BY m.employee_id, m.name ORDER BY m.employee_id"
+  ],
+  "orderMatters": true,
+  "concepts": ["self join", "GROUP BY", "ROUND"]
+}

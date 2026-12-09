@@ -1,0 +1,56 @@
+{
+  "id": 45,
+  "slug": "patients-with-a-condition",
+  "title": "Patients With a Condition",
+  "leetcodeId": 1527,
+  "section": "strings",
+  "difficulty": "easy",
+  "task": "Patients lists each patient's conditions as space-separated codes (possibly empty).\n\nFind the patients with Type I Diabetes: those with a condition code that starts with DIAB1. The\ncode can be the first word or come after a space, but DIAB1 in the middle of a word doesn't count.",
+  "returns": ["patient_id", "patient_name", "conditions"],
+  "concept": {
+    "title": "Pattern matching with LIKE",
+    "body": "LIKE matches text against a pattern: % stands for any run of characters (including none).\n'DIAB1%' means \"starts with DIAB1\" and '% DIAB1%' means \"has a word starting with DIAB1 after a\nspace\". Note: SQLite's LIKE ignores case for ASCII letters.",
+    "example": "SELECT * FROM tags WHERE list LIKE 'sql%' OR list LIKE '% sql%';"
+  },
+  "tables": [
+    {
+      "name": "Patients",
+      "description": "One row per patient.",
+      "columns": [
+        {
+          "name": "patient_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "patient_name",
+          "type": "TEXT"
+        },
+        {
+          "name": "conditions",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [1, "Daniel", "YFEV COUGH"],
+        [2, "Alice", ""],
+        [3, "Bob", "DIAB100 MYOP"],
+        [4, "George", "ACNE DIAB100"],
+        [5, "Alain", "DIAB201"],
+        [6, "Nora", "SADIAB100"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Patients;",
+  "hints": [
+    "Two ways a code can start with DIAB1: at the very beginning, or right after a space.",
+    "conditions LIKE 'DIAB1%' OR conditions LIKE '% DIAB1%'. Nora's SADIAB100 must not match.",
+    "SELECT * FROM Patients WHERE conditions LIKE 'DIAB1%' OR conditions LIKE '% DIAB1%';"
+  ],
+  "solutions": [
+    "SELECT * FROM Patients WHERE conditions LIKE 'DIAB1%' OR conditions LIKE '% DIAB1%'",
+    "SELECT * FROM Patients WHERE conditions REGEXP '(^| )DIAB1'"
+  ],
+  "orderMatters": false,
+  "concepts": ["LIKE", "%", "REGEXP"]
+}

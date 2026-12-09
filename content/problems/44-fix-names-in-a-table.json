@@ -1,0 +1,51 @@
+{
+  "id": 44,
+  "slug": "fix-names-in-a-table",
+  "title": "Fix Names in a Table",
+  "leetcodeId": 1667,
+  "section": "strings",
+  "difficulty": "easy",
+  "task": "Users has names typed with random capitalisation.\n\nFix every name so that only its first letter is uppercase and the rest are lowercase. Return\nuser_id and the fixed name, sorted by user_id.",
+  "returns": ["user_id", "name"],
+  "orderNote": "Sorted by user_id, ascending.",
+  "concept": {
+    "title": "Cutting and joining strings",
+    "body": "SUBSTR(s, start, length) cuts out part of a string (positions start at 1; leave out the length to\ngo to the end). UPPER and LOWER change case. || glues strings together (CONCAT also works).",
+    "example": "SELECT UPPER(SUBSTR(city, 1, 1)) || LOWER(SUBSTR(city, 2)) FROM places;"
+  },
+  "tables": [
+    {
+      "name": "Users",
+      "description": "One row per user.",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [1, "aLice"],
+        [2, "bOB"],
+        [3, "CHARLIE"],
+        [4, "d"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Users;",
+  "hints": [
+    "Split each name into its first letter and the rest.",
+    "UPPER(SUBSTR(name, 1, 1)) for the first letter, LOWER(SUBSTR(name, 2)) for the rest, joined with ||.",
+    "SELECT user_id, UPPER(SUBSTR(name, 1, 1)) || LOWER(SUBSTR(name, 2)) AS name FROM Users ORDER BY user_id;"
+  ],
+  "solutions": [
+    "SELECT user_id, UPPER(SUBSTR(name, 1, 1)) || LOWER(SUBSTR(name, 2)) AS name FROM Users ORDER BY user_id",
+    "SELECT user_id, CONCAT(UPPER(SUBSTRING(name, 1, 1)), LOWER(SUBSTRING(name, 2))) AS name FROM Users ORDER BY user_id"
+  ],
+  "orderMatters": true,
+  "concepts": ["SUBSTR", "UPPER", "LOWER", "||"]
+}

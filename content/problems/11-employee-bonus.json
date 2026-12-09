@@ -1,0 +1,83 @@
+{
+  "id": 11,
+  "slug": "employee-bonus",
+  "title": "Employee Bonus",
+  "leetcodeId": 577,
+  "section": "joins",
+  "difficulty": "easy",
+  "task": "Employee lists every employee. Bonus holds the bonus amount for the employees who received one.\n\nReport the name and bonus of every employee whose bonus is less than 1000, including employees\nwho got no bonus at all (show NULL for them).",
+  "returns": ["name", "bonus"],
+  "concept": {
+    "title": "LEFT JOIN plus NULL handling",
+    "body": "After a LEFT JOIN, employees without a bonus have NULL in bonus. bonus < 1000 is unknown for NULL,\nso those rows vanish unless you also allow bonus IS NULL.",
+    "example": "SELECT p.name, s.score FROM people p LEFT JOIN scores s ON s.pid = p.id WHERE s.score < 50 OR s.score IS NULL;"
+  },
+  "tables": [
+    {
+      "name": "Employee",
+      "description": "One row per employee.",
+      "columns": [
+        {
+          "name": "empId",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "supervisor",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "salary",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [3, "Brad", null, 4000],
+        [1, "John", 3, 1000],
+        [2, "Dan", 3, 2000],
+        [4, "Thomas", 3, 4000],
+        [5, "Priya", 1, 3100]
+      ]
+    },
+    {
+      "name": "Bonus",
+      "description": "Bonuses paid.",
+      "columns": [
+        {
+          "name": "empId",
+          "type": "INTEGER",
+          "pk": true,
+          "references": {
+            "table": "Employee",
+            "column": "empId"
+          }
+        },
+        {
+          "name": "bonus",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [2, 500],
+        [4, 2000],
+        [5, 999]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Employee;",
+  "hints": [
+    "Employees without a bonus must still appear, so LEFT JOIN Bonus onto Employee.",
+    "Filter with bonus < 1000, but also keep rows where bonus IS NULL.",
+    "SELECT e.name, b.bonus FROM Employee e LEFT JOIN Bonus b ON b.empId = e.empId WHERE b.bonus < 1000 OR b.bonus IS NULL;"
+  ],
+  "solutions": [
+    "SELECT e.name, b.bonus FROM Employee e LEFT JOIN Bonus b ON b.empId = e.empId WHERE b.bonus < 1000 OR b.bonus IS NULL"
+  ],
+  "orderMatters": false,
+  "concepts": ["LEFT JOIN", "IS NULL"]
+}

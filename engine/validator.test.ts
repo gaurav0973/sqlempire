@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { compareResults, rowKey, valuesEqual } from "./validator";
 import type { ResultSet } from "./types";
 
-const rs = (columns: string[], rows: (string | number | null)[][]): ResultSet => ({ columns, rows, truncated: false });
+const rs = (columns: string[], rows: (string | number | null)[][]): ResultSet => ({
+  columns,
+  rows,
+  truncated: false,
+});
 const opts = { orderMatters: false, checkColumnNames: true };
 
 describe("valuesEqual / rowKey", () => {
@@ -24,15 +28,44 @@ describe("valuesEqual / rowKey", () => {
 });
 
 describe("compareResults", () => {
-  const expected = rs(["name", "rank"], [["A", "x"], ["B", "y"], ["C", null]]);
+  const expected = rs(
+    ["name", "rank"],
+    [
+      ["A", "x"],
+      ["B", "y"],
+      ["C", null],
+    ],
+  );
 
   it("passes regardless of row order when order does not matter", () => {
-    const v = compareResults(rs(["name", "rank"], [["C", null], ["A", "x"], ["B", "y"]]), expected, opts);
+    const v = compareResults(
+      rs(
+        ["name", "rank"],
+        [
+          ["C", null],
+          ["A", "x"],
+          ["B", "y"],
+        ],
+      ),
+      expected,
+      opts,
+    );
     expect(v.pass).toBe(true);
   });
 
   it("detects wrong order when order matters", () => {
-    const v = compareResults(rs(["name", "rank"], [["B", "y"], ["A", "x"], ["C", null]]), expected, { ...opts, orderMatters: true });
+    const v = compareResults(
+      rs(
+        ["name", "rank"],
+        [
+          ["B", "y"],
+          ["A", "x"],
+          ["C", null],
+        ],
+      ),
+      expected,
+      { ...opts, orderMatters: true },
+    );
     expect(v.pass).toBe(false);
     expect(v.kind).toBe("order");
     expect(v.orderMismatchAt).toBe(0);
@@ -53,7 +86,10 @@ describe("compareResults", () => {
 
   it("ignores column-name case and can skip name checks", () => {
     expect(compareResults(rs(["NAME", "Rank"], expected.rows), expected, opts).pass).toBe(true);
-    expect(compareResults(rs(["a", "b"], expected.rows), expected, { ...opts, checkColumnNames: false }).pass).toBe(true);
+    expect(
+      compareResults(rs(["a", "b"], expected.rows), expected, { ...opts, checkColumnNames: false })
+        .pass,
+    ).toBe(true);
   });
 
   it("reports swapped columns", () => {
@@ -62,7 +98,17 @@ describe("compareResults", () => {
   });
 
   it("gives a missing/extra diff for wrong row counts", () => {
-    const v = compareResults(rs(["name", "rank"], [["A", "x"], ["B", "y"]]), expected, opts);
+    const v = compareResults(
+      rs(
+        ["name", "rank"],
+        [
+          ["A", "x"],
+          ["B", "y"],
+        ],
+      ),
+      expected,
+      opts,
+    );
     expect(v.kind).toBe("row-count");
     expect(v.diff?.missing).toEqual([["C", null]]);
     expect(v.diff?.extraCount).toBe(0);
@@ -75,7 +121,18 @@ describe("compareResults", () => {
   });
 
   it("reports value differences with the same row count", () => {
-    const v = compareResults(rs(["name", "rank"], [["A", "x"], ["B", "y"], ["C", "z"]]), expected, opts);
+    const v = compareResults(
+      rs(
+        ["name", "rank"],
+        [
+          ["A", "x"],
+          ["B", "y"],
+          ["C", "z"],
+        ],
+      ),
+      expected,
+      opts,
+    );
     expect(v.kind).toBe("rows");
     expect(v.diff?.extra).toEqual([["C", "z"]]);
     expect(v.diff?.missing).toEqual([["C", null]]);

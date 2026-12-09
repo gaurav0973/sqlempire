@@ -1,0 +1,81 @@
+{
+  "id": 18,
+  "slug": "percentage-of-users-attended-a-contest",
+  "title": "Percentage of Users Attended a Contest",
+  "leetcodeId": 1633,
+  "section": "aggregates",
+  "difficulty": "easy",
+  "task": "Users lists all users. Register records which users signed up for which contest.\n\nFor each contest, find the percentage of all users who registered for it, rounded to 2 decimal\nplaces, as percentage. Sort by percentage from highest to lowest, and break ties by contest_id\nascending.",
+  "returns": ["contest_id", "percentage"],
+  "orderNote": "Sorted by percentage descending, then contest_id ascending.",
+  "concept": {
+    "title": "Dividing by a total from another table",
+    "body": "A scalar subquery like (SELECT COUNT(*) FROM Users) returns one number you can use in any\nexpression. Multiply by 100.0 (not 100) so SQLite keeps the decimals.",
+    "example": "SELECT club, ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM people), 2) FROM members GROUP BY club;"
+  },
+  "tables": [
+    {
+      "name": "Users",
+      "description": "One row per user.",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "user_name",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [6, "Alice"],
+        [2, "Bob"],
+        [7, "Alex"]
+      ]
+    },
+    {
+      "name": "Register",
+      "description": "Who registered for which contest.",
+      "columns": [
+        {
+          "name": "contest_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "references": {
+            "table": "Users",
+            "column": "user_id"
+          }
+        }
+      ],
+      "rows": [
+        [215, 6],
+        [209, 2],
+        [208, 2],
+        [210, 6],
+        [208, 6],
+        [209, 7],
+        [209, 6],
+        [215, 7],
+        [208, 7],
+        [210, 2],
+        [207, 2],
+        [210, 7]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Users;",
+  "hints": [
+    "Count registrations per contest with GROUP BY contest_id.",
+    "Divide by the total number of users, (SELECT COUNT(*) FROM Users), and multiply by 100.0.",
+    "SELECT contest_id, ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM Users), 2) AS percentage FROM Register GROUP BY contest_id ORDER BY percentage DESC, contest_id;"
+  ],
+  "solutions": [
+    "SELECT contest_id, ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM Users), 2) AS percentage FROM Register GROUP BY contest_id ORDER BY percentage DESC, contest_id"
+  ],
+  "orderMatters": true,
+  "concepts": ["COUNT", "scalar subquery", "ORDER BY"]
+}

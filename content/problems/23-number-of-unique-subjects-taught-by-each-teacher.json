@@ -1,0 +1,56 @@
+{
+  "id": 23,
+  "slug": "number-of-unique-subjects-taught-by-each-teacher",
+  "title": "Number of Unique Subjects Taught by Each Teacher",
+  "leetcodeId": 2356,
+  "section": "grouping",
+  "difficulty": "easy",
+  "task": "Teacher says that teacher_id teaches subject_id in department dept_id. The same subject can be\ntaught by one teacher in several departments.\n\nFor each teacher, count the number of different subjects they teach, as cnt.",
+  "returns": ["teacher_id", "cnt"],
+  "concept": {
+    "title": "COUNT(DISTINCT ...)",
+    "body": "COUNT(*) counts rows; COUNT(DISTINCT col) counts the different values of col. Inside a GROUP BY it\ndoes that separately for each group.",
+    "example": "SELECT shop, COUNT(DISTINCT product) FROM sales GROUP BY shop;"
+  },
+  "tables": [
+    {
+      "name": "Teacher",
+      "description": "Who teaches what where. (subject_id, dept_id) is the primary key.",
+      "columns": [
+        {
+          "name": "teacher_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "subject_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "dept_id",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [1, 2, 3],
+        [1, 2, 4],
+        [1, 3, 3],
+        [2, 1, 1],
+        [2, 2, 1],
+        [2, 3, 1],
+        [2, 4, 1],
+        [3, 5, 2]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Teacher;",
+  "hints": [
+    "One group per teacher: GROUP BY teacher_id.",
+    "Teacher 1 teaches subject 2 twice (in two departments). COUNT(DISTINCT subject_id) counts it once.",
+    "SELECT teacher_id, COUNT(DISTINCT subject_id) AS cnt FROM Teacher GROUP BY teacher_id;"
+  ],
+  "solutions": [
+    "SELECT teacher_id, COUNT(DISTINCT subject_id) AS cnt FROM Teacher GROUP BY teacher_id"
+  ],
+  "orderMatters": false,
+  "concepts": ["GROUP BY", "COUNT DISTINCT"]
+}

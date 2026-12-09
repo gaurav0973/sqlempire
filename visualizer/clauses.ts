@@ -39,7 +39,13 @@ export interface FromSegment {
 export interface ParsedQuery {
   sql: string;
   with?: { range: Range; text: string; ctes: { name: string; range: Range }[] };
-  select: { range: Range; distinct: boolean; listText: string; listRange: Range; items: SelectItem[] };
+  select: {
+    range: Range;
+    distinct: boolean;
+    listText: string;
+    listRange: Range;
+    items: SelectItem[];
+  };
   from?: Clause & { segments: FromSegment[] };
   where?: Clause;
   groupBy?: Clause & { terms: string[] };
@@ -91,7 +97,11 @@ function parseSelectItem(sql: string, toks: Token[]): SelectItem {
   const prev = toks[toks.length - 2];
   let alias: string | undefined;
   let exprToks = toks;
-  if (toks.length >= 3 && prev?.upper === "AS" && (last.type === "word" || last.type === "quoted" || last.type === "string")) {
+  if (
+    toks.length >= 3 &&
+    prev?.upper === "AS" &&
+    (last.type === "word" || last.type === "quoted" || last.type === "string")
+  ) {
     alias = last.type === "string" ? last.value.slice(1, -1) : identName(last);
     exprToks = toks.slice(0, -2);
   } else if (
@@ -106,7 +116,9 @@ function parseSelectItem(sql: string, toks: Token[]): SelectItem {
     alias = identName(last);
     exprToks = toks.slice(0, -1);
   }
-  const star = exprToks[exprToks.length - 1]?.value === "*" && (exprToks.length === 1 || exprToks[exprToks.length - 2]?.value === ".");
+  const star =
+    exprToks[exprToks.length - 1]?.value === "*" &&
+    (exprToks.length === 1 || exprToks[exprToks.length - 2]?.value === ".");
   return { range, expr: textOf(sql, exprToks), alias, star };
 }
 
@@ -128,20 +140,21 @@ function parseFrom(sql: string, toks: Token[]): FromSegment[] | string {
           i++;
           if (words[words.length - 1] === "JOIN") break;
         }
-        if (words[words.length - 1] !== "JOIN") return `unexpected "${toks[i]?.value ?? "end"}" in FROM`;
+        if (words[words.length - 1] !== "JOIN")
+          return `unexpected "${toks[i]?.value ?? "end"}" in FROM`;
         const w = words.filter((x) => x !== "OUTER");
         joinType = w.length === 1 ? "INNER JOIN" : w.join(" ");
       }
     }
     const t = toks[i];
     if (!t) return "FROM ends unexpectedly";
-    let sourceEnd: number;
     let isSubquery = false;
     let tableName: string | undefined;
     if (t.value === "(") {
       const close = matchParen(toks, i);
       if (close === -1) return "unbalanced parentheses";
-      if (toks[i + 1]?.upper !== "SELECT" && toks[i + 1]?.upper !== "WITH") return "parenthesised joins are not supported";
+      if (toks[i + 1]?.upper !== "SELECT" && toks[i + 1]?.upper !== "WITH")
+        return "parenthesised joins are not supported";
       isSubquery = true;
       i = close + 1;
     } else if (isIdent(t) || t.type === "word") {
@@ -161,7 +174,7 @@ function parseFrom(sql: string, toks: Token[]): FromSegment[] | string {
       alias = identName(toks[i]!);
       i++;
     }
-    sourceEnd = toks[i - 1]!.end;
+    const sourceEnd = toks[i - 1]!.end;
     const sourceText = sql.slice(t.start, sourceEnd);
     let on: string | undefined;
     let using: string | undefined;
@@ -173,7 +186,11 @@ function parseFrom(sql: string, toks: Token[]): FromSegment[] | string {
         const x = toks[i]!;
         if (x.value === "(") depth++;
         if (x.value === ")") depth--;
-        if (depth === 0 && (x.value === "," || (x.type === "word" && JOIN_WORDS.has(x.upper) && x.upper !== "OUTER"))) break;
+        if (
+          depth === 0 &&
+          (x.value === "," || (x.type === "word" && JOIN_WORDS.has(x.upper) && x.upper !== "OUTER"))
+        )
+          break;
         i++;
       }
       on = textOf(sql, toks.slice(s, i));
@@ -212,7 +229,8 @@ export function parseQuery(sql: string): ParseResult {
     const ctes: { name: string; range: Range }[] = [];
     for (;;) {
       const nameTok = toks[i];
-      if (!nameTok || !(nameTok.type === "word" || nameTok.type === "quoted")) return { ok: false, reason: "could not read the WITH clause" };
+      if (!nameTok || !(nameTok.type === "word" || nameTok.type === "quoted"))
+        return { ok: false, reason: "could not read the WITH clause" };
       const cteStart = nameTok.start;
       i++;
       if (toks[i]?.value === "(") {
@@ -235,12 +253,22 @@ export function parseQuery(sql: string): ParseResult {
       }
       break;
     }
-    withInfo = { range: [toks[0]!.start, toks[i - 1]!.end], text: sql.slice(toks[0]!.start, toks[i - 1]!.end), ctes };
+    withInfo = {
+      range: [toks[0]!.start, toks[i - 1]!.end],
+      text: sql.slice(toks[0]!.start, toks[i - 1]!.end),
+      ctes,
+    };
   }
 
   const selTok = toks[i];
   if (!selTok || selTok.upper !== "SELECT")
-    return { ok: false, reason: selTok?.upper === "VALUES" ? "VALUES lists are not visualised" : "the query doesn't start with SELECT" };
+    return {
+      ok: false,
+      reason:
+        selTok?.upper === "VALUES"
+          ? "VALUES lists are not visualised"
+          : "the query doesn't start with SELECT",
+    };
   i++;
   let distinct = false;
   if (toks[i]?.upper === "DISTINCT") {
@@ -259,7 +287,10 @@ export function parseQuery(sql: string): ParseResult {
     if (depth < 0) return { ok: false, reason: "unbalanced parentheses" };
     if (depth !== 0 || t.type !== "word") continue;
     if (t.upper === "UNION" || t.upper === "INTERSECT" || t.upper === "EXCEPT")
-      return { ok: false, reason: `${t.upper} combines several queries, which the step simulator doesn't show yet` };
+      return {
+        ok: false,
+        reason: `${t.upper} combines several queries, which the step simulator doesn't show yet`,
+      };
     if (CLAUSE_WORDS.has(t.upper)) {
       if ((t.upper === "GROUP" || t.upper === "ORDER") && toks[j + 1]?.upper !== "BY") continue;
       marks.push({ word: t.upper, idx: j });
@@ -269,9 +300,13 @@ export function parseQuery(sql: string): ParseResult {
   const order = ["FROM", "WHERE", "GROUP", "HAVING", "WINDOW", "ORDER", "LIMIT"];
   for (let k = 1; k < marks.length; k++) {
     if (order.indexOf(marks[k]!.word) <= order.indexOf(marks[k - 1]!.word))
-      return { ok: false, reason: `the clauses are out of order (${marks[k - 1]!.word} … ${marks[k]!.word})` };
+      return {
+        ok: false,
+        reason: `the clauses are out of order (${marks[k - 1]!.word} … ${marks[k]!.word})`,
+      };
   }
-  if (marks.some((m) => m.word === "WINDOW")) return { ok: false, reason: "named WINDOW clauses are not visualised" };
+  if (marks.some((m) => m.word === "WINDOW"))
+    return { ok: false, reason: "named WINDOW clauses are not visualised" };
 
   const listEndIdx = marks.length ? marks[0]!.idx : toks.length;
   const listToks = toks.slice(listStartIdx, listEndIdx);
@@ -280,7 +315,8 @@ export function parseQuery(sql: string): ParseResult {
     if (!p.length) return null;
     return parseSelectItem(sql, p);
   });
-  if (items.some((x) => x === null)) return { ok: false, reason: "the SELECT list has an empty item (extra comma?)" };
+  if (items.some((x) => x === null))
+    return { ok: false, reason: "the SELECT list has an empty item (extra comma?)" };
 
   const clause = (k: number): { clause: Clause; bodyToks: Token[] } => {
     const m = marks[k]!;
@@ -346,22 +382,46 @@ export function findSubqueries(sql: string, range: Range): { text: string; range
   const toks = significant(lex(sql.slice(range[0], range[1])).tokens);
   const out: { text: string; range: Range }[] = [];
   for (let i = 0; i < toks.length; i++) {
-    if (toks[i]!.value === "(" && (toks[i + 1]?.upper === "SELECT" || toks[i + 1]?.upper === "WITH")) {
+    if (
+      toks[i]!.value === "(" &&
+      (toks[i + 1]?.upper === "SELECT" || toks[i + 1]?.upper === "WITH")
+    ) {
       const close = matchParen(toks, i);
       if (close === -1) break;
       const s = toks[i + 1]!.start + range[0];
       const e = toks[close - 1]!.end + range[0];
-      out.push({ text: sql.slice(s, e), range: [toks[i]!.start + range[0], toks[close]!.end + range[0]] });
+      out.push({
+        text: sql.slice(s, e),
+        range: [toks[i]!.start + range[0], toks[close]!.end + range[0]],
+      });
       i = close;
     }
   }
   return out;
 }
 
-export const AGGREGATES = new Set(["COUNT", "SUM", "AVG", "MIN", "MAX", "TOTAL", "GROUP_CONCAT", "STRING_AGG"]);
+export const AGGREGATES = new Set([
+  "COUNT",
+  "SUM",
+  "AVG",
+  "MIN",
+  "MAX",
+  "TOTAL",
+  "GROUP_CONCAT",
+  "STRING_AGG",
+]);
 export const WINDOW_ONLY = new Set([
-  "ROW_NUMBER", "RANK", "DENSE_RANK", "NTILE", "LAG", "LEAD", "FIRST_VALUE", "LAST_VALUE",
-  "NTH_VALUE", "PERCENT_RANK", "CUME_DIST",
+  "ROW_NUMBER",
+  "RANK",
+  "DENSE_RANK",
+  "NTILE",
+  "LAG",
+  "LEAD",
+  "FIRST_VALUE",
+  "LAST_VALUE",
+  "NTH_VALUE",
+  "PERCENT_RANK",
+  "CUME_DIST",
 ]);
 
 export interface CallInfo {
@@ -393,7 +453,11 @@ export function findCalls(text: string): CallInfo[] {
     if (!isAgg && !isWin) continue;
     const close = matchParen(toks, i + 1);
     if (close === -1) break;
-    if ((t.upper === "MIN" || t.upper === "MAX") && splitCommas(toks.slice(i + 2, close)).length > 1) continue;
+    if (
+      (t.upper === "MIN" || t.upper === "MAX") &&
+      splitCommas(toks.slice(i + 2, close)).length > 1
+    )
+      continue;
     let j = close + 1;
     if (toks[j]?.upper === "FILTER" && toks[j + 1]?.value === "(") j = matchParen(toks, j + 1) + 1;
     let window = false;
@@ -405,9 +469,13 @@ export function findCalls(text: string): CallInfo[] {
         const oc = matchParen(toks, j + 1);
         end = oc;
         const inner = toks.slice(j + 2, oc);
-        const pIdx = inner.findIndex((x, k) => x.upper === "PARTITION" && inner[k + 1]?.upper === "BY");
+        const pIdx = inner.findIndex(
+          (x, k) => x.upper === "PARTITION" && inner[k + 1]?.upper === "BY",
+        );
         if (pIdx !== -1) {
-          let stop = inner.findIndex((x, k) => k > pIdx && ["ORDER", "ROWS", "RANGE", "GROUPS"].includes(x.upper));
+          let stop = inner.findIndex(
+            (x, k) => k > pIdx && ["ORDER", "ROWS", "RANGE", "GROUPS"].includes(x.upper),
+          );
           if (stop === -1) stop = inner.length;
           partitionBy = textOf(text, inner.slice(pIdx + 2, stop));
         }
@@ -435,12 +503,108 @@ export function substituteAliases(text: string, items: SelectItem[], ordinals: b
   let out = "";
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i]!;
-    const prevSig = [...tokens.slice(0, i)].reverse().find((x) => x.type !== "ws" && x.type !== "comment");
+    const prevSig = [...tokens.slice(0, i)]
+      .reverse()
+      .find((x) => x.type !== "ws" && x.type !== "comment");
     const nextSig = tokens.slice(i + 1).find((x) => x.type !== "ws" && x.type !== "comment");
     const name = t.type === "word" || t.type === "quoted" ? identName(t).toLowerCase() : null;
-    if (name && aliases.has(name) && prevSig?.value !== "." && nextSig?.value !== "(" && nextSig?.value !== ".") {
+    if (
+      name &&
+      aliases.has(name) &&
+      prevSig?.value !== "." &&
+      nextSig?.value !== "(" &&
+      nextSig?.value !== "."
+    ) {
       out += `(${aliases.get(name)})`;
     } else out += t.value;
   }
   return out;
+}
+
+export interface CompoundQuery {
+  /** End offset of the WITH prefix (0 when there is none). */
+  withEnd: number;
+  parts: Range[];
+  /** Operator between part k and k+1, e.g. "UNION ALL", with its source range. */
+  ops: { word: string; range: Range }[];
+  /** A trailing ORDER BY / LIMIT that applies to the whole compound. */
+  tail?: Range;
+}
+
+/**
+ * Detect a top-level UNION / UNION ALL / INTERSECT / EXCEPT. Returns null for a simple SELECT.
+ * Ranges index into the original text, so callers can blank out the rest and keep offsets.
+ */
+export function splitCompound(sql: string): CompoundQuery | null {
+  const { tokens, unterminated } = lex(sql);
+  if (unterminated) return null;
+  let toks = significant(tokens);
+  while (toks.length && toks[toks.length - 1]!.value === ";") toks = toks.slice(0, -1);
+  if (!toks.length) return null;
+  let i = 0;
+  let withEnd = 0;
+  if (toks[0]!.upper === "WITH") {
+    // Skip CTE definitions: names, optional column lists, AS (...), commas.
+    i = 1;
+    if (toks[i]?.upper === "RECURSIVE") i++;
+    for (;;) {
+      i++;
+      if (toks[i]?.value === "(") i = matchParen(toks, i) + 1;
+      if (toks[i]?.upper !== "AS") return null;
+      i++;
+      while (toks[i] && toks[i]!.value !== "(") i++;
+      const close = matchParen(toks, i);
+      if (close <= 0) return null;
+      i = close + 1;
+      if (toks[i]?.value === ",") {
+        i++;
+        continue;
+      }
+      break;
+    }
+    withEnd = toks[i - 1]!.end;
+  }
+  const parts: Range[] = [];
+  const ops: CompoundQuery["ops"] = [];
+  let depth = 0;
+  let partStart = toks[i]?.start ?? sql.length;
+  let lastPartTok = i;
+  for (let j = i; j < toks.length; j++) {
+    const t = toks[j]!;
+    if (t.value === "(") depth++;
+    else if (t.value === ")") depth--;
+    if (depth !== 0 || t.type !== "word") continue;
+    if (t.upper === "UNION" || t.upper === "INTERSECT" || t.upper === "EXCEPT") {
+      parts.push([partStart, toks[j - 1]!.end]);
+      const all = toks[j + 1]?.upper === "ALL";
+      const endTok = all ? toks[j + 1]! : t;
+      ops.push({ word: all ? `${t.upper} ALL` : t.upper, range: [t.start, endTok.end] });
+      j = all ? j + 1 : j;
+      partStart = toks[j + 1]?.start ?? sql.length;
+      lastPartTok = j + 1;
+    }
+  }
+  if (!ops.length) return null;
+  // A top-level ORDER BY or LIMIT in the last part belongs to the whole compound.
+  let tailIdx = -1;
+  depth = 0;
+  for (let j = lastPartTok; j < toks.length; j++) {
+    const t = toks[j]!;
+    if (t.value === "(") depth++;
+    else if (t.value === ")") depth--;
+    if (
+      depth === 0 &&
+      ((t.upper === "ORDER" && toks[j + 1]?.upper === "BY") || t.upper === "LIMIT")
+    ) {
+      tailIdx = j;
+      break;
+    }
+  }
+  const end = toks[toks.length - 1]!.end;
+  if (tailIdx >= 0) {
+    parts.push([partStart, toks[tailIdx - 1]!.end]);
+    return { withEnd, parts, ops, tail: [toks[tailIdx]!.start, end] };
+  }
+  parts.push([partStart, end]);
+  return { withEnd, parts, ops };
 }

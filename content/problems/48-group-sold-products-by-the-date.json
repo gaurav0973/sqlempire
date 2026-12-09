@@ -1,0 +1,52 @@
+{
+  "id": 48,
+  "slug": "group-sold-products-by-the-date",
+  "title": "Group Sold Products By The Date",
+  "leetcodeId": 1484,
+  "section": "strings",
+  "difficulty": "easy",
+  "task": "Activities has one row per product sold on a sell_date; the same product can be sold more than once\non a day.\n\nFor each date, report the number of different products sold as num_sold, and their names as a\nsingle comma-separated string in alphabetical order as products. Sort by sell_date.",
+  "returns": ["sell_date", "num_sold", "products"],
+  "orderNote": "Sorted by sell_date, ascending.",
+  "concept": {
+    "title": "GROUP_CONCAT joins a group into one string",
+    "body": "GROUP_CONCAT(DISTINCT col ORDER BY col) glues each group's values into one comma-separated string,\nwithout repeats and in order. (MySQL writes SEPARATOR ',' to choose the separator; SQLite uses a\ncomma by default.)",
+    "example": "SELECT team, GROUP_CONCAT(DISTINCT player ORDER BY player) FROM roster GROUP BY team;"
+  },
+  "tables": [
+    {
+      "name": "Activities",
+      "description": "One row per sale (duplicates possible).",
+      "columns": [
+        {
+          "name": "sell_date",
+          "type": "DATE"
+        },
+        {
+          "name": "product",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        ["2020-05-30", "Headphone"],
+        ["2020-06-01", "Pencil"],
+        ["2020-06-02", "Mask"],
+        ["2020-05-30", "Basketball"],
+        ["2020-06-01", "Bible"],
+        ["2020-06-02", "Mask"],
+        ["2020-05-30", "T-Shirt"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Activities;",
+  "hints": [
+    "One row per date: GROUP BY sell_date. COUNT(DISTINCT product) gives num_sold.",
+    "GROUP_CONCAT(DISTINCT product ORDER BY product) builds the sorted list.",
+    "SELECT sell_date, COUNT(DISTINCT product) AS num_sold, GROUP_CONCAT(DISTINCT product ORDER BY product) AS products FROM Activities GROUP BY sell_date ORDER BY sell_date;"
+  ],
+  "solutions": [
+    "SELECT sell_date, COUNT(DISTINCT product) AS num_sold, GROUP_CONCAT(DISTINCT product ORDER BY product) AS products FROM Activities GROUP BY sell_date ORDER BY sell_date"
+  ],
+  "orderMatters": true,
+  "concepts": ["GROUP_CONCAT", "COUNT DISTINCT"]
+}

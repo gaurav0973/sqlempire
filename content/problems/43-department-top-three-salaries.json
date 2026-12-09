@@ -1,0 +1,85 @@
+{
+  "id": 43,
+  "slug": "department-top-three-salaries",
+  "title": "Department Top Three Salaries",
+  "leetcodeId": 185,
+  "section": "subqueries",
+  "difficulty": "hard",
+  "task": "Employee lists employees with their salary and departmentId; Department gives each department's\nname.\n\nA high earner is someone whose salary is among the top three different salaries in their\ndepartment. Report every high earner with the department name as Department, the employee name as\nEmployee, and the salary as Salary.",
+  "returns": ["Department", "Employee", "Salary"],
+  "concept": {
+    "title": "DENSE_RANK per partition",
+    "body": "DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) numbers salaries within each department,\ngiving equal salaries the same rank with no gaps. Keep ranks 1 to 3.",
+    "example": "SELECT name, DENSE_RANK() OVER (PARTITION BY team ORDER BY score DESC) AS r FROM players;"
+  },
+  "tables": [
+    {
+      "name": "Employee",
+      "description": "One row per employee.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "salary",
+          "type": "INTEGER"
+        },
+        {
+          "name": "departmentId",
+          "type": "INTEGER",
+          "references": {
+            "table": "Department",
+            "column": "id"
+          }
+        }
+      ],
+      "rows": [
+        [1, "Joe", 85000, 1],
+        [2, "Henry", 80000, 2],
+        [3, "Sam", 60000, 2],
+        [4, "Max", 90000, 1],
+        [5, "Janet", 69000, 1],
+        [6, "Randy", 85000, 1],
+        [7, "Will", 70000, 1],
+        [8, "Nia", 69000, 1]
+      ]
+    },
+    {
+      "name": "Department",
+      "description": "One row per department.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [1, "IT"],
+        [2, "Sales"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Employee;",
+  "hints": [
+    "Rank salaries inside each department, giving ties the same rank: DENSE_RANK.",
+    "In a CTE: DENSE_RANK() OVER (PARTITION BY departmentId ORDER BY salary DESC) AS r. Then keep r <= 3 and join Department for the name.",
+    "WITH r AS (SELECT name, salary, departmentId, DENSE_RANK() OVER (PARTITION BY departmentId ORDER BY salary DESC) AS rk FROM Employee) SELECT d.name AS Department, r.name AS Employee, r.salary AS Salary FROM r JOIN Department d ON d.id = r.departmentId WHERE r.rk <= 3;"
+  ],
+  "solutions": [
+    "WITH r AS (SELECT name, salary, departmentId, DENSE_RANK() OVER (PARTITION BY departmentId ORDER BY salary DESC) AS rk FROM Employee) SELECT d.name AS Department, r.name AS Employee, r.salary AS Salary FROM r JOIN Department d ON d.id = r.departmentId WHERE r.rk <= 3",
+    "SELECT d.name AS Department, e.name AS Employee, e.salary AS Salary FROM Employee e JOIN Department d ON d.id = e.departmentId WHERE (SELECT COUNT(DISTINCT e2.salary) FROM Employee e2 WHERE e2.departmentId = e.departmentId AND e2.salary > e.salary) < 3"
+  ],
+  "orderMatters": false,
+  "concepts": ["DENSE_RANK", "PARTITION BY", "CTE"]
+}

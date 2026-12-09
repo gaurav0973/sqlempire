@@ -1,8 +1,13 @@
 "use client";
 import { create } from "zustand";
 import { LocalProgressStore } from "./local-store";
-import { completeLevel, touchStreak, type CompletionResult } from "./rules";
-import { emptyProgress, type LevelProgress, type ProgressState, type ProgressStore } from "./types";
+import { blankProgress, markSolved } from "./rules";
+import {
+  emptyProgress,
+  type ProblemProgress,
+  type ProgressState,
+  type ProgressStore,
+} from "./types";
 
 interface ProgressStoreState {
   state: ProgressState;
@@ -10,17 +15,15 @@ interface ProgressStoreState {
   degradedReason?: string;
   backend: ProgressStore | null;
   hydrate: (backend?: ProgressStore) => Promise<void>;
-  level: (id: number) => LevelProgress | undefined;
-  saveQuery: (id: number, query: string) => void;
-  revealHint: (id: number, count: number) => void;
-  recordAttempt: (id: number, query: string) => void;
-  complete: (id: number, xp: number) => CompletionResult;
-  setJumpAhead: (on: boolean) => void;
+  problem: (slug: string) => ProblemProgress | undefined;
+  saveQuery: (slug: string, query: string) => void;
+  revealHint: (slug: string, count: number) => void;
+  recordAttempt: (slug: string, query: string) => void;
+  /** Returns true the first time a problem is solved. */
+  solve: (slug: string) => boolean;
   setSettings: (s: Partial<ProgressState["settings"]>) => void;
   reset: () => Promise<void>;
 }
-
-const blank = (): LevelProgress => ({ completed: false, stars: 0, hintsUsed: 0, attempts: 0, xpAwarded: 0 });
 
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -32,16 +35,19 @@ export const useProgress = create<ProgressStoreState>((set, get) => {
     if (!backend) return;
     const write = async () => {
       await backend.save(get().state);
-      if (backend.degradedReason !== get().degradedReason) set({ degradedReason: backend.degradedReason });
+      if (backend.degradedReason !== get().degradedReason)
+        set({ degradedReason: backend.degradedReason });
     };
     if (saveTimer) clearTimeout(saveTimer);
     if (immediate) void write();
     else saveTimer = setTimeout(() => void write(), 400);
   };
-  const updateLevel = (id: number, fn: (l: LevelProgress) => LevelProgress, extra?: Partial<ProgressState>, immediate = false) => {
+  const update = (slug: string, fn: (p: ProblemProgress) => ProblemProgress, immediate = false) => {
     const s = get().state;
-    const key = String(id);
-    commit({ ...s, ...extra, levels: { ...s.levels, [key]: fn(s.levels[key] ?? blank()) } }, immediate);
+    commit(
+      { ...s, problems: { ...s.problems, [slug]: fn(s.problems[slug] ?? blankProgress()) } },
+      immediate,
+    );
   };
 
   return {
@@ -54,28 +60,24 @@ export const useProgress = create<ProgressStoreState>((set, get) => {
       const state = await b.load();
       set({ state, backend: b, hydrated: true, degradedReason: b.degradedReason });
     },
-    level: (id) => get().state.levels[String(id)],
-    saveQuery: (id, query) => updateLevel(id, (l) => ({ ...l, lastQuery: query.slice(0, 10_000) })),
-    revealHint: (id, count) => updateLevel(id, (l) => ({ ...l, hintsUsed: Math.max(l.hintsUsed, Math.min(3, count)) })),
-    recordAttempt: (id, query) => {
+    problem: (slug) => get().state.problems[slug],
+    saveQuery: (slug, query) => update(slug, (p) => ({ ...p, lastQuery: query.slice(0, 10_000) })),
+    revealHint: (slug, count) =>
+      update(slug, (p) => ({ ...p, hintsUsed: Math.max(p.hintsUsed, Math.min(3, count)) })),
+    recordAttempt: (slug, query) =>
+      update(slug, (p) => ({
+        ...p,
+        attempts: p.solved ? p.attempts : p.attempts + 1,
+        lastQuery: query,
+      })),
+    solve: (slug) => {
       const s = get().state;
-      updateLevel(
-        id,
-        (l) => ({ ...l, attempts: l.completed ? l.attempts : l.attempts + 1, lastQuery: query }),
-        { streak: touchStreak(s.streak) },
-      );
+      const { problem, firstSolve } = markSolved(s.problems[slug]);
+      commit({ ...s, problems: { ...s.problems, [slug]: problem } }, true);
+      return firstSolve;
     },
-    complete: (id, xp) => {
-      const s = get().state;
-      const result = completeLevel(s.levels[String(id)], xp);
-      commit(
-        { ...s, xp: s.xp + result.xpGained, streak: touchStreak(s.streak), levels: { ...s.levels, [String(id)]: result.level } },
-        true,
-      );
-      return result;
-    },
-    setJumpAhead: (on) => commit({ ...get().state, jumpAhead: on }, true),
-    setSettings: (patch) => commit({ ...get().state, settings: { ...get().state.settings, ...patch } }, true),
+    setSettings: (patch) =>
+      commit({ ...get().state, settings: { ...get().state.settings, ...patch } }, true),
     async reset() {
       await get().backend?.clear();
       set({ state: emptyProgress() });

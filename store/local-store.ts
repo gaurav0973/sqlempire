@@ -25,14 +25,20 @@ export class MemoryProgressStore implements ProgressStore {
  */
 export class LocalProgressStore implements ProgressStore {
   private fallback: MemoryProgressStore | null = null;
-  constructor(private readonly storage: Storage | undefined = typeof window !== "undefined" ? window.localStorage : undefined) {
+  constructor(
+    private readonly storage: Storage | undefined = typeof window !== "undefined"
+      ? window.localStorage
+      : undefined,
+  ) {
     try {
       if (!this.storage) throw new Error("no storage");
       const probe = `${STORAGE_KEY}:probe`;
       this.storage.setItem(probe, "1");
       this.storage.removeItem(probe);
     } catch {
-      this.fallback = new MemoryProgressStore("Your browser is blocking local storage, so progress will be lost when you close this tab.");
+      this.fallback = new MemoryProgressStore(
+        "Your browser is blocking local storage, so progress will be lost when you close this tab.",
+      );
     }
   }
   get kind() {

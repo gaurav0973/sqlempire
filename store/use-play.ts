@@ -1,18 +1,17 @@
 "use client";
 import { create } from "zustand";
-import type { Level } from "@/content/schema";
+import type { Problem } from "@/content/schema";
 import { getEngine } from "@/engine/client";
 import { lintQuery } from "@/engine/lint";
 import type { FriendlyError, ResultSet, SchemaInfo, Verdict } from "@/engine/types";
 import type { Viz } from "@/visualizer/types";
 import type { Range } from "@/visualizer/types";
 import { useProgress } from "./use-progress";
-import type { CompletionResult } from "./rules";
 
 export type OutputTab = "visualize" | "results" | "feedback";
 
 interface PlayState {
-  levelId: number | null;
+  slug: string | null;
   sql: string;
   busy: null | "run" | "check";
   final: ResultSet | null;
@@ -25,27 +24,32 @@ interface PlayState {
   lint: string[];
   tab: OutputTab;
   highlight: Range | null;
-  completion: { result: CompletionResult; xpBefore: number } | null;
+  /** Set right after a correct submission; `first` is true on the first solve. */
+  solved: { first: boolean } | null;
   /** Bumped on every run, so the visualizer restarts even for identical results. */
   runId: number;
 
-  init: (level: Level, sql: string) => void;
+  init: (problem: Problem, sql: string) => void;
   setSql: (sql: string) => void;
   setTab: (t: OutputTab) => void;
   setHighlight: (r: Range | null) => void;
-  run: (level: Level) => Promise<void>;
-  submit: (level: Level) => Promise<void>;
-  dismissCompletion: () => void;
+  run: (problem: Problem) => Promise<void>;
+  submit: (problem: Problem) => Promise<void>;
+  dismissSolved: () => void;
 }
 
-const schemaOf = (level: Level): SchemaInfo => ({
-  tables: level.tables.map((t) => ({ name: t.name, columns: t.columns.map((c) => c.name) })),
+const schemaOf = (p: Problem): SchemaInfo => ({
+  tables: p.tables.map((t) => ({ name: t.name, columns: t.columns.map((c) => c.name) })),
 });
 
-const spec = (level: Level) => ({ solutions: level.solutions, orderMatters: level.orderMatters, checkColumnNames: level.checkColumnNames });
+const spec = (p: Problem) => ({
+  solutions: p.solutions,
+  orderMatters: p.orderMatters,
+  checkColumnNames: p.checkColumnNames,
+});
 
 export const usePlay = create<PlayState>((set, get) => ({
-  levelId: null,
+  slug: null,
   sql: "",
   busy: null,
   final: null,
@@ -57,13 +61,19 @@ export const usePlay = create<PlayState>((set, get) => ({
   lint: [],
   tab: "visualize",
   highlight: null,
-  completion: null,
+  solved: null,
   runId: 0,
 
-  init(level, sql) {
-    getEngine().setLevel(`level-${level.id}`, level.tables);
+  init(problem, sql) {
+    getEngine().setLevel(
+      `problem-${problem.slug}`,
+      problem.tables,
+      problem.kind === "mutation"
+        ? { kind: "mutation", checkQuery: problem.checkQuery! }
+        : { kind: "query" },
+    );
     set({
-      levelId: level.id,
+      slug: problem.slug,
       sql,
       busy: null,
       final: null,
@@ -75,55 +85,71 @@ export const usePlay = create<PlayState>((set, get) => ({
       lint: [],
       tab: "visualize",
       highlight: null,
-      completion: null,
+      solved: null,
     });
   },
   setSql(sql) {
     set({ sql, looksRight: false });
-    const id = get().levelId;
-    if (id !== null) useProgress.getState().saveQuery(id, sql);
+    const slug = get().slug;
+    if (slug !== null) useProgress.getState().saveQuery(slug, sql);
   },
   setTab: (tab) => set({ tab }),
   setHighlight: (highlight) => set({ highlight }),
 
-  async run(level) {
+  async run(problem) {
     const sql = get().sql;
     if (get().busy) return;
-    set({ busy: "run", error: null, lint: lintQuery(sql, schemaOf(level)) });
+    set({ busy: "run", error: null, lint: lintQuery(sql, schemaOf(problem)) });
     const engine = getEngine();
     const t0 = performance.now();
     const out = await engine.visualize(sql);
     if (!out.ok) {
-      set({ busy: null, error: out.error, final: null, viz: null, highlight: null, looksRight: false });
+      set({
+        busy: null,
+        error: out.error,
+        final: null,
+        viz: null,
+        highlight: null,
+        looksRight: false,
+      });
       return;
     }
     const tab = get().tab === "feedback" ? "visualize" : get().tab;
-    set({ final: out.final, viz: out.viz, ms: Math.round(performance.now() - t0), tab, runId: get().runId + 1 });
+    set({
+      final: out.final,
+      viz: out.viz,
+      ms: Math.round(performance.now() - t0),
+      tab,
+      runId: get().runId + 1,
+    });
     // Silent check (doesn't count as an attempt) so we can nudge the learner to submit.
-    const check = await engine.check(sql, spec(level));
+    const check = await engine.check(sql, spec(problem));
     set({ busy: null, looksRight: check.ok && check.verdict.pass });
   },
 
-  async submit(level) {
+  async submit(problem) {
     const sql = get().sql;
     if (get().busy) return;
     set({ busy: "check", error: null });
     const progress = useProgress.getState();
-    const out = await getEngine().check(sql, spec(level));
+    const out = await getEngine().check(sql, spec(problem));
     if (!out.ok) {
-      progress.recordAttempt(level.id, sql);
+      progress.recordAttempt(problem.slug, sql);
       set({ busy: null, error: out.error, verdict: null, tab: "feedback" });
       return;
     }
-    const already = progress.level(level.id)?.completed;
-    if (!already || !out.verdict.pass) progress.recordAttempt(level.id, sql);
-    let completion: PlayState["completion"] = null;
-    if (out.verdict.pass) {
-      const xpBefore = useProgress.getState().state.xp;
-      completion = { result: useProgress.getState().complete(level.id, level.xp), xpBefore };
-    }
-    set({ busy: null, verdict: out.verdict, final: out.run, tab: "feedback", completion, looksRight: out.verdict.pass });
+    const already = progress.problem(problem.slug)?.solved;
+    if (!already || !out.verdict.pass) progress.recordAttempt(problem.slug, sql);
+    const solved = out.verdict.pass ? { first: useProgress.getState().solve(problem.slug) } : null;
+    set({
+      busy: null,
+      verdict: out.verdict,
+      final: out.run,
+      tab: "feedback",
+      solved,
+      looksRight: out.verdict.pass,
+    });
   },
 
-  dismissCompletion: () => set({ completion: null }),
+  dismissSolved: () => set({ solved: null }),
 }));

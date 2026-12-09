@@ -100,7 +100,10 @@ export function lex(sql: string): LexResult {
     } else if (/[A-Za-z_\u0080-￿]/.test(c)) {
       while (i < n && /[A-Za-z0-9_$\u0080-￿]/.test(sql[i]!)) i++;
       push("word", start, i);
-    } else if (c === "?" || ((c === ":" || c === "@" || c === "$") && /[A-Za-z_]/.test(sql[i + 1] ?? ""))) {
+    } else if (
+      c === "?" ||
+      ((c === ":" || c === "@" || c === "$") && /[A-Za-z_]/.test(sql[i + 1] ?? ""))
+    ) {
       i++;
       while (i < n && /[A-Za-z0-9_]/.test(sql[i]!)) i++;
       push("param", start, i);
@@ -132,7 +135,10 @@ export function identName(t: Token): string {
   if (t.type !== "quoted") return t.value;
   const q = t.value[0];
   if (q === "[") return t.value.slice(1, -1);
-  return t.value.slice(1, -1).split(q + q!).join(q!);
+  return t.value
+    .slice(1, -1)
+    .split(q + q!)
+    .join(q!);
 }
 
 export function isIdent(t: Token | undefined): boolean {
@@ -141,10 +147,61 @@ export function isIdent(t: Token | undefined): boolean {
 
 /** Keywords that can never be bare identifiers / aliases in the positions we care about. */
 export const RESERVED = new Set([
-  "ALL", "AND", "AS", "ASC", "BETWEEN", "BY", "CASE", "CAST", "COLLATE", "CROSS", "CURRENT_DATE",
-  "CURRENT_TIME", "CURRENT_TIMESTAMP", "DESC", "DISTINCT", "ELSE", "END", "ESCAPE", "EXCEPT",
-  "EXISTS", "FILTER", "FROM", "FULL", "GLOB", "GROUP", "HAVING", "IN", "INNER", "INTERSECT", "IS",
-  "ISNULL", "JOIN", "LEFT", "LIKE", "LIMIT", "MATCH", "NATURAL", "NOT", "NOTNULL", "NULL", "OFFSET",
-  "ON", "OR", "ORDER", "OUTER", "OVER", "REGEXP", "RIGHT", "SELECT", "THEN", "UNION", "USING",
-  "VALUES", "WHEN", "WHERE", "WINDOW", "WITH",
+  "ALL",
+  "AND",
+  "AS",
+  "ASC",
+  "BETWEEN",
+  "BY",
+  "CASE",
+  "CAST",
+  "COLLATE",
+  "CROSS",
+  "CURRENT_DATE",
+  "CURRENT_TIME",
+  "CURRENT_TIMESTAMP",
+  "DESC",
+  "DISTINCT",
+  "ELSE",
+  "END",
+  "ESCAPE",
+  "EXCEPT",
+  "EXISTS",
+  "FILTER",
+  "FROM",
+  "FULL",
+  "GLOB",
+  "GROUP",
+  "HAVING",
+  "IN",
+  "INNER",
+  "INTERSECT",
+  "IS",
+  "ISNULL",
+  "JOIN",
+  "LEFT",
+  "LIKE",
+  "LIMIT",
+  "MATCH",
+  "NATURAL",
+  "NOT",
+  "NOTNULL",
+  "NULL",
+  "OFFSET",
+  "ON",
+  "OR",
+  "ORDER",
+  "OUTER",
+  "OVER",
+  "REGEXP",
+  "RIGHT",
+  "SELECT",
+  "THEN",
+  "UNION",
+  "USING",
+  "VALUES",
+  "WHEN",
+  "WHERE",
+  "WINDOW",
+  "WITH",
 ]);

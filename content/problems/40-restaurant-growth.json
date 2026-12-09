@@ -1,0 +1,65 @@
+{
+  "id": 40,
+  "slug": "restaurant-growth",
+  "title": "Restaurant Growth",
+  "leetcodeId": 1321,
+  "section": "subqueries",
+  "difficulty": "medium",
+  "task": "Customer has one row per customer visit to a restaurant: the day visited_on and the amount paid.\nThere is at least one visit every day.\n\nFor each day starting from the seventh day, compute the total amount paid over a 7-day window (the\nday itself and the six before it) as amount, and that total divided by 7, rounded to 2 decimal\nplaces, as average_amount. Sort by visited_on.",
+  "returns": ["visited_on", "amount", "average_amount"],
+  "orderNote": "Sorted by visited_on, ascending.",
+  "concept": {
+    "title": "Moving windows",
+    "body": "First total each day (several customers can visit on one day). Then SUM(...) OVER (ORDER BY day\nROWS BETWEEN 6 PRECEDING AND CURRENT ROW) adds up a sliding window of seven days. Skip the first\nsix days, which don't have a full window yet.",
+    "example": "SELECT day, SUM(total) OVER (ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) FROM daily;"
+  },
+  "tables": [
+    {
+      "name": "Customer",
+      "description": "One row per visit. (customer_id, visited_on) is the primary key.",
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "visited_on",
+          "type": "DATE"
+        },
+        {
+          "name": "amount",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [1, "Jhon", "2019-01-01", 100],
+        [2, "Daniel", "2019-01-02", 110],
+        [3, "Jade", "2019-01-03", 120],
+        [4, "Khaled", "2019-01-04", 130],
+        [5, "Winston", "2019-01-05", 110],
+        [6, "Elvis", "2019-01-06", 140],
+        [7, "Anna", "2019-01-07", 150],
+        [8, "Maria", "2019-01-08", 80],
+        [9, "Jaze", "2019-01-09", 110],
+        [1, "Jhon", "2019-01-10", 130],
+        [3, "Jade", "2019-01-10", 150]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Customer;",
+  "hints": [
+    "First total the amount per day with GROUP BY visited_on, in a CTE.",
+    "Over that, SUM(amount) OVER (ORDER BY visited_on ROWS BETWEEN 6 PRECEDING AND CURRENT ROW). Then skip days before the first day + 6.",
+    "WITH d AS (SELECT visited_on, SUM(amount) AS amount FROM Customer GROUP BY visited_on), w AS (SELECT visited_on, SUM(amount) OVER (ORDER BY visited_on ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS amount FROM d) SELECT visited_on, amount, ROUND(amount / 7.0, 2) AS average_amount FROM w WHERE visited_on >= DATE((SELECT MIN(visited_on) FROM Customer), '+6 days') ORDER BY visited_on;"
+  ],
+  "solutions": [
+    "WITH d AS (SELECT visited_on, SUM(amount) AS amount FROM Customer GROUP BY visited_on), w AS (SELECT visited_on, SUM(amount) OVER (ORDER BY visited_on ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS amount FROM d) SELECT visited_on, amount, ROUND(amount / 7.0, 2) AS average_amount FROM w WHERE visited_on >= DATE((SELECT MIN(visited_on) FROM Customer), '+6 days') ORDER BY visited_on",
+    "SELECT a.visited_on, SUM(b.amount) AS amount, ROUND(SUM(b.amount) / 7.0, 2) AS average_amount FROM (SELECT DISTINCT visited_on FROM Customer) a JOIN Customer b ON b.visited_on BETWEEN DATE(a.visited_on, '-6 days') AND a.visited_on WHERE a.visited_on >= DATE((SELECT MIN(visited_on) FROM Customer), '+6 days') GROUP BY a.visited_on ORDER BY a.visited_on"
+  ],
+  "orderMatters": true,
+  "concepts": ["CTE", "window frame", "SUM OVER"]
+}

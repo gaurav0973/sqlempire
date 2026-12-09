@@ -1,7 +1,11 @@
 import { z } from "zod";
 
-/** The seven territories, in campaign order. */
-export const TERRITORY_IDS = [
+/**
+ * The seven sections of the LeetCode "Top SQL 50" study plan, in order.
+ * Problem statements are written in our own words; table and column names follow the original
+ * problems so a solution written here carries over.
+ */
+export const SECTION_IDS = [
   "select",
   "joins",
   "aggregates",
@@ -10,14 +14,29 @@ export const TERRITORY_IDS = [
   "subqueries",
   "strings",
 ] as const;
-export type TerritoryId = (typeof TERRITORY_IDS)[number];
+export type SectionId = (typeof SECTION_IDS)[number];
 
-export const DIFFICULTIES = ["novice", "easy", "medium", "hard"] as const;
+export const SECTIONS: ReadonlyArray<{ id: SectionId; name: string; topics: string }> = [
+  { id: "select", name: "Select", topics: "SELECT, WHERE, NULL, DISTINCT" },
+  { id: "joins", name: "Basic joins", topics: "INNER, LEFT, CROSS and self joins" },
+  { id: "aggregates", name: "Basic aggregate functions", topics: "COUNT, SUM, AVG, ROUND" },
+  { id: "grouping", name: "Sorting and grouping", topics: "GROUP BY, HAVING, ORDER BY" },
+  { id: "advanced", name: "Advanced select and joins", topics: "CASE, UNION, window functions" },
+  { id: "subqueries", name: "Subqueries", topics: "IN, scalar and correlated subqueries" },
+  {
+    id: "strings",
+    name: "Advanced string functions, regex and clauses",
+    topics: "String functions, LIKE, REGEXP, DELETE",
+  },
+];
+
+export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
+/** Table and column names keep LeetCode's spelling, so mixed case is allowed. */
 const identifier = z
   .string()
-  .regex(/^[a-z_][a-z0-9_]*$/, "use lower_snake_case identifiers (letters, digits, underscores)");
+  .regex(/^[A-Za-z_][A-Za-z0-9_]*$/, "use letters, digits and underscores");
 
 export const SqlValueSchema = z.union([z.string(), z.number(), z.null()]);
 export type SqlValue = z.infer<typeof SqlValueSchema>;
@@ -42,9 +61,9 @@ export const TableSchema = z
   .superRefine((t, ctx) => {
     const names = new Set<string>();
     for (const c of t.columns) {
-      if (names.has(c.name))
+      if (names.has(c.name.toLowerCase()))
         ctx.addIssue({ code: "custom", message: `duplicate column "${c.name}" in ${t.name}` });
-      names.add(c.name);
+      names.add(c.name.toLowerCase());
     }
     t.rows.forEach((row, i) => {
       if (row.length !== t.columns.length) {
@@ -57,7 +76,7 @@ export const TableSchema = z
       row.forEach((v, j) => {
         const col = t.columns[j]!;
         if (v === null) {
-          if (!col.nullable && !col.pk)
+          if (!col.nullable)
             ctx.addIssue({
               code: "custom",
               message: `${t.name} row ${i}: column "${col.name}" is NULL but not marked nullable`,
@@ -82,88 +101,55 @@ export const TableSchema = z
   });
 export type Table = z.infer<typeof TableSchema>;
 
-export const DatasetSchema = z.object({
-  id: identifier,
-  description: z.string(),
-  tables: z.array(TableSchema).min(1),
-});
-export type Dataset = z.infer<typeof DatasetSchema>;
-
-/** Interactive steps used by the Level 0 tutorial. */
-export const TutorialStepSchema = z.object({
-  title: z.string(),
-  body: z.string(),
-  /** What the learner must do to continue. */
-  action: z.enum(["next", "click-column", "click-row", "click-cell", "run-query"]),
-  /** For click-* actions: which column/row to target. */
-  target: z.object({ column: z.string().optional(), row: z.number().int().optional() }).optional(),
-  /** For run-query: the query that is pre-filled and run. */
-  query: z.string().optional(),
-});
-export type TutorialStep = z.infer<typeof TutorialStepSchema>;
-
-export const LevelSchema = z
+export const ProblemSchema = z
   .object({
-    id: z.number().int().min(0),
+    /** Position in the study plan, 1 to 50. */
+    id: z.number().int().min(1).max(50),
     slug: z.string().regex(/^[a-z0-9-]+$/),
-    title: z.string().min(2).max(60),
-    territory: z.enum(TERRITORY_IDS),
+    title: z.string().min(2).max(80),
+    leetcodeId: z.number().int().positive(),
+    section: z.enum(SECTION_IDS),
     difficulty: z.enum(DIFFICULTIES),
-    kind: z.enum(["challenge", "tutorial"]).default("challenge"),
-    story: z.string().min(20),
+    /** The task in plain words (our own wording). Paragraphs separated by blank lines. */
+    task: z.string().min(20),
+    /** Exact output columns, in order. */
+    returns: z.array(z.string().min(1)).min(1),
+    /** How rows must be ordered, in words; omitted means any order. */
+    orderNote: z.string().optional(),
+    /** The SQL idea this problem practises, explained for a beginner. */
     concept: z.object({
       title: z.string(),
       body: z.string().min(20),
       example: z.string().optional(),
     }),
-    task: z.string().min(10),
-    database: z.object({
-      /** Reuse tables from shared datasets in content/datasets. */
-      include: z
-        .array(z.object({ dataset: identifier, tables: z.array(identifier).min(1) }))
-        .default([]),
-      /** Level-specific tables. */
-      tables: z.array(TableSchema).default([]),
-    }),
+    tables: z.array(TableSchema).min(1),
+    /**
+     * "query": the learner writes a SELECT. "mutation": the learner writes a DELETE, and the result
+     * is `checkQuery` run on the changed table.
+     */
+    kind: z.enum(["query", "mutation"]).default("query"),
+    checkQuery: z.string().optional(),
     starterQuery: z.string(),
     hints: z.tuple([z.string(), z.string(), z.string()]),
     solutions: z.array(z.string().min(6)).min(1),
     orderMatters: z.boolean(),
     /** If false, only values are compared (column names may differ). */
     checkColumnNames: z.boolean().default(true),
-    xp: z.number().int().min(10).max(500),
     concepts: z.array(z.string()).min(1),
-    tutorial: z.array(TutorialStepSchema).optional(),
   })
-  .superRefine((l, ctx) => {
-    if (l.kind === "tutorial" && !l.tutorial?.length)
-      ctx.addIssue({ code: "custom", message: "tutorial levels need tutorial steps" });
-    if (l.database.include.length === 0 && l.database.tables.length === 0)
-      ctx.addIssue({ code: "custom", message: "a level needs at least one table" });
+  .superRefine((p, ctx) => {
+    if (p.kind === "mutation" && !p.checkQuery)
+      ctx.addIssue({ code: "custom", message: "mutation problems need a checkQuery" });
+    if (p.orderMatters && !p.orderNote)
+      ctx.addIssue({ code: "custom", message: "problems where order matters need an orderNote" });
   });
-export type LevelFile = z.input<typeof LevelSchema>;
-export type ParsedLevel = z.output<typeof LevelSchema>;
+export type ProblemFile = z.input<typeof ProblemSchema>;
+export type Problem = z.output<typeof ProblemSchema>;
 
-/** A level with its datasets resolved into concrete tables: what the app consumes. */
-export type Level = Omit<ParsedLevel, "database"> & { tables: Table[] };
-
-/** Lightweight info used by the map / navigation (no seed data, no solutions). */
-export type LevelSummary = Pick<
-  Level,
-  "id" | "slug" | "title" | "territory" | "difficulty" | "xp" | "concepts" | "kind"
+/** Lightweight info for lists and navigation (no seed data, no solutions). */
+export type ProblemSummary = Pick<
+  Problem,
+  "id" | "slug" | "title" | "leetcodeId" | "section" | "difficulty" | "concepts"
 >;
 
-export const TERRITORIES: ReadonlyArray<{
-  id: TerritoryId;
-  name: string;
-  tagline: string;
-  emblem: string;
-}> = [
-  { id: "select", name: "The Gatehouse", tagline: "SELECT, WHERE, DISTINCT, LIKE, NULL", emblem: "gate" },
-  { id: "joins", name: "The Bridges", tagline: "INNER, LEFT and self joins", emblem: "bridge" },
-  { id: "aggregates", name: "The Treasury", tagline: "COUNT, SUM, AVG, MIN, MAX", emblem: "coin" },
-  { id: "grouping", name: "The Barracks", tagline: "ORDER BY, GROUP BY, HAVING", emblem: "shield" },
-  { id: "advanced", name: "The War Council", tagline: "CASE, multi-joins, conditional sums", emblem: "banner" },
-  { id: "subqueries", name: "The Catacombs", tagline: "Scalar, IN, EXISTS, correlated", emblem: "key" },
-  { id: "strings", name: "The Scriptorium", tagline: "Strings, dates, regex, windows", emblem: "quill" },
-];
+export const leetcodeUrl = (slug: string) => `https://leetcode.com/problems/${slug}/`;

@@ -1,0 +1,97 @@
+{
+  "id": 12,
+  "slug": "students-and-examinations",
+  "title": "Students and Examinations",
+  "leetcodeId": 1280,
+  "section": "joins",
+  "difficulty": "easy",
+  "task": "Students lists the students, Subjects lists the subjects, and Examinations has one row each time\na student sat an exam (repeats are possible).\n\nFor every student and every subject, report how many times the student attended that subject's\nexam, as attended_exams. Include combinations with zero attempts. Sort by student_id, then\nsubject_name.",
+  "returns": ["student_id", "student_name", "subject_name", "attended_exams"],
+  "orderNote": "Sorted by student_id, then subject_name.",
+  "concept": {
+    "title": "CROSS JOIN builds every combination",
+    "body": "CROSS JOIN pairs every row of one table with every row of another: 3 students × 3 subjects = 9\nrows. LEFT JOIN the facts onto that grid, and COUNT a column from the right table so missing\nmatches count as 0 (COUNT ignores NULL).",
+    "example": "SELECT d.day, s.name, COUNT(v.id) FROM days d CROSS JOIN shops s LEFT JOIN visits v ON v.day = d.day AND v.shop = s.name GROUP BY d.day, s.name;"
+  },
+  "tables": [
+    {
+      "name": "Students",
+      "description": "One row per student.",
+      "columns": [
+        {
+          "name": "student_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "student_name",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [1, "Alice"],
+        [2, "Bob"],
+        [13, "John"],
+        [6, "Alex"]
+      ]
+    },
+    {
+      "name": "Subjects",
+      "description": "One row per subject.",
+      "columns": [
+        {
+          "name": "subject_name",
+          "type": "TEXT",
+          "pk": true
+        }
+      ],
+      "rows": [["Math"], ["Physics"], ["Programming"]]
+    },
+    {
+      "name": "Examinations",
+      "description": "One row per exam sat (duplicates possible).",
+      "columns": [
+        {
+          "name": "student_id",
+          "type": "INTEGER",
+          "references": {
+            "table": "Students",
+            "column": "student_id"
+          }
+        },
+        {
+          "name": "subject_name",
+          "type": "TEXT",
+          "references": {
+            "table": "Subjects",
+            "column": "subject_name"
+          }
+        }
+      ],
+      "rows": [
+        [1, "Math"],
+        [1, "Physics"],
+        [1, "Programming"],
+        [2, "Programming"],
+        [1, "Physics"],
+        [1, "Math"],
+        [13, "Math"],
+        [13, "Programming"],
+        [13, "Physics"],
+        [2, "Math"],
+        [1, "Math"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Students\nCROSS JOIN Subjects;",
+  "hints": [
+    "Start from every student-subject pair: Students CROSS JOIN Subjects.",
+    "LEFT JOIN Examinations on both student_id and subject_name, then GROUP BY the pair and COUNT(e.subject_name).",
+    "SELECT s.student_id, s.student_name, sub.subject_name, COUNT(e.subject_name) AS attended_exams FROM Students s CROSS JOIN Subjects sub LEFT JOIN Examinations e ON e.student_id = s.student_id AND e.subject_name = sub.subject_name GROUP BY s.student_id, s.student_name, sub.subject_name ORDER BY s.student_id, sub.subject_name;"
+  ],
+  "solutions": [
+    "SELECT s.student_id, s.student_name, sub.subject_name, COUNT(e.subject_name) AS attended_exams FROM Students s CROSS JOIN Subjects sub LEFT JOIN Examinations e ON e.student_id = s.student_id AND e.subject_name = sub.subject_name GROUP BY s.student_id, s.student_name, sub.subject_name ORDER BY s.student_id, sub.subject_name"
+  ],
+  "orderMatters": true,
+  "concepts": ["CROSS JOIN", "LEFT JOIN", "COUNT"]
+}

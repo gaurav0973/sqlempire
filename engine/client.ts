@@ -1,13 +1,13 @@
 "use client";
 /**
  * Main-thread facade over the SQL worker: lazy start, per-call watchdog timeouts (terminate and
- * respawn on overrun), crash recovery, and automatic re-seeding of the current level after restart.
+ * respawn on overrun), crash recovery, and automatic re-seeding of the current problem after restart.
  */
 import * as Comlink from "comlink";
 import type { Table } from "@/content/schema";
 import type { VizOutcome } from "@/visualizer/types";
 import { timeoutError } from "./errors";
-import type { CheckSpec } from "./session";
+import type { CheckSpec, SessionMode } from "./session";
 import type { WorkerApi } from "./sql.worker";
 import { LIMITS, type CheckOutcome, type FriendlyError, type RunOutcome } from "./types";
 
@@ -26,13 +26,16 @@ export class SqlEngine {
   private worker: Worker | null = null;
   private api: Comlink.Remote<WorkerApi> | null = null;
   private loadedKey: string | null = null;
-  private level: { key: string; tables: Table[] } | null = null;
+  private level: { key: string; tables: Table[]; mode?: SessionMode } | null = null;
   private crash: { promise: Promise<never>; reject: (e: Error) => void } | null = null;
   /** Number of restarts, exposed for diagnostics/tests. */
   restarts = 0;
 
   private spawn() {
-    const worker = new Worker(new URL("./sql.worker.ts", import.meta.url), { type: "module", name: "sql-engine" });
+    const worker = new Worker(new URL("./sql.worker.ts", import.meta.url), {
+      type: "module",
+      name: "sql-engine",
+    });
     let reject!: (e: Error) => void;
     const promise = new Promise<never>((_, r) => (reject = r));
     promise.catch(() => {});
@@ -67,15 +70,15 @@ export class SqlEngine {
     return Promise.race([p, timeout, this.crash!.promise]).finally(() => clearTimeout(timer));
   }
 
-  /** Make sure the worker exists and has the current level loaded. */
+  /** Make sure the worker exists and has the current problem loaded. */
   private async ready(): Promise<Comlink.Remote<WorkerApi>> {
-    if (!this.level) throw new Error("No level selected");
+    if (!this.level) throw new Error("No problem selected");
     if (!this.api) this.spawn();
     if (this.loadedKey !== this.level.key) {
-      const { key, tables } = this.level;
+      const { key, tables, mode } = this.level;
       try {
         // First load also downloads + compiles the WASM: allow more time.
-        await this.race(this.api!.load(key, tables), 30_000);
+        await this.race(this.api!.load(key, tables, mode), 30_000);
       } catch (e) {
         this.kill();
         throw e;
@@ -85,8 +88,8 @@ export class SqlEngine {
     return this.api!;
   }
 
-  setLevel(key: string, tables: Table[]) {
-    this.level = { key, tables };
+  setLevel(key: string, tables: Table[], mode?: SessionMode) {
+    this.level = { key, tables, mode };
   }
 
   /** Start the worker + WASM download early (e.g. when the editor mounts). */
@@ -99,7 +102,10 @@ export class SqlEngine {
   }
 
   /** Outcomes are unions with an `{ ok: false, error }` branch, so failures map onto the same type. */
-  private async call<T extends { ok: boolean }>(fn: (api: Comlink.Remote<WorkerApi>) => unknown, ms: number): Promise<T> {
+  private async call<T extends { ok: boolean }>(
+    fn: (api: Comlink.Remote<WorkerApi>) => unknown,
+    ms: number,
+  ): Promise<T> {
     const fail = (error: FriendlyError) => ({ ok: false, error }) as unknown as T;
     try {
       const api = await this.ready();

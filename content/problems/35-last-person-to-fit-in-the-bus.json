@@ -1,0 +1,60 @@
+{
+  "id": 35,
+  "slug": "last-person-to-fit-in-the-bus",
+  "title": "Last Person to Fit in the Bus",
+  "leetcodeId": 1204,
+  "section": "advanced",
+  "difficulty": "medium",
+  "task": "Queue lists the people waiting for a bus, with their weight in kilograms and their turn (1 boards\nfirst, and so on). The bus can carry at most 1000 kg, and people board strictly in turn order.\n\nReturn the name of the last person who can board without the total weight going over 1000 kg.\nThe first person always fits.",
+  "returns": ["person_name"],
+  "concept": {
+    "title": "Running totals with SUM() OVER",
+    "body": "SUM(weight) OVER (ORDER BY turn) adds up the weights of everyone up to and including the current\nrow: a running total. Filter to the rows where it is still within the limit, then take the last\none.",
+    "example": "SELECT day, SUM(amount) OVER (ORDER BY day) AS balance FROM ledger;"
+  },
+  "tables": [
+    {
+      "name": "Queue",
+      "description": "People waiting, in boarding order.",
+      "columns": [
+        {
+          "name": "person_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "person_name",
+          "type": "TEXT"
+        },
+        {
+          "name": "weight",
+          "type": "INTEGER"
+        },
+        {
+          "name": "turn",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [5, "Alice", 250, 1],
+        [4, "Bob", 175, 5],
+        [3, "Alex", 350, 2],
+        [6, "John Cena", 400, 3],
+        [1, "Winston", 500, 6],
+        [2, "Marie", 200, 4]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Queue;",
+  "hints": [
+    "Compute a running total of weight in turn order with SUM(weight) OVER (ORDER BY turn).",
+    "Keep rows where that total is <= 1000, then take the one with the highest turn.",
+    "WITH t AS (SELECT person_name, turn, SUM(weight) OVER (ORDER BY turn) AS total FROM Queue) SELECT person_name FROM t WHERE total <= 1000 ORDER BY turn DESC LIMIT 1;"
+  ],
+  "solutions": [
+    "WITH t AS (SELECT person_name, turn, SUM(weight) OVER (ORDER BY turn) AS total FROM Queue) SELECT person_name FROM t WHERE total <= 1000 ORDER BY turn DESC LIMIT 1",
+    "SELECT a.person_name FROM Queue a JOIN Queue b ON b.turn <= a.turn GROUP BY a.person_id, a.person_name, a.turn HAVING SUM(b.weight) <= 1000 ORDER BY a.turn DESC LIMIT 1"
+  ],
+  "orderMatters": false,
+  "concepts": ["window functions", "running total", "LIMIT"]
+}

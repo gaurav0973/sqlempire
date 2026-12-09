@@ -74,7 +74,11 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
  * Compare the learner's result with the reference. Produces a specific, actionable verdict —
  * never just "wrong".
  */
-export function compareResults(actual: ResultSet, expected: ResultSet, opts: CompareOptions): Verdict {
+export function compareResults(
+  actual: ResultSet,
+  expected: ResultSet,
+  opts: CompareOptions,
+): Verdict {
   const eps = opts.epsilon ?? DEFAULT_EPS;
   const base = { expectedColumns: expected.columns, actualColumns: actual.columns, expected };
 
@@ -145,7 +149,7 @@ export function compareResults(actual: ResultSet, expected: ResultSet, opts: Com
       ...base,
       pass: true,
       kind: "pass",
-      title: "Victory!",
+      title: "Correct",
       message: `All ${plural(expected.rows.length, "row")} match the expected result.`,
     };
   }
@@ -153,8 +157,8 @@ export function compareResults(actual: ResultSet, expected: ResultSet, opts: Com
   if (actual.rows.length !== expected.rows.length) {
     const more = actual.rows.length > expected.rows.length;
     const hint = more
-      ? "Your query returns rows that shouldn't be there — tighten your WHERE/HAVING, or check for duplicates (DISTINCT) or a join that multiplies rows."
-      : "Some expected rows are missing — your filter may be too strict, or you may need a LEFT JOIN to keep unmatched rows.";
+      ? "Your query returns rows that shouldn't be there. Tighten your WHERE/HAVING, or check for duplicates (DISTINCT) or a join that multiplies rows."
+      : "Some expected rows are missing. Your filter may be too strict, or you may need a LEFT JOIN to keep unmatched rows.";
     return {
       ...base,
       pass: false,

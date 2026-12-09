@@ -1,0 +1,48 @@
+{
+  "id": 5,
+  "slug": "invalid-tweets",
+  "title": "Invalid Tweets",
+  "leetcodeId": 1683,
+  "section": "select",
+  "difficulty": "easy",
+  "task": "Tweets stores the text of each tweet in content.\n\nA tweet is invalid when its content is longer than 15 characters. Return the ids of the invalid\ntweets.",
+  "returns": ["tweet_id"],
+  "concept": {
+    "title": "Functions inside WHERE",
+    "body": "You can call a function on a column and filter on the result. LENGTH(text) counts the characters\nin a string. (In MySQL you would also see CHAR_LENGTH, which works here too.)",
+    "example": "SELECT title FROM posts WHERE LENGTH(title) > 40;"
+  },
+  "tables": [
+    {
+      "name": "Tweets",
+      "description": "One row per tweet.",
+      "columns": [
+        {
+          "name": "tweet_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "content",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [1, "Let us Code"],
+        [2, "More than fifteen chars are here!"],
+        [3, "Exactly 15 char"],
+        [4, "SQL is fun, really"],
+        [5, "short"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Tweets;",
+  "hints": [
+    "You need the number of characters in content.",
+    "LENGTH(content) gives that number. \"Longer than 15\" means > 15, not >= 15.",
+    "SELECT tweet_id FROM Tweets WHERE LENGTH(content) > 15;"
+  ],
+  "solutions": ["SELECT tweet_id FROM Tweets WHERE LENGTH(content) > 15"],
+  "orderMatters": false,
+  "concepts": ["LENGTH", "WHERE"]
+}

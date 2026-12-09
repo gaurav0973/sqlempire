@@ -9,9 +9,13 @@ const ok = (sql: string) => {
 
 describe("parseQuery", () => {
   it("splits all clauses with exact ranges", () => {
-    const sql = "SELECT name, salary*12 AS yearly FROM soldiers s WHERE salary > 2000 GROUP BY name HAVING COUNT(*) > 0 ORDER BY yearly DESC LIMIT 3;";
+    const sql =
+      "SELECT name, salary*12 AS yearly FROM soldiers s WHERE salary > 2000 GROUP BY name HAVING COUNT(*) > 0 ORDER BY yearly DESC LIMIT 3;";
     const q = ok(sql);
-    expect(q.select.items.map((i) => [i.expr, i.alias])).toEqual([["name", undefined], ["salary*12", "yearly"]]);
+    expect(q.select.items.map((i) => [i.expr, i.alias])).toEqual([
+      ["name", undefined],
+      ["salary*12", "yearly"],
+    ]);
     expect(q.from!.text).toBe("soldiers s");
     expect(q.where!.text).toBe("salary > 2000");
     expect(sql.slice(...q.where!.range)).toBe("WHERE salary > 2000");
@@ -22,28 +26,41 @@ describe("parseQuery", () => {
   });
 
   it("ignores keywords inside strings, comments and parentheses", () => {
-    const q = ok("SELECT 'from where' AS x, (SELECT MAX(a) FROM t WHERE b = 1) m -- FROM nowhere\nFROM t2");
+    const q = ok(
+      "SELECT 'from where' AS x, (SELECT MAX(a) FROM t WHERE b = 1) m -- FROM nowhere\nFROM t2",
+    );
     expect(q.select.items.map((i) => i.alias)).toEqual(["x", "m"]);
     expect(q.from!.text).toBe("t2");
     expect(q.where).toBeUndefined();
   });
 
   it("detects bare aliases but not qualified columns or CASE ... END", () => {
-    const q = ok("SELECT s.name, COUNT(*) total, CASE WHEN a THEN 1 END, x COLLATE NOCASE FROM t s");
+    const q = ok(
+      "SELECT s.name, COUNT(*) total, CASE WHEN a THEN 1 END, x COLLATE NOCASE FROM t s",
+    );
     expect(q.select.items.map((i) => i.alias)).toEqual([undefined, "total", undefined, undefined]);
   });
 
   it("parses joins of every kind", () => {
-    const q = ok("SELECT * FROM a JOIN b ON a.id = b.a_id LEFT OUTER JOIN c AS cc USING (id) CROSS JOIN d, e NATURAL JOIN f");
+    const q = ok(
+      "SELECT * FROM a JOIN b ON a.id = b.a_id LEFT OUTER JOIN c AS cc USING (id) CROSS JOIN d, e NATURAL JOIN f",
+    );
     expect(q.from!.segments.map((s) => [s.joinType, s.alias])).toEqual([
-      ["FROM", "a"], ["INNER JOIN", "b"], ["LEFT JOIN", "cc"], ["CROSS JOIN", "d"], [",", "e"], ["NATURAL JOIN", "f"],
+      ["FROM", "a"],
+      ["INNER JOIN", "b"],
+      ["LEFT JOIN", "cc"],
+      ["CROSS JOIN", "d"],
+      [",", "e"],
+      ["NATURAL JOIN", "f"],
     ]);
     expect(q.from!.segments[1]!.on).toBe("a.id = b.a_id");
     expect(q.from!.segments[2]!.using).toBe("id");
   });
 
   it("parses derived tables and CTEs", () => {
-    const q = ok("WITH t AS (SELECT 1 AS a), u(x) AS (SELECT 2) SELECT * FROM (SELECT a FROM t) AS d");
+    const q = ok(
+      "WITH t AS (SELECT 1 AS a), u(x) AS (SELECT 2) SELECT * FROM (SELECT a FROM t) AS d",
+    );
     expect(q.with!.ctes.map((c) => c.name)).toEqual(["t", "u"]);
     expect(q.from!.segments[0]).toMatchObject({ isSubquery: true, alias: "d" });
   });
@@ -92,6 +109,9 @@ describe("helpers", () => {
   it("finds subqueries in a range", () => {
     const sql = "SELECT a FROM t WHERE a IN (SELECT b FROM u) AND EXISTS (SELECT 1 FROM v)";
     const q = ok(sql);
-    expect(findSubqueries(sql, q.where!.body).map((s) => s.text)).toEqual(["SELECT b FROM u", "SELECT 1 FROM v"]);
+    expect(findSubqueries(sql, q.where!.body).map((s) => s.text)).toEqual([
+      "SELECT b FROM u",
+      "SELECT 1 FROM v",
+    ]);
   });
 });

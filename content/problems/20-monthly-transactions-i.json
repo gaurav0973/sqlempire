@@ -1,0 +1,72 @@
+{
+  "id": 20,
+  "slug": "monthly-transactions-i",
+  "title": "Monthly Transactions I",
+  "leetcodeId": 1193,
+  "section": "aggregates",
+  "difficulty": "medium",
+  "task": "Transactions has one row per incoming transaction: country, state ('approved' or 'declined'),\namount and trans_date.\n\nFor each month (formatted 'YYYY-MM') and country, report the number of transactions and their\ntotal amount, and the number of approved transactions and their total amount.",
+  "returns": [
+    "month",
+    "country",
+    "trans_count",
+    "approved_count",
+    "trans_total_amount",
+    "approved_total_amount"
+  ],
+  "concept": {
+    "title": "Grouping by a computed value",
+    "body": "You can GROUP BY an expression, such as the month part of a date. In SQLite, strftime('%Y-%m', d)\nformats a date; DATE_FORMAT(d, '%Y-%m') from MySQL works here too. SUM(CASE WHEN ... THEN amount\nELSE 0 END) adds up only the rows that match.",
+    "example": "SELECT strftime('%Y-%m', day) AS month, SUM(CASE WHEN ok = 1 THEN amount ELSE 0 END) FROM pay GROUP BY month;"
+  },
+  "tables": [
+    {
+      "name": "Transactions",
+      "description": "One row per transaction.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "country",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "state",
+          "type": "TEXT"
+        },
+        {
+          "name": "amount",
+          "type": "INTEGER"
+        },
+        {
+          "name": "trans_date",
+          "type": "DATE"
+        }
+      ],
+      "rows": [
+        [121, "US", "approved", 1000, "2018-12-18"],
+        [122, "US", "declined", 2000, "2018-12-19"],
+        [123, "US", "approved", 2000, "2019-01-01"],
+        [124, "DE", "approved", 2000, "2019-01-07"],
+        [125, "DE", "declined", 500, "2019-01-20"],
+        [126, "US", "approved", 750, "2019-01-25"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Transactions;",
+  "hints": [
+    "Group by two things: the month of trans_date and the country.",
+    "COUNT(*) and SUM(amount) give the totals. For approved only, use SUM(state = 'approved') and SUM(CASE WHEN state = 'approved' THEN amount ELSE 0 END).",
+    "SELECT strftime('%Y-%m', trans_date) AS month, country, COUNT(*) AS trans_count, SUM(state = 'approved') AS approved_count, SUM(amount) AS trans_total_amount, SUM(CASE WHEN state = 'approved' THEN amount ELSE 0 END) AS approved_total_amount FROM Transactions GROUP BY month, country;"
+  ],
+  "solutions": [
+    "SELECT strftime('%Y-%m', trans_date) AS month, country, COUNT(*) AS trans_count, SUM(state = 'approved') AS approved_count, SUM(amount) AS trans_total_amount, SUM(CASE WHEN state = 'approved' THEN amount ELSE 0 END) AS approved_total_amount FROM Transactions GROUP BY month, country",
+    "SELECT DATE_FORMAT(trans_date, '%Y-%m') AS month, country, COUNT(*) AS trans_count, SUM(IF(state = 'approved', 1, 0)) AS approved_count, SUM(amount) AS trans_total_amount, SUM(IF(state = 'approved', amount, 0)) AS approved_total_amount FROM Transactions GROUP BY DATE_FORMAT(trans_date, '%Y-%m'), country"
+  ],
+  "orderMatters": false,
+  "concepts": ["GROUP BY", "strftime", "CASE", "SUM"]
+}

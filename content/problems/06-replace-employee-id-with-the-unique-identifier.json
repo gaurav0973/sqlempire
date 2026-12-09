@@ -1,0 +1,73 @@
+{
+  "id": 6,
+  "slug": "replace-employee-id-with-the-unique-identifier",
+  "title": "Replace Employee ID With The Unique Identifier",
+  "leetcodeId": 1378,
+  "section": "joins",
+  "difficulty": "easy",
+  "task": "Employees holds each employee's id and name. EmployeeUNI maps some employee ids to a company-wide\nunique_id. Not every employee has one.\n\nShow the unique_id and name of every employee. If an employee has no unique_id, show NULL for it.",
+  "returns": ["unique_id", "name"],
+  "concept": {
+    "title": "LEFT JOIN keeps every row on the left",
+    "body": "A JOIN pairs rows from two tables that satisfy the ON condition. An INNER JOIN drops rows with no\npartner. A LEFT JOIN keeps every row of the left table, and fills the right side with NULL when\nthere is no match.",
+    "example": "SELECT p.name, o.total FROM people p LEFT JOIN orders o ON o.person_id = p.id;"
+  },
+  "tables": [
+    {
+      "name": "Employees",
+      "description": "One row per employee.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [1, "Alice"],
+        [7, "Bob"],
+        [11, "Meir"],
+        [90, "Winston"],
+        [3, "Jonathan"]
+      ]
+    },
+    {
+      "name": "EmployeeUNI",
+      "description": "Unique ids, for the employees that have one.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "references": {
+            "table": "Employees",
+            "column": "id"
+          }
+        },
+        {
+          "name": "unique_id",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [3, 1],
+        [11, 2],
+        [90, 3]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Employees;",
+  "hints": [
+    "The names live in Employees and the unique ids in EmployeeUNI, matched on id.",
+    "An inner JOIN would drop Alice and Bob. Which join keeps every employee?",
+    "SELECT u.unique_id, e.name FROM Employees e LEFT JOIN EmployeeUNI u ON u.id = e.id;"
+  ],
+  "solutions": [
+    "SELECT u.unique_id, e.name FROM Employees e LEFT JOIN EmployeeUNI u ON u.id = e.id"
+  ],
+  "orderMatters": false,
+  "concepts": ["LEFT JOIN", "ON", "table aliases"]
+}

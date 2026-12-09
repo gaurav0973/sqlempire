@@ -1,0 +1,91 @@
+{
+  "id": 49,
+  "slug": "list-the-products-ordered-in-a-period",
+  "title": "List the Products Ordered in a Period",
+  "leetcodeId": 1327,
+  "section": "strings",
+  "difficulty": "easy",
+  "task": "Products lists products by name and category. Orders has one row per order: the product, the\norder_date and the number of units.\n\nFind the products that had at least 100 units ordered in February 2020, with the total units\nordered in that month, as product_name and unit.",
+  "returns": ["product_name", "unit"],
+  "concept": {
+    "title": "Filter, group, then filter again",
+    "body": "WHERE narrows the rows to February before grouping; SUM totals each product; HAVING keeps the\ntotals that reach 100. Dates stored as 'YYYY-MM-DD' text compare correctly, and\nstrftime('%Y-%m', d) = '2020-02' also works.",
+    "example": "SELECT item, SUM(qty) FROM orders WHERE day LIKE '2024-03-%' GROUP BY item HAVING SUM(qty) >= 50;"
+  },
+  "tables": [
+    {
+      "name": "Products",
+      "description": "One row per product.",
+      "columns": [
+        {
+          "name": "product_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "product_name",
+          "type": "TEXT"
+        },
+        {
+          "name": "product_category",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [1, "Leetcode Solutions", "Book"],
+        [2, "Jewels of Stringology", "Book"],
+        [3, "HP", "Laptop"],
+        [4, "Lenovo", "Laptop"],
+        [5, "Leetcode Kit", "T-shirt"]
+      ]
+    },
+    {
+      "name": "Orders",
+      "description": "One row per order (duplicates possible).",
+      "columns": [
+        {
+          "name": "product_id",
+          "type": "INTEGER",
+          "references": {
+            "table": "Products",
+            "column": "product_id"
+          }
+        },
+        {
+          "name": "order_date",
+          "type": "DATE"
+        },
+        {
+          "name": "unit",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [1, "2020-02-05", 60],
+        [1, "2020-02-10", 70],
+        [2, "2020-01-18", 30],
+        [2, "2020-02-11", 80],
+        [3, "2020-02-17", 2],
+        [3, "2020-02-24", 3],
+        [4, "2020-03-01", 20],
+        [4, "2020-03-04", 30],
+        [4, "2020-03-04", 60],
+        [5, "2020-02-25", 50],
+        [5, "2020-02-27", 50],
+        [5, "2020-03-01", 50]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Products;",
+  "hints": [
+    "Keep only February 2020 orders: order_date BETWEEN '2020-02-01' AND '2020-02-29'.",
+    "Join Products for the name, GROUP BY product, and keep totals with HAVING SUM(unit) >= 100.",
+    "SELECT p.product_name, SUM(o.unit) AS unit FROM Orders o JOIN Products p ON p.product_id = o.product_id WHERE o.order_date BETWEEN '2020-02-01' AND '2020-02-29' GROUP BY p.product_id, p.product_name HAVING SUM(o.unit) >= 100;"
+  ],
+  "solutions": [
+    "SELECT p.product_name, SUM(o.unit) AS unit FROM Orders o JOIN Products p ON p.product_id = o.product_id WHERE o.order_date BETWEEN '2020-02-01' AND '2020-02-29' GROUP BY p.product_id, p.product_name HAVING SUM(o.unit) >= 100",
+    "SELECT p.product_name, SUM(o.unit) AS unit FROM Orders o JOIN Products p ON p.product_id = o.product_id WHERE strftime('%Y-%m', o.order_date) = '2020-02' GROUP BY p.product_id, p.product_name HAVING SUM(o.unit) >= 100"
+  ],
+  "orderMatters": false,
+  "concepts": ["WHERE", "GROUP BY", "HAVING", "SUM"]
+}

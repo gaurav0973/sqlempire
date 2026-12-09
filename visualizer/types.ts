@@ -20,6 +20,7 @@ export type StageKind =
   | "distinct"
   | "order"
   | "limit"
+  | "union"
   | "result";
 
 interface StageBase {
@@ -37,9 +38,13 @@ interface StageBase {
 
 /** A table appearing: FROM source, CTE, uncorrelated subquery result, or the final result. */
 export interface TableStage extends StageBase {
-  kind: "source" | "cte" | "subquery" | "result";
+  kind: "source" | "cte" | "subquery" | "union" | "result";
   name?: string;
+  /** Heading override, e.g. "Part 2 result". */
+  title?: string;
   table: VizTable;
+  /** UNION: which part (0, 1, ...) each row came from, for colouring. */
+  bands?: number[];
 }
 
 export interface JoinStage extends StageBase {
@@ -109,10 +114,7 @@ export interface OrderStage extends StageBase {
 
 export type Stage = TableStage | JoinStage | FilterStage | GroupStage | SelectStage | OrderStage;
 
-export type Viz =
-  | { supported: true; stages: Stage[] }
-  | { supported: false; reason: string };
+export type Viz = { supported: true; stages: Stage[] } | { supported: false; reason: string };
 
 export type VizOutcome =
-  | { ok: true; final: ResultSet; viz: Viz }
-  | { ok: false; error: FriendlyError };
+  { ok: true; final: ResultSet; viz: Viz } | { ok: false; error: FriendlyError };

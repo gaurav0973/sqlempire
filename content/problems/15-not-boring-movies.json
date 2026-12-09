@@ -1,0 +1,60 @@
+{
+  "id": 15,
+  "slug": "not-boring-movies",
+  "title": "Not Boring Movies",
+  "leetcodeId": 620,
+  "section": "aggregates",
+  "difficulty": "easy",
+  "task": "Cinema lists movies with a short description and a rating.\n\nReturn every movie with an odd id whose description is not 'boring', sorted by rating from\nhighest to lowest.",
+  "returns": ["id", "movie", "description", "rating"],
+  "orderNote": "Sorted by rating, highest first.",
+  "concept": {
+    "title": "Odd numbers and sorting descending",
+    "body": "The % operator gives the remainder of a division, so id % 2 = 1 means the id is odd. <> means\n\"not equal\". ORDER BY rating DESC puts the largest rating first.",
+    "example": "SELECT * FROM seats WHERE id % 2 = 0 ORDER BY price DESC;"
+  },
+  "tables": [
+    {
+      "name": "Cinema",
+      "description": "One row per movie.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "movie",
+          "type": "TEXT"
+        },
+        {
+          "name": "description",
+          "type": "TEXT"
+        },
+        {
+          "name": "rating",
+          "type": "REAL"
+        }
+      ],
+      "rows": [
+        [1, "War", "great 3D", 8.9],
+        [2, "Science", "fiction", 8.5],
+        [3, "Irish", "boring", 6.2],
+        [4, "Ice song", "fantacy", 8.6],
+        [5, "House card", "interesting", 9.1],
+        [7, "Long road", "slow but boring", 5.4]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Cinema;",
+  "hints": [
+    "An id is odd when id % 2 = 1.",
+    "Combine that with description <> 'boring', then sort with ORDER BY rating DESC.",
+    "SELECT * FROM Cinema WHERE id % 2 = 1 AND description <> 'boring' ORDER BY rating DESC;"
+  ],
+  "solutions": [
+    "SELECT * FROM Cinema WHERE id % 2 = 1 AND description <> 'boring' ORDER BY rating DESC"
+  ],
+  "orderMatters": true,
+  "concepts": ["%", "<>", "ORDER BY DESC"]
+}

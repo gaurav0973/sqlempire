@@ -1,21 +1,13 @@
 /**
- * Build-time content loader. Reads level + dataset JSON from disk, validates every file with Zod and
- * resolves dataset references. Runs only in Node (during `next build`, scripts and tests); an invalid
- * level file throws, which fails the build.
+ * Build-time content loader. Reads the problem JSON files from disk and validates each one with Zod.
+ * Runs only in Node (during `next build`, scripts and tests); an invalid file throws, which fails the
+ * build.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import {
-  DatasetSchema,
-  LevelSchema,
-  TERRITORY_IDS,
-  type Dataset,
-  type Level,
-  type LevelSummary,
-  type Table,
-} from "./schema";
+import { ProblemSchema, SECTION_IDS, type Problem, type ProblemSummary } from "./schema";
 
-const CONTENT_DIR = join(process.cwd(), "content");
+const PROBLEMS_DIR = join(process.cwd(), "content", "problems");
 
 export class ContentError extends Error {}
 
@@ -27,118 +19,76 @@ function readJson(path: string): unknown {
   }
 }
 
-function formatIssues(file: string, issues: ReadonlyArray<{ path: PropertyKey[]; message: string }>) {
-  return `${file}:\n` + issues.map((i) => `  - ${i.path.join(".") || "(root)"}: ${i.message}`).join("\n");
+function formatIssues(
+  file: string,
+  issues: ReadonlyArray<{ path: PropertyKey[]; message: string }>,
+) {
+  return (
+    `${file}:\n` + issues.map((i) => `  - ${i.path.join(".") || "(root)"}: ${i.message}`).join("\n")
+  );
 }
 
-let datasetsCache: Map<string, Dataset> | null = null;
-let levelsCache: Level[] | null = null;
+let cache: Problem[] | null = null;
 
-export function loadDatasets(dir = join(CONTENT_DIR, "datasets")): Map<string, Dataset> {
-  if (datasetsCache && dir === join(CONTENT_DIR, "datasets")) return datasetsCache;
-  const map = new Map<string, Dataset>();
-  for (const file of readdirSync(dir).filter((f) => f.endsWith(".json")).sort()) {
-    const parsed = DatasetSchema.safeParse(readJson(join(dir, file)));
-    if (!parsed.success) throw new ContentError(formatIssues(file, parsed.error.issues));
-    if (`${parsed.data.id}.json` !== file)
-      throw new ContentError(`${file}: dataset id "${parsed.data.id}" must match the file name`);
-    map.set(parsed.data.id, parsed.data);
-  }
-  datasetsCache = map;
-  return map;
-}
-
-export function loadLevels(dir = join(CONTENT_DIR, "levels")): Level[] {
-  if (levelsCache && dir === join(CONTENT_DIR, "levels")) return levelsCache;
-  const datasets = loadDatasets();
-  const levels: Level[] = [];
+export function loadProblems(dir = PROBLEMS_DIR): Problem[] {
+  if (cache && dir === PROBLEMS_DIR) return cache;
+  const problems: Problem[] = [];
   const errors: string[] = [];
 
-  for (const file of readdirSync(dir).filter((f) => f.endsWith(".json")).sort()) {
-    const parsed = LevelSchema.safeParse(readJson(join(dir, file)));
+  for (const file of readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .sort()) {
+    const parsed = ProblemSchema.safeParse(readJson(join(dir, file)));
     if (!parsed.success) {
       errors.push(formatIssues(file, parsed.error.issues));
       continue;
     }
-    const { database, ...rest } = parsed.data;
-    const expectedPrefix = String(rest.id).padStart(2, "0") + "-";
-    if (!file.startsWith(expectedPrefix))
-      errors.push(`${file}: file name must start with "${expectedPrefix}" (level id ${rest.id})`);
+    const p = parsed.data;
+    const expected = `${String(p.id).padStart(2, "0")}-${p.slug}.json`;
+    if (file !== expected) errors.push(`${file}: file name must be "${expected}"`);
 
-    const tables: Table[] = [];
-    for (const inc of database.include) {
-      const ds = datasets.get(inc.dataset);
-      if (!ds) {
-        errors.push(`${file}: unknown dataset "${inc.dataset}"`);
-        continue;
-      }
-      for (const name of inc.tables) {
-        const t = ds.tables.find((x) => x.name === name);
-        if (!t) errors.push(`${file}: dataset "${inc.dataset}" has no table "${name}"`);
-        else tables.push(t);
-      }
-    }
-    tables.push(...database.tables);
-    const seen = new Set<string>();
-    for (const t of tables) {
-      if (seen.has(t.name)) errors.push(`${file}: table "${t.name}" defined twice`);
-      seen.add(t.name);
-    }
-    // A level may include only some tables of a dataset: drop foreign keys pointing outside it,
-    // so the schema viewer never shows a relationship to a table the learner can't query.
-    const resolved = tables.map((t) => ({
-      ...t,
-      columns: t.columns.map((c) => {
-        if (!c.references || seen.has(c.references.table)) return c;
-        if (database.tables.includes(t))
-          errors.push(`${file}: ${t.name}.${c.name} references missing table ${c.references.table}`);
-        const { references: _drop, ...rest } = c;
-        void _drop;
-        return rest;
-      }),
-    }));
-    levels.push({ ...rest, tables: resolved });
+    const names = new Set(p.tables.map((t) => t.name.toLowerCase()));
+    if (names.size !== p.tables.length) errors.push(`${file}: a table is defined twice`);
+    for (const t of p.tables)
+      for (const c of t.columns)
+        if (c.references && !names.has(c.references.table.toLowerCase()))
+          errors.push(
+            `${file}: ${t.name}.${c.name} references missing table ${c.references.table}`,
+          );
+    problems.push(p);
   }
 
-  levels.sort((a, b) => a.id - b.id);
-  levels.forEach((l, i) => {
-    if (l.id !== i) errors.push(`level ids must be contiguous from 0; expected ${i}, found ${l.id}`);
+  problems.sort((a, b) => a.id - b.id);
+  problems.forEach((p, i) => {
+    if (p.id !== i + 1)
+      errors.push(`problem ids must run 1, 2, 3...; expected ${i + 1}, found ${p.id}`);
   });
   const slugs = new Set<string>();
-  for (const l of levels) {
-    if (slugs.has(l.slug)) errors.push(`duplicate slug "${l.slug}"`);
-    slugs.add(l.slug);
+  for (const p of problems) {
+    if (slugs.has(p.slug)) errors.push(`duplicate slug "${p.slug}"`);
+    slugs.add(p.slug);
   }
-  // Territories must appear in campaign order.
-  let lastT = 0;
-  for (const l of levels) {
-    const t = TERRITORY_IDS.indexOf(l.territory);
-    if (t < lastT) errors.push(`level ${l.id} (${l.territory}) is out of territory order`);
-    lastT = Math.max(lastT, t);
+  let lastSection = 0;
+  for (const p of problems) {
+    const s = SECTION_IDS.indexOf(p.section);
+    if (s < lastSection) errors.push(`problem ${p.id} (${p.section}) is out of section order`);
+    lastSection = Math.max(lastSection, s);
   }
 
-  if (errors.length) throw new ContentError(`Invalid level content:\n${errors.join("\n")}`);
-  levelsCache = levels;
-  return levels;
+  if (errors.length) throw new ContentError(`Invalid problem content:\n${errors.join("\n")}`);
+  if (dir === PROBLEMS_DIR) cache = problems;
+  return problems;
 }
 
-export function getLevel(id: number): Level | undefined {
-  return loadLevels().find((l) => l.id === id);
+export function getProblem(slug: string): Problem | undefined {
+  return loadProblems().find((p) => p.slug === slug);
 }
 
-export function toSummary(l: Level): LevelSummary {
-  return {
-    id: l.id,
-    slug: l.slug,
-    title: l.title,
-    territory: l.territory,
-    difficulty: l.difficulty,
-    xp: l.xp,
-    concepts: l.concepts,
-    kind: l.kind,
-  };
+export function toSummary(p: Problem): ProblemSummary {
+  const { id, slug, title, leetcodeId, section, difficulty, concepts } = p;
+  return { id, slug, title, leetcodeId, section, difficulty, concepts };
 }
 
-export function getSummaries(): LevelSummary[] {
-  return loadLevels().map(toSummary);
+export function getSummaries(): ProblemSummary[] {
+  return loadProblems().map(toSummary);
 }

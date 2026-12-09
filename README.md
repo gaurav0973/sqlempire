@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SQL Empire
 
-## Getting Started
+The 50 problems of LeetCode's Top SQL 50, each with a visualizer that shows every step your query takes:
+FROM and JOIN, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT, UNION and window functions.
+Everything runs in the browser (SQLite compiled to WebAssembly), with no sign-up and no server.
 
-First, run the development server:
+- Same problems, order, sections, table and column names as the study plan, so answers carry over.
+- Statements and sample data are written for this site; each problem links to the original.
+- Not affiliated with LeetCode.
+
+Product spec: [`docs/SPEC.md`](docs/SPEC.md). Architecture and status: [`docs/PLAN.md`](docs/PLAN.md).
+Problem list: [`docs/question.md`](docs/question.md).
+
+## Setup
+
+Requires Node.js 20.9 or newer.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # optional: site URL and analytics
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`predev` copies the sql.js WASM into `public/sqljs/` and generates the landing page demo.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command                    | What it does                                                                                                                      |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`              | Development server                                                                                                                |
+| `npm run build`            | Validates content, generates the demo, then builds the static site into `out/`                                                    |
+| `npm start`                | Serves `out/` on port 3000                                                                                                        |
+| `npm run content:validate` | Checks every problem file and runs every reference solution (`-- --viz` also reports solutions the visualizer can't step through) |
+| `npm test`                 | Unit tests (Vitest): engine, validator, guard, visualizer, progress store                                                         |
+| `npm run check`            | Content validation, typecheck, lint, format check and unit tests                                                                  |
+| `npm run test:e2e`         | Playwright against the built site (no e2e specs are written yet)                                                                  |
 
-## Learn More
+## Architecture
 
-To learn more about Next.js, take a look at the following resources:
+```mermaid
+flowchart LR
+  subgraph Build["Build time (Node)"]
+    JSON["content/problems/*.json"] --> Loader["content/loader.ts<br/>Zod validation"]
+    Loader --> Validate["scripts/validate-content.ts<br/>runs every solution"]
+    Loader --> Demo["scripts/build-demo.ts<br/>landing demo stages"]
+    Loader --> Pages["Next.js static export<br/>/, /problems, /problems/[slug]"]
+  end
+  subgraph Browser
+    UI["ui/ + store/<br/>React, Zustand"] -->|Comlink| Worker["engine/sql.worker.ts<br/>sql.js (SQLite WASM)"]
+    Worker --> Session["engine/session.ts<br/>guard, run, check, visualize"]
+    Session --> Viz["visualizer/compute.ts<br/>derived query per stage"]
+    UI --> Store["store/local-store.ts<br/>localStorage progress"]
+  end
+  Pages --> UI
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Path          | Responsibility                                                                                                             |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `content/`    | Problem JSON (one file per problem), Zod schema, loader, generated landing demo                                            |
+| `engine/`     | sql.js bootstrap, MySQL-compatible functions, statement guard, validator, friendly errors, worker and client with timeouts |
+| `visualizer/` | Clause parser, stage computation (including UNION and DELETE), animated stage components and player                        |
+| `store/`      | `ProgressStore` interface, localStorage/memory implementations, migrations, Zustand stores                                 |
+| `ui/`         | App components; `ui/chai/` holds ChaiUI registry components                                                                |
+| `app/`        | Routes: `/` (landing), `/problems` (list), `/problems/[slug]` (workspace)                                                  |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Adding or editing a problem
 
-## Deploy on Vercel
+Problems are data. Each one is `content/problems/NN-slug.json`, where `NN` is its position (01 to 50) and
+`slug` is the LeetCode slug (the "open on LeetCode" link is built from it). The schema is in
+`content/schema.ts`. The fields that matter most:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `section`, `difficulty`, `leetcodeId`
+- `task`: the statement, in our own words. Separate paragraphs with a blank line.
+- `returns`: the exact output columns, in order. The build fails if a solution returns different ones.
+- `orderNote` and `orderMatters`: set both when row order is part of the answer.
+- `tables`: columns (`INTEGER`, `REAL`, `TEXT`, `DATE`, with `pk`, `nullable`, `references`) and rows.
+  Use LeetCode's table and column names; write your own rows, and include the edge cases the problem is about.
+- `concept`, `hints` (exactly three; the third is the answer), `starterQuery`, `concepts`
+- `solutions`: one or more reference solutions. When there are several, each is checked against the
+  others, so writing two different approaches catches mistakes.
+- `kind: "mutation"` plus `checkQuery` for a problem that asks for a DELETE.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Then run `npm run content:validate -- --viz`.
+
+## Deploying
+
+`npm run build` writes a fully static site to `out/`; any static host works.
+
+- **Vercel:** `npm run deploy` (runs `vercel deploy --prod`). Set `NEXT_PUBLIC_SITE_URL` in the project settings.
+- **Cloudflare Pages:** build command `npm run build`, output directory `out`.
+- **Custom domain `sqlempire.mauryai.ai`:** add the domain in the host's dashboard, then create a DNS record at
+  the `mauryai.ai` DNS provider: `CNAME sqlempire → cname.vercel-dns.com` for Vercel, or
+  `CNAME sqlempire → <project>.pages.dev` for Cloudflare Pages.
+
+Security headers (CSP allowing `wasm-unsafe-eval`, and so on) are not set up yet: there is no `vercel.json` or
+`public/_headers`, and `scripts/postbuild-csp.ts` is an empty stub. See `docs/PLAN.md`.
+
+## Environment
+
+See `.env.example`: `NEXT_PUBLIC_SITE_URL` (canonical URLs and OpenGraph) and the optional Plausible analytics
+variables. Analytics are off unless `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` is set; no cookies, no personal data.

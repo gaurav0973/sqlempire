@@ -1,0 +1,57 @@
+{
+  "id": 9,
+  "slug": "rising-temperature",
+  "title": "Rising Temperature",
+  "leetcodeId": 197,
+  "section": "joins",
+  "difficulty": "easy",
+  "task": "Weather has one temperature reading per day (recordDate is unique).\n\nReturn the id of every day that was warmer than the day before it. A day only counts if there is\na reading for the calendar day immediately before.",
+  "returns": ["id"],
+  "concept": {
+    "title": "Self join and date arithmetic",
+    "body": "A table can be joined to itself: give it two aliases and treat them as two tables. To pair each\nday with the previous one, match on a date difference of one day. In SQLite, DATE(d, '-1 day')\nshifts a date; DATEDIFF(a, b) (from MySQL) also works here.",
+    "example": "SELECT a.id FROM log a JOIN log b ON b.day = DATE(a.day, '-1 day');"
+  },
+  "tables": [
+    {
+      "name": "Weather",
+      "description": "One reading per day.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "recordDate",
+          "type": "DATE"
+        },
+        {
+          "name": "temperature",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [1, "2015-01-01", 10],
+        [2, "2015-01-02", 25],
+        [3, "2015-01-03", 20],
+        [4, "2015-01-04", 30],
+        [5, "2015-01-06", 35],
+        [6, "2015-01-07", 31],
+        [7, "2015-01-08", 33]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Weather;",
+  "hints": [
+    "Join Weather to itself: one copy for today (w), one for yesterday (y).",
+    "Match y.recordDate = DATE(w.recordDate, '-1 day'), then compare temperatures. Note 2015-01-05 is missing.",
+    "SELECT w.id FROM Weather w JOIN Weather y ON y.recordDate = DATE(w.recordDate, '-1 day') WHERE w.temperature > y.temperature;"
+  ],
+  "solutions": [
+    "SELECT w.id FROM Weather w JOIN Weather y ON y.recordDate = DATE(w.recordDate, '-1 day') WHERE w.temperature > y.temperature",
+    "SELECT w.id FROM Weather w JOIN Weather y ON DATEDIFF(w.recordDate, y.recordDate) = 1 WHERE w.temperature > y.temperature"
+  ],
+  "orderMatters": false,
+  "concepts": ["self join", "DATE", "DATEDIFF"]
+}

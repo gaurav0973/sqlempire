@@ -30,34 +30,43 @@ export function useColumnTemplate(columns: string[], rows: SqlValue[][]): string
   return useMemo(() => {
     const widths = columns.map((c, j) => {
       let len = c.length;
-      for (const r of rows.slice(0, VIZ_DISPLAY_ROWS)) len = Math.max(len, formatValue(r[j] ?? null).length);
+      for (const r of rows.slice(0, VIZ_DISPLAY_ROWS))
+        len = Math.max(len, formatValue(r[j] ?? null).length);
       return Math.min(16, Math.max(3.5, len * 0.62 + 1.4));
     });
     return `2rem ${widths.map((w) => `${w.toFixed(2)}rem`).join(" ")} minmax(2.5rem, auto)`;
   }, [columns, rows]);
 }
 
-export function AnimatedNumber({ value, instant, duration = 0.9 }: { value: number; instant: boolean; duration?: number }) {
-  const [shown, setShown] = useState(instant ? value : 0);
+export function AnimatedNumber({
+  value,
+  instant,
+  duration = 0.9,
+}: {
+  value: number;
+  instant: boolean;
+  duration?: number;
+}) {
+  const [animated, setShown] = useState(0);
   useEffect(() => {
-    if (instant) {
-      setShown(value);
-      return;
-    }
+    if (instant) return;
     const c = animate(0, value, { duration, ease: "easeOut", onUpdate: (v) => setShown(v) });
     return () => c.stop();
   }, [value, instant, duration]);
-  const decimals = Number.isInteger(value) ? 0 : Math.min(4, (String(value).split(".")[1] ?? "").length);
+  const shown = instant ? value : animated;
+  const decimals = Number.isInteger(value)
+    ? 0
+    : Math.min(4, (String(value).split(".")[1] ?? "").length);
   return <span className="tabular-nums">{shown.toFixed(decimals)}</span>;
 }
 
 const stateClass: Record<RowState, string> = {
   normal: "",
-  kept: "bg-success-soft",
-  dropped: "bg-danger-soft text-ink-muted line-through decoration-danger/60",
+  kept: "bg-success/10",
+  dropped: "bg-danger/10 text-ink-muted line-through decoration-danger/60",
   removed: "",
-  new: "bg-gold-soft",
-  "null-match": "bg-info-soft",
+  new: "bg-highlight/10",
+  "null-match": "bg-info/10",
   dim: "opacity-45",
 };
 
@@ -68,7 +77,7 @@ interface VizGridProps {
   truncated?: boolean;
   label: string;
   instant: boolean;
-  /** Highlight (gold) or dim column indexes. */
+  /** Highlight (cream) or dim column indexes. */
   highlightColumns?: number[];
   dimColumns?: number[];
   newColumns?: number[];
@@ -102,7 +111,10 @@ export const VizGrid = forwardRef<HTMLDivElement, VizGridProps>(function VizGrid
   ref,
 ) {
   const shown = rows.slice(0, VIZ_DISPLAY_ROWS);
-  const template = useColumnTemplate(columns, shown.map((r) => r.values));
+  const template = useColumnTemplate(
+    columns,
+    shown.map((r) => r.values),
+  );
   const total = totalRows ?? rows.length;
   const hl = new Set(highlightColumns);
   const dim = new Set(dimColumns);
@@ -114,10 +126,22 @@ export const VizGrid = forwardRef<HTMLDivElement, VizGridProps>(function VizGrid
 
   return (
     <div ref={ref} className={`min-w-0 ${className}`}>
-      <div className="max-w-full overflow-x-auto rounded-lg border border-line bg-surface">
-        <div role="table" aria-label={label} aria-rowcount={total + 1} className="w-max min-w-full text-[12.5px]">
-          <div role="row" className="sticky top-0 z-10 grid border-b border-line bg-surface-2" style={{ gridTemplateColumns: template }}>
-            <span role="columnheader" className="px-1.5 py-1.5 text-right text-[10px] text-ink-muted">
+      <div className="border-border bg-background/60 max-w-full overflow-x-auto rounded-lg border">
+        <div
+          role="table"
+          aria-label={label}
+          aria-rowcount={total + 1}
+          className="w-max min-w-full text-[12.5px]"
+        >
+          <div
+            role="row"
+            className="border-border bg-surface-2 sticky top-0 z-10 grid border-b"
+            style={{ gridTemplateColumns: template }}
+          >
+            <span
+              role="columnheader"
+              className="text-ink-muted px-1.5 py-1.5 text-right text-[10px]"
+            >
               #
             </span>
             {columns.map((c, j) => (
@@ -125,7 +149,7 @@ export const VizGrid = forwardRef<HTMLDivElement, VizGridProps>(function VizGrid
                 key={j}
                 role="columnheader"
                 title={c}
-                className={`truncate px-2 py-1.5 font-mono text-[11.5px] font-semibold transition-colors ${hl.has(j) ? "bg-gold-soft text-gold-ink" : ""} ${neu.has(j) ? "bg-gold-soft text-gold-ink" : ""} ${dim.has(j) ? "opacity-40" : ""}`}
+                className={`truncate px-2 py-1.5 font-mono text-[11.5px] font-semibold transition-colors ${hl.has(j) || neu.has(j) ? "bg-highlight/12 text-highlight" : ""} ${dim.has(j) ? "opacity-40" : ""}`}
               >
                 {c}
               </span>
@@ -134,9 +158,22 @@ export const VizGrid = forwardRef<HTMLDivElement, VizGridProps>(function VizGrid
           </div>
           <AnimatePresence initial={false}>
             {visibleRows.map((r, i) => (
-              <motion.div key={`${r.key}-wrap`} layout={layout && !instant ? "position" : false} transition={t} exit={instant ? undefined : { opacity: 0, x: 48, height: 0, transition: { duration: 0.35 } }}>
+              <motion.div
+                key={`${r.key}-wrap`}
+                layout={layout && !instant ? "position" : false}
+                transition={t}
+                exit={
+                  instant
+                    ? undefined
+                    : { opacity: 0, x: 48, height: 0, transition: { duration: 0.35 } }
+                }
+              >
                 {r.header ? (
-                  <motion.div initial={instant ? false : { opacity: 0 }} animate={{ opacity: 1 }} className="border-t border-line px-2 pt-2 pb-1 text-[11px] font-semibold text-ink-muted">
+                  <motion.div
+                    initial={instant ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="border-border text-ink-muted border-t px-2 pt-2 pb-1 text-[11px] font-semibold"
+                  >
                     {r.header}
                   </motion.div>
                 ) : null}
@@ -145,34 +182,57 @@ export const VizGrid = forwardRef<HTMLDivElement, VizGridProps>(function VizGrid
                   ref={(el) => rowRef?.(r.key, el)}
                   initial={stagger && !instant ? { opacity: 0, y: 6 } : false}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={stagger && !instant ? { delay: Math.min(i, 20) * 0.035, duration: 0.25 } : t}
-                  className={`grid items-center border-b border-line/50 transition-colors duration-300 ${h} ${stateClass[r.state ?? "normal"]}`}
+                  transition={
+                    stagger && !instant ? { delay: Math.min(i, 20) * 0.035, duration: 0.25 } : t
+                  }
+                  className={`border-border/60 grid items-center border-b transition-colors duration-300 ${h} ${stateClass[r.state ?? "normal"]}`}
                   style={{
                     gridTemplateColumns: template,
-                    boxShadow: r.color !== undefined ? `inset 4px 0 0 ${bucketEdge(r.color)}` : undefined,
-                    background: r.color !== undefined && (r.state ?? "normal") === "normal" ? bucketBg(r.color) : undefined,
+                    boxShadow:
+                      r.color !== undefined ? `inset 4px 0 0 ${bucketEdge(r.color)}` : undefined,
+                    background:
+                      r.color !== undefined && (r.state ?? "normal") === "normal"
+                        ? bucketBg(r.color)
+                        : undefined,
                   }}
                 >
-                  <span role="cell" className="px-1.5 text-right text-[10px] text-ink-muted tabular-nums">
+                  <span
+                    role="cell"
+                    className="text-ink-muted px-1.5 text-right text-[10px] tabular-nums"
+                  >
                     {i + 1}
                   </span>
                   {r.values.map((v, j) => (
-                    <span key={j} role="cell" className={`truncate px-2 font-mono ${dim.has(j) ? "opacity-40" : ""}`} title={v === null ? "NULL" : String(v)}>
-                      {cu.has(j) && typeof v === "number" ? <AnimatedNumber value={v} instant={instant} /> : <Cell value={v} />}
+                    <span
+                      key={j}
+                      role="cell"
+                      className={`truncate px-2 font-mono ${dim.has(j) ? "opacity-40" : ""}`}
+                      title={v === null ? "NULL" : String(v)}
+                    >
+                      {cu.has(j) && typeof v === "number" ? (
+                        <AnimatedNumber value={v} instant={instant} />
+                      ) : (
+                        <Cell value={v} />
+                      )}
                     </span>
                   ))}
-                  <span role="cell" className="pr-2 text-right text-[10.5px] font-semibold whitespace-nowrap">
+                  <span
+                    role="cell"
+                    className="pr-2 text-right text-[10.5px] font-semibold whitespace-nowrap"
+                  >
                     {r.tag}
                   </span>
                 </motion.div>
               </motion.div>
             ))}
           </AnimatePresence>
-          {visibleRows.length === 0 ? <p className="px-3 py-4 text-center text-xs text-ink-muted">No rows</p> : null}
+          {visibleRows.length === 0 ? (
+            <p className="text-ink-muted px-3 py-4 text-center text-xs">No rows</p>
+          ) : null}
         </div>
       </div>
       {total > VIZ_DISPLAY_ROWS || truncated ? (
-        <p className="mt-1 text-[11px] text-ink-muted">
+        <p className="text-ink-muted mt-1 text-[11px]">
           Showing the first {Math.min(VIZ_DISPLAY_ROWS, rows.length)} of {total.toLocaleString()}
           {truncated ? "+" : ""} rows
         </p>

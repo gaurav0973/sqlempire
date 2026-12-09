@@ -8,7 +8,7 @@ import * as Comlink from "comlink";
 import initSqlJs, { type SqlJsStatic } from "sql.js";
 import type { Table } from "@/content/schema";
 import { WASM_PATH } from "./database";
-import { LevelSession, type CheckSpec } from "./session";
+import { LevelSession, type CheckSpec, type SessionMode } from "./session";
 
 let sqlPromise: Promise<SqlJsStatic> | null = null;
 let session: LevelSession | null = null;
@@ -20,16 +20,16 @@ function getSql() {
 }
 
 function current(): LevelSession {
-  if (!session) throw new Error("No level loaded");
+  if (!session) throw new Error("No problem loaded");
   return session;
 }
 
 const api = {
-  async load(key: string, tables: Table[]): Promise<void> {
+  async load(key: string, tables: Table[], mode?: SessionMode): Promise<void> {
     if (key === sessionKey && session) return;
     const SQL = await getSql();
     session?.close();
-    session = new LevelSession(SQL, tables);
+    session = new LevelSession(SQL, tables, mode);
     sessionKey = key;
   },
   run(sql: string) {

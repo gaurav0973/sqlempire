@@ -1,0 +1,84 @@
+{
+  "id": 8,
+  "slug": "customer-who-visited-but-did-not-make-any-transactions",
+  "title": "Customer Who Visited but Did Not Make Any Transactions",
+  "leetcodeId": 1581,
+  "section": "joins",
+  "difficulty": "easy",
+  "task": "Visits has one row per visit to a mall. Transactions has one row per purchase made during a\nvisit. Some visits have several transactions and some have none.\n\nFor each customer who made at least one visit without buying anything, return their customer_id\nand the number of such visits as count_no_trans.",
+  "returns": ["customer_id", "count_no_trans"],
+  "concept": {
+    "title": "Finding rows with no match",
+    "body": "LEFT JOIN, then keep the rows where the right side is NULL. Those are the left rows that matched\nnothing. Then group them and count.",
+    "example": "SELECT p.id FROM people p LEFT JOIN orders o ON o.person_id = p.id WHERE o.id IS NULL;"
+  },
+  "tables": [
+    {
+      "name": "Visits",
+      "description": "One row per visit.",
+      "columns": [
+        {
+          "name": "visit_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "customer_id",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [1, 23],
+        [2, 9],
+        [4, 30],
+        [5, 54],
+        [6, 96],
+        [7, 54],
+        [8, 54],
+        [9, 23]
+      ]
+    },
+    {
+      "name": "Transactions",
+      "description": "One row per purchase.",
+      "columns": [
+        {
+          "name": "transaction_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "visit_id",
+          "type": "INTEGER",
+          "references": {
+            "table": "Visits",
+            "column": "visit_id"
+          }
+        },
+        {
+          "name": "amount",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [2, 5, 310],
+        [3, 5, 300],
+        [9, 5, 200],
+        [12, 1, 910],
+        [13, 2, 970]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Visits;",
+  "hints": [
+    "LEFT JOIN Transactions to Visits on visit_id. Visits with no purchase get NULL on the right.",
+    "Keep only those rows with WHERE t.transaction_id IS NULL, then GROUP BY customer_id and COUNT(*).",
+    "SELECT v.customer_id, COUNT(*) AS count_no_trans FROM Visits v LEFT JOIN Transactions t ON t.visit_id = v.visit_id WHERE t.transaction_id IS NULL GROUP BY v.customer_id;"
+  ],
+  "solutions": [
+    "SELECT v.customer_id, COUNT(*) AS count_no_trans FROM Visits v LEFT JOIN Transactions t ON t.visit_id = v.visit_id WHERE t.transaction_id IS NULL GROUP BY v.customer_id",
+    "SELECT customer_id, COUNT(*) AS count_no_trans FROM Visits WHERE visit_id NOT IN (SELECT visit_id FROM Transactions) GROUP BY customer_id"
+  ],
+  "orderMatters": false,
+  "concepts": ["LEFT JOIN", "IS NULL", "GROUP BY", "COUNT"]
+}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LocalProgressStore, MemoryProgressStore, STORAGE_KEY } from "./local-store";
 import { migrate } from "./migrations";
-import { completeLevel, displayStreak, isUnlocked, nextLevelId, rankFor, starsFor, touchStreak, xpForStars } from "./rules";
+import { markSolved, nextUnsolved, solvedCount } from "./rules";
 import { emptyProgress, PROGRESS_VERSION } from "./types";
 
 class FakeStorage implements Storage {
@@ -35,8 +35,12 @@ describe("LocalProgressStore", () => {
   it("round-trips progress", async () => {
     const s = new LocalProgressStore(new FakeStorage());
     const p = emptyProgress();
-    p.xp = 120;
-    p.levels["1"] = { completed: true, stars: 3, hintsUsed: 0, attempts: 1, xpAwarded: 50, lastQuery: "SELECT 1" };
+    p.problems["big-countries"] = {
+      solved: true,
+      hintsUsed: 0,
+      attempts: 1,
+      lastQuery: "SELECT 1",
+    };
     await s.save(p);
     expect(await s.load()).toEqual(p);
     expect(s.kind).toBe("local");
@@ -49,9 +53,9 @@ describe("LocalProgressStore", () => {
     expect(s.kind).toBe("memory");
     expect(s.degradedReason).toBeTruthy();
     const p = emptyProgress();
-    p.xp = 5;
+    p.settings.speed = 2;
     await s.save(p);
-    expect((await s.load()).xp).toBe(5);
+    expect((await s.load()).settings.speed).toBe(2);
   });
 
   it("falls back to memory when the quota is exceeded", async () => {
@@ -59,11 +63,11 @@ describe("LocalProgressStore", () => {
     const s = new LocalProgressStore(st);
     st.quota = 10;
     const p = emptyProgress();
-    p.xp = 9;
+    p.settings.speed = 3;
     await s.save(p);
     expect(s.kind).toBe("memory");
     expect(s.degradedReason).toMatch(/full/);
-    expect((await s.load()).xp).toBe(9);
+    expect((await s.load()).settings.speed).toBe(3);
   });
 
   it("recovers from corrupt JSON", async () => {
@@ -78,84 +82,69 @@ describe("LocalProgressStore", () => {
     const s = new MemoryProgressStore();
     const p = emptyProgress();
     await s.save(p);
-    p.xp = 999;
-    expect((await s.load()).xp).toBe(0);
+    p.settings.speed = 4;
+    expect((await s.load()).settings.speed).toBe(1);
   });
 });
 
 describe("migrate", () => {
-  it("upgrades v1 data", () => {
-    const m = migrate({ version: 1, xp: 300, completed: [0, 1, 2] });
-    expect(m.version).toBe(PROGRESS_VERSION);
-    expect(m.xp).toBe(300);
-    expect(m.levels["2"]?.completed).toBe(true);
-  });
-  it("treats missing version as v1", () => {
-    expect(migrate({ completed: [1] }).levels["1"]?.completed).toBe(true);
+  it("drops progress from the old levels curriculum but keeps the speed setting", () => {
+    const m = migrate({
+      version: 2,
+      xp: 300,
+      levels: { "1": { completed: true } },
+      settings: { speed: 2 },
+    });
+    expect(m).toEqual({ ...emptyProgress(), settings: { speed: 2 } });
+    expect(migrate({ completed: [1] })).toEqual(emptyProgress());
   });
   it("sanitises bad values", () => {
-    const m = migrate({ version: 2, xp: -5, levels: { "1": { completed: true, stars: 9 }, "2": "junk" }, settings: { theme: "neon", speed: 100 } });
-    expect(m.xp).toBe(0);
-    expect(m.levels["1"]?.stars).toBe(3);
-    expect(m.levels["2"]).toBeUndefined();
+    const m = migrate({
+      version: PROGRESS_VERSION,
+      problems: {
+        "big-countries": { solved: true, hintsUsed: 9, attempts: -2 },
+        junk: "x",
+        "Bad Key": { solved: true },
+      },
+      settings: { speed: 100 },
+    });
+    expect(m.problems["big-countries"]).toEqual({
+      solved: true,
+      hintsUsed: 3,
+      attempts: 0,
+      lastQuery: undefined,
+      solvedAt: undefined,
+    });
+    expect(m.problems.junk).toBeUndefined();
+    expect(m.problems["Bad Key"]).toBeUndefined();
     expect(m.settings.speed).toBe(4);
   });
   it("resets data from a newer version or garbage", () => {
-    expect(migrate({ version: 99, xp: 5 })).toEqual(emptyProgress());
+    expect(migrate({ version: 99 })).toEqual(emptyProgress());
     expect(migrate("nope")).toEqual(emptyProgress());
     expect(migrate(null)).toEqual(emptyProgress());
   });
 });
 
 describe("rules", () => {
-  it("stars and XP", () => {
-    expect(starsFor(0, 1)).toBe(3);
-    expect(starsFor(1, 3)).toBe(3);
-    expect(starsFor(2, 3)).toBe(2);
-    expect(starsFor(3, 9)).toBe(1);
-    expect(xpForStars(100, 3)).toBe(100);
-    expect(xpForStars(100, 1)).toBe(60);
+  it("marks a problem solved once, keeping the first solve time", () => {
+    const first = markSolved(undefined, new Date("2026-01-01T00:00:00Z"));
+    expect(first.firstSolve).toBe(true);
+    expect(first.problem.solvedAt).toBe("2026-01-01T00:00:00.000Z");
+    const again = markSolved(first.problem, new Date("2026-02-01T00:00:00Z"));
+    expect(again.firstSolve).toBe(false);
+    expect(again.problem.solvedAt).toBe("2026-01-01T00:00:00.000Z");
   });
 
-  it("awards XP once, and the difference when stars improve", () => {
-    const first = completeLevel({ completed: false, stars: 0, hintsUsed: 3, attempts: 5, xpAwarded: 0 }, 100);
-    expect(first).toMatchObject({ xpGained: 60, firstClear: true });
-    const again = completeLevel(first.level, 100);
-    expect(again.xpGained).toBe(0);
-    expect(again.firstClear).toBe(false);
-  });
-
-  it("ranks", () => {
-    expect(rankFor(0).rank.name).toBe("Soldier");
-    expect(rankFor(1000).rank.name).toBe("Commander");
-    expect(rankFor(1750).progress).toBeCloseTo(0.5);
-    expect(rankFor(99999).rank.name).toBe("Emperor");
-    expect(rankFor(99999).next).toBeUndefined();
-  });
-
-  it("streaks", () => {
-    let s = emptyProgress().streak;
-    s = touchStreak(s, "2026-01-01");
-    expect(s.current).toBe(1);
-    s = touchStreak(s, "2026-01-01");
-    expect(s.current).toBe(1);
-    s = touchStreak(s, "2026-01-02");
-    expect(s.current).toBe(2);
-    expect(displayStreak(s, "2026-01-03")).toBe(2);
-    expect(displayStreak(s, "2026-01-04")).toBe(0);
-    s = touchStreak(s, "2026-01-05");
-    expect(s).toEqual({ current: 1, best: 2, lastActiveDay: "2026-01-05" });
-    // month boundary
-    expect(touchStreak({ current: 3, best: 3, lastActiveDay: "2026-02-28" }, "2026-03-01").current).toBe(4);
-  });
-
-  it("unlocking", () => {
-    const st = { levels: { "1": { completed: true, stars: 1, hintsUsed: 0, attempts: 1, xpAwarded: 1 } }, jumpAhead: false };
-    expect(isUnlocked(0, st)).toBe(true);
-    expect(isUnlocked(1, st)).toBe(true);
-    expect(isUnlocked(2, st)).toBe(true);
-    expect(isUnlocked(3, st)).toBe(false);
-    expect(isUnlocked(3, { ...st, jumpAhead: true })).toBe(true);
-    expect(nextLevelId([0, 1, 2], st)).toBe(0);
+  it("counts solved problems and finds the next unsolved one", () => {
+    const st = {
+      problems: {
+        a: { solved: true, attempts: 1, hintsUsed: 0 },
+        b: { solved: false, attempts: 2, hintsUsed: 1 },
+      },
+    };
+    expect(solvedCount(["a", "b", "c"], st)).toBe(1);
+    expect(nextUnsolved(["a", "b", "c"], st)).toBe("b");
+    expect(nextUnsolved(["a"], st)).toBe("a");
   });
 });

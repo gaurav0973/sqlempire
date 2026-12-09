@@ -1,0 +1,63 @@
+{
+  "id": 42,
+  "slug": "investments-in-2016",
+  "title": "Investments in 2016",
+  "leetcodeId": 585,
+  "section": "subqueries",
+  "difficulty": "medium",
+  "task": "Insurance has one row per policy: the total investment value in 2015 (tiv_2015) and 2016\n(tiv_2016), and the location (lat, lon) of the policyholder's city.\n\nAdd up tiv_2016 for every policyholder who both\nhas the same tiv_2015 as at least one other policyholder, and\nis located in a city that no other policyholder shares (the (lat, lon) pair is unique).\nRound the sum to 2 decimal places and call it tiv_2016.",
+  "returns": ["tiv_2016"],
+  "concept": {
+    "title": "Counting duplicates with window functions",
+    "body": "COUNT(*) OVER (PARTITION BY col) tells each row how many rows share its value of col, without\ncollapsing the rows. Compute two such counts, then filter on them.",
+    "example": "SELECT name, COUNT(*) OVER (PARTITION BY city) AS neighbours FROM people;"
+  },
+  "tables": [
+    {
+      "name": "Insurance",
+      "description": "One row per policy.",
+      "columns": [
+        {
+          "name": "pid",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "tiv_2015",
+          "type": "REAL"
+        },
+        {
+          "name": "tiv_2016",
+          "type": "REAL"
+        },
+        {
+          "name": "lat",
+          "type": "REAL"
+        },
+        {
+          "name": "lon",
+          "type": "REAL"
+        }
+      ],
+      "rows": [
+        [1, 10, 5, 10, 10],
+        [2, 20, 20, 20, 20],
+        [3, 10, 30, 20, 20],
+        [4, 10, 40, 40, 40],
+        [5, 15, 12.5, 50, 50]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Insurance;",
+  "hints": [
+    "Two counts per row: how many share its tiv_2015, and how many share its (lat, lon).",
+    "COUNT(*) OVER (PARTITION BY tiv_2015) and COUNT(*) OVER (PARTITION BY lat, lon) in a CTE; keep rows where the first > 1 and the second = 1.",
+    "WITH t AS (SELECT tiv_2016, COUNT(*) OVER (PARTITION BY tiv_2015) AS same_tiv, COUNT(*) OVER (PARTITION BY lat, lon) AS same_city FROM Insurance) SELECT ROUND(SUM(tiv_2016), 2) AS tiv_2016 FROM t WHERE same_tiv > 1 AND same_city = 1;"
+  ],
+  "solutions": [
+    "WITH t AS (SELECT tiv_2016, COUNT(*) OVER (PARTITION BY tiv_2015) AS same_tiv, COUNT(*) OVER (PARTITION BY lat, lon) AS same_city FROM Insurance) SELECT ROUND(SUM(tiv_2016), 2) AS tiv_2016 FROM t WHERE same_tiv > 1 AND same_city = 1",
+    "SELECT ROUND(SUM(tiv_2016), 2) AS tiv_2016 FROM Insurance WHERE tiv_2015 IN (SELECT tiv_2015 FROM Insurance GROUP BY tiv_2015 HAVING COUNT(*) > 1) AND (lat, lon) IN (SELECT lat, lon FROM Insurance GROUP BY lat, lon HAVING COUNT(*) = 1)"
+  ],
+  "orderMatters": false,
+  "concepts": ["window functions", "PARTITION BY", "IN"]
+}

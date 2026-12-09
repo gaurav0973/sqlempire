@@ -1,0 +1,56 @@
+{
+  "id": 31,
+  "slug": "primary-department-for-each-employee",
+  "title": "Primary Department for Each Employee",
+  "leetcodeId": 1789,
+  "section": "advanced",
+  "difficulty": "easy",
+  "task": "Employee says which departments each employee belongs to. An employee in several departments has\nexactly one marked primary_flag = 'Y'. An employee in only one department has it marked 'N'.\n\nReport each employee's primary department: the 'Y' one, or their only department.",
+  "returns": ["employee_id", "department_id"],
+  "concept": {
+    "title": "Two cases, one query",
+    "body": "Combine two conditions with OR, where one of them uses a subquery: either the row is flagged\nprimary, or the employee appears only once in the table.",
+    "example": "SELECT * FROM phones WHERE is_main = 1 OR owner IN (SELECT owner FROM phones GROUP BY owner HAVING COUNT(*) = 1);"
+  },
+  "tables": [
+    {
+      "name": "Employee",
+      "description": "Department memberships. (employee_id, department_id) is the primary key.",
+      "columns": [
+        {
+          "name": "employee_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "department_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "primary_flag",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [1, 1, "N"],
+        [2, 1, "Y"],
+        [2, 2, "N"],
+        [3, 3, "N"],
+        [4, 2, "N"],
+        [4, 3, "Y"],
+        [4, 4, "N"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Employee;",
+  "hints": [
+    "Rows with primary_flag = 'Y' are easy. The other case is employees who appear once.",
+    "Employees with one department: SELECT employee_id FROM Employee GROUP BY employee_id HAVING COUNT(*) = 1.",
+    "SELECT employee_id, department_id FROM Employee WHERE primary_flag = 'Y' OR employee_id IN (SELECT employee_id FROM Employee GROUP BY employee_id HAVING COUNT(*) = 1);"
+  ],
+  "solutions": [
+    "SELECT employee_id, department_id FROM Employee WHERE primary_flag = 'Y' OR employee_id IN (SELECT employee_id FROM Employee GROUP BY employee_id HAVING COUNT(*) = 1)",
+    "SELECT employee_id, department_id FROM Employee WHERE primary_flag = 'Y' UNION SELECT employee_id, department_id FROM Employee GROUP BY employee_id HAVING COUNT(*) = 1"
+  ],
+  "orderMatters": false,
+  "concepts": ["OR", "IN", "HAVING"]
+}

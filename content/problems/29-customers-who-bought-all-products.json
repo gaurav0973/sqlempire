@@ -1,0 +1,67 @@
+{
+  "id": 29,
+  "slug": "customers-who-bought-all-products",
+  "title": "Customers Who Bought All Products",
+  "leetcodeId": 1045,
+  "section": "grouping",
+  "difficulty": "medium",
+  "task": "Customer records each purchase as a (customer_id, product_key) pair; repeats are possible. Product\nlists every product_key.\n\nFind the customers who bought every product in the Product table.",
+  "returns": ["customer_id"],
+  "concept": {
+    "title": "Comparing a count with a total",
+    "body": "A customer bought everything when the number of different products they bought equals the number\nof products that exist. HAVING COUNT(DISTINCT ...) = (SELECT COUNT(*) ...) expresses that.",
+    "example": "SELECT student FROM passes GROUP BY student HAVING COUNT(DISTINCT exam) = (SELECT COUNT(*) FROM exams);"
+  },
+  "tables": [
+    {
+      "name": "Customer",
+      "description": "Purchases (duplicates possible).",
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "product_key",
+          "type": "INTEGER",
+          "references": {
+            "table": "Product",
+            "column": "product_key"
+          }
+        }
+      ],
+      "rows": [
+        [1, 5],
+        [2, 6],
+        [3, 5],
+        [3, 6],
+        [1, 6],
+        [4, 5],
+        [4, 5]
+      ]
+    },
+    {
+      "name": "Product",
+      "description": "Every product.",
+      "columns": [
+        {
+          "name": "product_key",
+          "type": "INTEGER",
+          "pk": true
+        }
+      ],
+      "rows": [[5], [6]]
+    }
+  ],
+  "starterQuery": "SELECT *\nFROM Customer;",
+  "hints": [
+    "Count each customer's different products: GROUP BY customer_id with COUNT(DISTINCT product_key).",
+    "Compare that with the total, (SELECT COUNT(*) FROM Product), in HAVING. Customer 4 bought 5 twice but never 6.",
+    "SELECT customer_id FROM Customer GROUP BY customer_id HAVING COUNT(DISTINCT product_key) = (SELECT COUNT(*) FROM Product);"
+  ],
+  "solutions": [
+    "SELECT customer_id FROM Customer GROUP BY customer_id HAVING COUNT(DISTINCT product_key) = (SELECT COUNT(*) FROM Product)"
+  ],
+  "orderMatters": false,
+  "concepts": ["HAVING", "COUNT DISTINCT", "scalar subquery"]
+}
