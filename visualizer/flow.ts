@@ -65,6 +65,8 @@ export interface FlowCard {
   tone: number;
   aggregateColumns: number[];
   isGroup?: boolean;
+  /** For a UNION: which part (0, 1, 2 ...) this card belongs to. The canvas stacks parts as lanes. */
+  lane?: number;
   /** Changes whenever the card's contents change; used to decide what animates. */
   sig: string;
 }
@@ -190,6 +192,8 @@ export function buildFlow(stages: Stage[], tables: FlowInputTable[]): Flow {
   const steps: FlowStep[] = [];
   /** The table the next clause reads from. */
   let cur: FlowCard | null = null;
+  /** The result card of each part of a UNION, in order. */
+  const partCards: FlowCard[] = [];
   const rowRef = (card: FlowCard | null, i: number): RowRef[] =>
     card && i < card.rows.length ? [{ card: card.id, row: i }] : [];
 
@@ -204,6 +208,8 @@ export function buildFlow(stages: Stage[], tables: FlowInputTable[]): Flow {
       uses: [],
     };
     const add = (card: FlowCard) => {
+      const part = /^p(\d+)-/.exec(stage.id);
+      if (part) card.lane = Number(part[1]);
       cards.push(card);
       step.cardId = card.id;
       cur = card;
@@ -235,16 +241,30 @@ export function buildFlow(stages: Stage[], tables: FlowInputTable[]): Flow {
         // A CTE or an inner query runs on the side: the next clause still reads the table it was
         // reading before. Only a union's result carries on down the chain.
         const before = cur as FlowCard | null;
-        add(
-          mkCard({
-            id: `${id}:${stage.kind}`,
-            kind: "step",
-            clause: stage.clause,
-            title: stage.title ?? stage.name ?? stage.clause,
-            table: stage.table,
-            tone: OUTPUT_TONE,
-          }),
-        );
+        // A stacked union row comes from one row of one part: bands says which part, and the rows of
+        // a part keep their order.
+        const bands = stage.kind === "union" ? (stage.bands ?? []) : [];
+        const from = (i: number): RowRef[] => {
+          if (stage.kind !== "union") return [];
+          const band = bands[i];
+          const card = band === undefined ? undefined : partCards[band];
+          if (!card) return [];
+          let within = 0;
+          for (let j = 0; j < i; j++) if (bands[j] === band) within++;
+          return rowRef(card, within);
+        };
+        const made = mkCard({
+          id: `${id}:${stage.kind}`,
+          kind: "step",
+          clause: stage.clause,
+          title: stage.title ?? stage.name ?? stage.clause,
+          table: stage.table,
+          tone: OUTPUT_TONE,
+          from,
+        });
+        add(made);
+        if (stage.kind === "subquery" && /^Part \d+ result$/.test(stage.title ?? ""))
+          partCards.push(made);
         if (stage.kind !== "union") cur = before;
         break;
       }

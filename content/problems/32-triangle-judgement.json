@@ -49,5 +49,24 @@
     "SELECT x, y, z, CASE WHEN x + y > z AND x + z > y AND y + z > x THEN 'Yes' ELSE 'No' END AS triangle FROM Triangle"
   ],
   "orderMatters": false,
-  "concepts": ["CASE"]
+  "concepts": ["CASE"],
+  "lessons": [
+    {
+      "title": "A rule that three numbers must satisfy",
+      "body": "Three lengths can form a triangle when every pair of sides adds up to more than the third: x + y > z, x + z > y and y + z > x. All three have to hold, so they are joined with AND."
+    },
+    {
+      "title": "Arithmetic works on columns",
+      "body": "SQL can add, subtract and compare columns of the same row. x + y > z is evaluated separately for each row, using that row's own x, y and z."
+    },
+    {
+      "title": "CASE turns a test into a label",
+      "body": "CASE WHEN condition THEN value ELSE other END chooses a value per row, like an if statement. Here it returns 'Yes' when the triangle test is true and 'No' otherwise. Name the result with AS triangle.",
+      "example": "SELECT x, y, z,\n       CASE WHEN x + y > z AND x + z > y AND y + z > x\n            THEN 'Yes' ELSE 'No' END AS triangle\nFROM Triangle;"
+    },
+    {
+      "title": "No rows are removed",
+      "body": "This query adds a column, it does not filter. Every row of Triangle comes out, with one extra column. Compare that with WHERE, which would drop the rows that fail."
+    }
+  ]
 }

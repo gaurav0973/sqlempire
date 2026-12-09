@@ -59,6 +59,30 @@ function offsetIn(el: HTMLElement, root: HTMLElement) {
   return { x, y, w: el.offsetWidth, h: el.offsetHeight };
 }
 
+type Column =
+  { kind: "card"; card: ViewCard } | { kind: "lanes"; key: string; lanes: ViewCard[][] };
+
+/** Cards in chain order, with each run of UNION part cards gathered into one block of lanes. */
+function layoutColumns(cards: ViewCard[]): Column[] {
+  const out: Column[] = [];
+  for (const card of cards) {
+    if (card.lane === undefined) {
+      out.push({ kind: "card", card });
+      continue;
+    }
+    const last = out[out.length - 1];
+    const block =
+      last && last.kind === "lanes"
+        ? last
+        : (out[out.push({ kind: "lanes", key: `lanes-${card.id}`, lanes: [] }) - 1] as Extract<
+            Column,
+            { kind: "lanes" }
+          >);
+    (block.lanes[card.lane] ??= []).push(card);
+  }
+  return out;
+}
+
 export function FlowCanvas({ flow, note, sql, reducedMotion, onHighlight, ref }: Props) {
   // null = everything is shown; a number = replaying, with that many clauses visible so far.
   const [shown, setShown] = useState<number | null>(null);
@@ -234,6 +258,8 @@ export function FlowCanvas({ flow, note, sql, reducedMotion, onHighlight, ref }:
     timers.current.forEach((t) => window.clearTimeout(t));
     timers.current = [];
     const n = flow.steps.length;
+    // A long chain (a union of several parts) speeds up so a replay never takes much over 12 seconds.
+    const gap = clamp(12000 / Math.max(n, 1), 700, 1700);
     setShown(0);
     // The camera follows the query: the inputs first, then each clause's source and result together.
     auto.current = true;
@@ -241,7 +267,7 @@ export function FlowCanvas({ flow, note, sql, reducedMotion, onHighlight, ref }:
     followCards(flow.inputs.map((c) => c.id));
     for (let i = 1; i <= n; i++) {
       timers.current.push(
-        window.setTimeout(() => setShown(i === n ? null : i), 500 + (i - 1) * 1700),
+        window.setTimeout(() => setShown(i === n ? null : i), 500 + (i - 1) * gap),
       );
       const step = flow.steps[i - 1]!;
       const ids = step.cardId ? [step.cardId] : step.uses.slice(0, 1);
@@ -250,7 +276,7 @@ export function FlowCanvas({ flow, note, sql, reducedMotion, onHighlight, ref }:
           () => {
             if (auto.current && ids.length) followCards(ids);
           },
-          500 + (i - 1) * 1700 + 150,
+          500 + (i - 1) * gap + 150,
         ),
       );
     }
@@ -263,7 +289,7 @@ export function FlowCanvas({ flow, note, sql, reducedMotion, onHighlight, ref }:
           // Rest on the result, which is what the learner checks. Fit (0) shows the whole chain.
           if (flow.finalId) followCards([flow.finalId]);
         },
-        500 + n * 1700,
+        500 + n * gap,
       ),
     );
   }, [flow, followCards]);
@@ -432,6 +458,16 @@ export function FlowCanvas({ flow, note, sql, reducedMotion, onHighlight, ref }:
   const lastStep = view.steps[view.steps.length - 1];
   const active = view.steps.find((s) => s.id === hoverStep) ?? lastStep;
   const hasOutput = view.cards.some((c) => c.final);
+  const renderCard = (card: ViewCard) => (
+    <CardView
+      key={card.id}
+      card={card}
+      register={registerRow}
+      onEnter={onEnterCard}
+      onLeave={onLeaveCard}
+      focused={!!hoverStep && active?.cardId === card.id}
+    />
+  );
 
   const onEnterCard = (card: ViewCard) => {
     const step = view.steps.find((s) => s.cardId === card.id);
@@ -570,16 +606,20 @@ export function FlowCanvas({ flow, note, sql, reducedMotion, onHighlight, ref }:
             />
           ))}
         </div>
-        {view.cards.map((card) => (
-          <CardView
-            key={card.id}
-            card={card}
-            register={registerRow}
-            onEnter={onEnterCard}
-            onLeave={onLeaveCard}
-            focused={!!hoverStep && active?.cardId === card.id}
-          />
-        ))}
+        {layoutColumns(view.cards).map((col) =>
+          col.kind === "card" ? (
+            renderCard(col.card)
+          ) : (
+            // The parts of a UNION run side by side as lanes, one chain per part.
+            <div key={col.key} className="flex flex-col gap-10">
+              {col.lanes.map((lane, li) => (
+                <div key={li} className="flex items-start gap-[140px]">
+                  {lane.map(renderCard)}
+                </div>
+              ))}
+            </div>
+          ),
+        )}
         {!hasOutput ? (
           <div className="flow-card flow-card-empty w-56" data-final="true">
             <p className="text-sm font-medium">Output</p>

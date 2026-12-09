@@ -35,4 +35,12 @@ export const CANVAS_SLUGS: ReadonlySet<string> = new Set([
   "find-followers-count",
   "biggest-single-number",
   "customers-who-bought-all-products",
+  // Advanced select and joins
+  "the-number-of-employees-which-report-to-each-employee",
+  "primary-department-for-each-employee",
+  "triangle-judgement",
+  "consecutive-numbers",
+  "product-price-at-a-given-date",
+  "last-person-to-fit-in-the-bus",
+  "count-salary-categories",
 ]);

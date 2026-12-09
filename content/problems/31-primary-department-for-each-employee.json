@@ -52,5 +52,25 @@
     "SELECT employee_id, department_id FROM Employee WHERE primary_flag = 'Y' UNION SELECT employee_id, department_id FROM Employee GROUP BY employee_id HAVING COUNT(*) = 1"
   ],
   "orderMatters": false,
-  "concepts": ["OR", "IN", "HAVING"]
+  "concepts": ["OR", "IN", "HAVING"],
+  "lessons": [
+    {
+      "title": "Two different rules for two kinds of employee",
+      "body": "An employee in several departments has one row flagged 'Y', and that row is their primary department. An employee in a single department has the flag 'N', but their only department is still their primary one. So the answer is 'rows flagged Y' plus 'the only row of employees with just one row'."
+    },
+    {
+      "title": "Find the employees with a single department",
+      "body": "Group by employee_id and keep the groups with HAVING COUNT(*) = 1. That gives the ids of employees with exactly one row.",
+      "example": "SELECT employee_id\nFROM Employee\nGROUP BY employee_id\nHAVING COUNT(*) = 1"
+    },
+    {
+      "title": "OR with IN combines both rules",
+      "body": "A row qualifies if it is flagged 'Y' or if its employee is in that single-department list. IN checks membership in the list the subquery returns, and OR lets either rule be enough.",
+      "example": "WHERE primary_flag = 'Y'\n   OR employee_id IN (\n        SELECT employee_id FROM Employee\n        GROUP BY employee_id HAVING COUNT(*) = 1)"
+    },
+    {
+      "title": "UNION stacks two results",
+      "body": "The other way is to write each rule as its own query and stack them. UNION puts the rows of the second result under the first and removes duplicates. The columns must line up, with the same number and order."
+    }
+  ]
 }

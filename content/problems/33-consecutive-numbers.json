@@ -53,5 +53,25 @@
     "SELECT DISTINCT a.num AS ConsecutiveNums FROM Logs a JOIN Logs b ON b.id = a.id + 1 JOIN Logs c ON c.id = a.id + 2 WHERE a.num = b.num AND b.num = c.num"
   ],
   "orderMatters": false,
-  "concepts": ["LAG", "LEAD", "window functions", "self join"]
+  "concepts": ["LAG", "LEAD", "window functions", "self join"],
+  "lessons": [
+    {
+      "title": "Rows need to see their neighbours",
+      "body": "The question is about a number and the two numbers next to it in id order. A normal query looks at one row at a time, so it cannot see the row before or after it. You need a way to bring the neighbours onto the same row."
+    },
+    {
+      "title": "LAG and LEAD: the previous and next row",
+      "body": "LAG(num) gives the num from the previous row and LEAD(num) the num from the next row, in the order you ask for. OVER (ORDER BY id) defines that order. These are window functions: they compute a value per row without collapsing rows into groups.",
+      "example": "SELECT num,\n       LAG(num)  OVER (ORDER BY id) AS prev,\n       LEAD(num) OVER (ORDER BY id) AS next\nFROM Logs"
+    },
+    {
+      "title": "Then compare",
+      "body": "Once each row holds prev, num and next, three in a row is simply num = prev AND num = next. Put the window query in a CTE (WITH t AS ...) so the outer query can filter on the new columns, and use DISTINCT so a number that repeats more than three times is listed once.",
+      "example": "WITH t AS (...)\nSELECT DISTINCT num AS ConsecutiveNums\nFROM t\nWHERE num = prev AND num = next;"
+    },
+    {
+      "title": "Same idea with self joins",
+      "body": "Without window functions you can join the table to itself two more times: b is the row with id + 1 and c the row with id + 2. Then keep the rows where all three numbers are equal. Both approaches bring the neighbours side by side, just in different ways."
+    }
+  ]
 }
