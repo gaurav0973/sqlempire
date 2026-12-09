@@ -17,6 +17,7 @@ export const CANVAS_SLUGS: ReadonlySet<string> = new Set([
   "average-time-of-process-per-machine",
   "employee-bonus",
   "students-and-examinations",
+  "confirmation-rate",
   "managers-with-at-least-5-direct-reports",
   // Basic aggregate functions
   "not-boring-movies",

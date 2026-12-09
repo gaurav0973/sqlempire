@@ -22,6 +22,13 @@ The visualizer works in three passes:
    computed by SQLite itself.
 3. Rows are matched between stages by value, to drive the animation.
 
+The canvas adds a fourth step. `visualizer/flow.ts` (`buildFlow`) turns the stages into a chain of cards: the
+input tables plus one card per clause. Every output row carries `from` references to the source rows it came
+from, which is what the canvas draws as links. `resolveFlow` then works out, for a given number of visible
+clauses, which rows are struck through and which verdict pills show, so a replay can reveal the query one
+clause at a time. The workspace calls `preview()` shortly after typing stops and keeps the last good picture
+while the SQL is half-typed.
+
 Progress lives behind an async `ProgressStore` (localStorage, falling back to memory), versioned with
 migrations.
 
@@ -31,9 +38,11 @@ migrations.
 | --- | --- |
 | `content/` | `problems/*.json`, Zod schema (`schema.ts`), loader with cross-file checks, `generated/demo.json` |
 | `engine/` | sql.js bootstrap and MySQL-compat functions (`database.ts`), guard, session (run, check, visualize, mutation), validator, friendly errors, worker and client |
-| `visualizer/` | lexer and clause parser (`clauses.ts`), stage computation (`compute.ts`), stage views, grid, player |
-| `store/` | `ProgressStore`, localStorage/memory implementations, migrations, rules (solved count, next unsolved), Zustand stores |
-| `ui/` | problem workspace, problem panel, tables panel, problem list, editor, header; `ui/chai/` holds ChaiUI registry components |
+| `visualizer/` | lexer and clause parser (`clauses.ts`), stage computation (`compute.ts`), the canvas flow model (`flow.ts`), the older stage views, grid and player |
+| `store/` | `ProgressStore`, localStorage/memory implementations, migrations, rules (solved count, next unsolved), Zustand stores, `use-layout.ts` (panel order, widths and folds, persisted under `sqlempire:layout`) |
+| `ui/` | problem panel (with the Concepts tab), tables panel, problem list, editor and its completion source (`sql-completion.ts`), header |
+| `ui/canvas/` | `flow-workspace.tsx` (the page: live preview, panels, shortcuts), `panel-layout.tsx` (resize, fold, swap), `flow-canvas.tsx` (camera, links, animation, full screen, keyboard) |
+| `lib/` | `canvas.ts` lists the problems that open in the canvas workspace (all 50), `site.ts`, `utils.ts` |
 | `app/` | `/` landing, `/problems` list, `/problems/[slug]` workspace, error and not-found pages |
 | `scripts/` | `validate-content.ts` (runs every reference solution), `build-demo.ts` (landing demo), `copy-wasm.mjs` |
 
@@ -51,6 +60,19 @@ migrations.
 - **Mutation problems run on a scratch copy.** The learner's DELETE never changes the problem's tables; a
   check query reads what is left.
 - **Minimal progress.** Solved state only. No XP or ranks, so nothing competes with the visualizer for attention.
+- **Plain DOM for the canvas.** A world `div` carrying `translate` and `scale`, absolutely placed rows and an SVG
+  layer for the links, with Web Animations for the flights. It is simple, accessible and easy to restyle,
+  which matters more here than the scale a canvas library would give.
+- **The camera follows the query.** A replay glides to each clause's table at a readable zoom, and ends on the
+  output. Any manual pan or zoom hands control back; Fit takes it again. Step time shrinks for long chains so
+  a replay stays near 12 seconds.
+- **Side computations stay on the side.** A CTE or inner query is drawn as its own card but does not become
+  "the table the next clause reads", so the main chain keeps its row links. UNION parts are drawn as lanes.
+- **The editor inserts plain names.** The SQLite dialect quotes mixed-case names with backticks, which the
+  highlighter coloured like strings. The completion source (`ui/sql-completion.ts`) supplies unquoted names,
+  alias-aware columns and functions instead of the dialect's schema completion.
+- **Lessons are data.** The Concepts tab renders `lessons` from the problem JSON, so teaching content is
+  edited in the same place as the problem. The canvas test requires at least three per problem.
 - **The landing demo is precomputed** (`scripts/build-demo.ts`) so the landing page ships no WASM.
 
 ## Milestones
@@ -73,9 +95,21 @@ Done:
    - minimal progress (store v3 with migration).
 7. **CI:** GitHub Actions (`.github/workflows/ci.yml`) runs type generation, `npm run check`, the build and
    a production dependency audit on every push to `main` and every pull request.
+8. **Canvas workspace (December 2026):**
+   - prototype on problem 8, then rolled out one section at a time, each reviewed before the next: Select,
+     Basic joins, Basic aggregate functions, Sorting and grouping, Advanced select and joins, Subqueries,
+     and the string functions section. All 50 problems now open in it;
+   - three resizable, foldable, swappable panels with a persisted layout;
+   - the canvas: links, verdict pills, count-up, zoom and pan, full screen, follow camera, keyboard shortcuts;
+   - a Concepts tab with 3 or 4 first-principles lessons per problem;
+   - editor completion fix (plain names, alias-aware columns, Tab to accept);
+   - flow-model support for HAVING at group level, UNION lanes, side cards for CTEs and inner queries,
+     SELECT without FROM, and DELETE.
 
 To do:
 
+- **Review pass on the canvas:** check the light theme and phone width across all 50 problems (neither has been
+  looked at since the canvas was built), and read through the lessons for tone and length.
 - **Mobile pass:** check the stacked problem page at phone width (not yet checked in a browser).
 - **E2E tests:** Playwright for open problem → write query → visualize → submit → marked solved. Playwright
   is configured, but there are no specs yet.
@@ -87,6 +121,18 @@ To do:
 - **Name:** decide whether to keep "SQL Empire" now that the theme is gone.
 
 ## Known limitations
+
+- **Window functions** show their results (a running total, a rank) but not the set of rows each value was
+  computed from.
+- **An inner query in FROM** (for example Biggest Single Number) shows only its result, not the GROUP BY and
+  HAVING inside it, and has no row links back to its source table.
+- **A CTE card** has no row-by-row links back to the table it reads.
+- **A correlated subquery** (for example Product Price at a Given Date) is described in words, since it has
+  no single result to draw.
+- **Wide chains** (a UNION of several parts, or Students and Examinations) are small when fitted to the panel;
+  full screen and the follow camera are the way to read them.
+- Only a few problems have been looked at on screen in every section; the rest are covered by tests that draw
+  every starter query and reference solution.
 
 - SQLite integer division truncates where MySQL would give a decimal; a learner's query can be right for MySQL
   and wrong here on a few problems.

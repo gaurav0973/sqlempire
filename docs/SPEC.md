@@ -7,8 +7,8 @@ Status: current as of December 2026. This replaces the original "gamified empire
 ## Product goal
 
 Someone working through LeetCode's Top SQL 50 can open any of the 50 problems, write a query, and **watch
-it run**: the data moves through each clause in SQL's logical order, step by step. The visualizer is the
-product. Everything else (the problem text, checking, progress) exists to put a learner in front of it
+it run**: the data moves through each clause in SQL's logical order, step by step, on a canvas that
+draws the input tables, a table for every clause, and the output. The visualizer is the product. Everything else (the problem text, checking, progress) exists to put a learner in front of it
 with a real problem.
 
 The site is deployed at sqlempire.mauryai.ai. The name is kept for now; the empire theme is not.
@@ -34,7 +34,8 @@ The site is deployed at sqlempire.mauryai.ai. The name is kept for now; the empi
 - Problems are data: one JSON file per problem (`content/problems/NN-slug.json`), validated with Zod at build
   time. A problem has: id, slug, title, LeetCode id, section, difficulty, task, return columns, order note,
   concept, tables (schema and rows), starter query, three hints, one or more reference solutions, whether
-  order matters, whether column names are checked, and the concepts it uses.
+  order matters, whether column names are checked, the concepts it uses, and 3 or 4 `lessons` for the
+  Concepts tab.
 - A problem that asks for a statement other than SELECT (only #46, Delete Duplicate Emails) is a
   `mutation`: the learner's DELETE runs on a fresh copy of the tables and a check query compares what is left.
 - Every reference solution runs on every build. When a problem has several, each must agree with the others
@@ -72,6 +73,31 @@ DELETE (the rows removed, then what remains).
 - `prefers-reduced-motion` switches to steps without animation. Visualized rows are capped (200) with a
   "showing first N" note.
 
+### The canvas
+
+The middle panel of the workspace. It is built from the same stages as above, turned into a chain of tables
+(`visualizer/flow.ts`):
+
+- **Layout:** the input tables on the left, then one table per clause from left to right (FROM, JOIN, WHERE,
+  GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT), ending on the output. The parts of a UNION run as
+  stacked lanes that meet at the stacked result. A CTE or an inner query is drawn as a side table, and the
+  next clause keeps reading the main table.
+- **Links:** every output row is linked to the row or rows it came from, drawn as dashed curves. A JOIN's
+  columns are coloured by the table they came from, unmatched rows are marked "no match", and a GROUP BY
+  shows each bucket as a coloured band.
+- **Verdicts:** a row removed by WHERE, HAVING, DISTINCT or LIMIT is struck through in place with a pill
+  (kept, removed, duplicate, cut). HAVING judges whole groups.
+- **Live:** the picture redraws about 350 ms after typing stops. Half-typed SQL keeps the last good picture
+  and shows a short note. Each new picture replays with a camera that follows the data, taking about
+  12 seconds at most; panning or zooming yourself stops the camera, and Fit hands it back.
+- **Zoom and pan:** scroll to zoom, drag to pan, double-click to fit. The canvas can go full screen.
+- **Hover or focus** on a table shows its one-sentence explanation and highlights its clause in the editor.
+- **Keyboard:** Alt+1, Alt+2 and Alt+3 jump to the problem, canvas and editor; on the canvas, arrows pan,
+  `+` and `-` zoom, `0` fits, `[` and `]` step through the clauses, `R` replays, `F` toggles full screen and `?`
+  lists the shortcuts.
+- A DELETE problem draws the table, the rows removed, and the table after.
+- `prefers-reduced-motion` turns the animations and camera glides off.
+
 ## Progress (minimal by design)
 
 - A problem list with a checkmark per solved problem and a count per section.
@@ -80,16 +106,25 @@ DELETE (the rows removed, then what remains).
 
 ## UX
 
-- **Problem page:** left column holds the problem (statement, return columns, order rule, tables, concept),
-  a Tables tab with every row and PK/FK markers, a Hints tab (revealed one at a time), and the editor below.
-  The right side is a large output area with three tabs: Step by step, Result, Feedback.
-- **Editor:** CodeMirror 6, SQL highlighting, completion of the problem's tables and columns. Ctrl/Cmd+Enter
-  runs and visualizes; adding Shift submits.
+- **Problem page:** a three-panel workspace.
+  - Left: the problem (statement, return columns, order rule), a Tables tab with every row and PK/FK
+    markers, a Hints tab (revealed one at a time), and a Concepts tab that teaches what the problem uses
+    from first principles, with examples.
+  - Middle: the canvas.
+  - Right: the editor, Run, Submit and Reset, and a drawer with the Result and Feedback tabs.
+  - Panels can be resized (drag a divider or use the arrow keys, double-click to reset), folded to a thin
+    strip, and swapped left or right. The layout is remembered in localStorage. Below the large breakpoint
+    the panels stack.
+- **Editor:** CodeMirror 6 with SQL highlighting. Completion offers the tables, the columns of the tables in
+  scope (aware of aliases and joins, qualifying a column that exists in two tables), and common functions;
+  it inserts plain names, never quoted ones. Tab accepts a suggestion. Ctrl/Cmd+Enter runs and replays;
+  adding Shift submits.
 - **Feedback** is specific, never just "wrong": wrong columns, wrong row count, extra or missing rows with a
   diff, wrong order (on ordered problems). SQLite errors are translated into plain English with a suggested
   fix.
 - **Landing page:** one central element, a live demo of a real solution stepping through its clauses.
-- Responsive (panels stack on narrow screens), keyboard accessible, WCAG AA contrast, visible focus.
+- Responsive (panels stack on narrow screens), keyboard accessible (see the canvas shortcuts above),
+  WCAG AA contrast, visible focus.
 
 ### Visual identity: ChaiUI
 
@@ -145,3 +180,10 @@ ranks from Soldier to Emperor) with a maroon, gold and parchment look. That was 
 | Territory map, unlocks, XP, ranks, streak, stars | Solved checkmarks and per-section counts |
 | Maroon, gold and parchment | ChaiUI (chaicode.com look) |
 | Gamification wraps the visualizer | The visualizer is the product |
+
+### The canvas workspace
+
+After the pivot, the step-by-step player (one stage at a time under a stepper) was replaced by the
+three-panel canvas workspace: problem, canvas and editor, with the data flowing left to right through a table
+per clause. The older player remains in the code (`visualizer/components/`, `ui/problem/problem-workspace.tsx`)
+and is used for any problem not listed in `lib/canvas.ts`; today all 50 are listed.

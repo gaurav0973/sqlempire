@@ -6,6 +6,11 @@ The 50 problems of LeetCode's Top SQL 50, each with a visualizer that shows ever
 FROM and JOIN, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT, UNION and window functions.
 Everything runs in the browser (SQLite compiled to WebAssembly), with no sign-up and no server.
 
+Each problem opens in a three-panel workspace: the problem on the left, an animated canvas in the middle and
+the SQL editor on the right. The canvas draws your query as a left-to-right chain of tables (the input
+tables, one table per clause, then the output) and replays it step by step, with a camera that follows the
+data. Panels can be resized, folded and swapped, and the whole page works from the keyboard.
+
 - Same problems, order, sections, table and column names as the study plan, so answers carry over.
 - Statements and sample data are written for this site; each problem links to the original.
 - Not affiliated with LeetCode.
@@ -51,19 +56,22 @@ flowchart LR
     UI["ui/ + store/<br/>React, Zustand"] -->|Comlink| Worker["engine/sql.worker.ts<br/>sql.js (SQLite WASM)"]
     Worker --> Session["engine/session.ts<br/>guard, run, check, visualize"]
     Session --> Viz["visualizer/compute.ts<br/>derived query per stage"]
+    Viz --> Flow["visualizer/flow.ts<br/>stages to a chain of tables"]
+    Flow --> Canvas["ui/canvas/<br/>panels, canvas, camera"]
     UI --> Store["store/local-store.ts<br/>localStorage progress"]
   end
   Pages --> UI
 ```
 
-| Path          | Responsibility                                                                                                             |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `content/`    | Problem JSON (one file per problem), Zod schema, loader, generated landing demo                                            |
-| `engine/`     | sql.js bootstrap, MySQL-compatible functions, statement guard, validator, friendly errors, worker and client with timeouts |
-| `visualizer/` | Clause parser, stage computation (including UNION and DELETE), animated stage components and player                        |
-| `store/`      | `ProgressStore` interface, localStorage/memory implementations, migrations, Zustand stores                                 |
-| `ui/`         | App components; `ui/chai/` holds ChaiUI registry components                                                                |
-| `app/`        | Routes: `/` (landing), `/problems` (list), `/problems/[slug]` (workspace)                                                  |
+| Path          | Responsibility                                                                                                                      |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `content/`    | Problem JSON (one file per problem), Zod schema, loader, generated landing demo                                                     |
+| `engine/`     | sql.js bootstrap, MySQL-compatible functions, statement guard, validator, friendly errors, worker and client with timeouts          |
+| `visualizer/` | Clause parser, stage computation (including UNION and DELETE), the flow model for the canvas (`flow.ts`), and the older step player |
+| `store/`      | `ProgressStore` interface, localStorage/memory implementations, migrations, Zustand stores, panel layout (`use-layout.ts`)          |
+| `ui/`         | App components; `ui/canvas/` is the workspace (panels, canvas, flow workspace); `ui/chai/` holds ChaiUI registry components         |
+| `lib/`        | `canvas.ts` lists the problems that open in the canvas workspace (all 50)                                                           |
+| `app/`        | Routes: `/` (landing), `/problems` (list), `/problems/[slug]` (workspace)                                                           |
 
 ## Adding or editing a problem
 
@@ -78,11 +86,15 @@ Problems are data. Each one is `content/problems/NN-slug.json`, where `NN` is it
 - `tables`: columns (`INTEGER`, `REAL`, `TEXT`, `DATE`, with `pk`, `nullable`, `references`) and rows.
   Use LeetCode's table and column names; write your own rows, and include the edge cases the problem is about.
 - `concept`, `hints` (exactly three; the third is the answer), `starterQuery`, `concepts`
+- `lessons`: 3 or 4 short sections for the Concepts tab, each with a `title`, a `body` and an optional SQL
+  `example`. Write them from first principles, in the order a beginner needs them.
 - `solutions`: one or more reference solutions. When there are several, each is checked against the
   others, so writing two different approaches catches mistakes.
 - `kind: "mutation"` plus `checkQuery` for a problem that asks for a DELETE.
 
-Then run `npm run content:validate -- --viz`.
+Then add the slug to `lib/canvas.ts` and run `npm run content:validate -- --viz` and `npm test`. The canvas
+test (`visualizer/canvas-problems.test.ts`) fails if a problem is not on the canvas, has fewer than three
+lessons, or has a starter query or reference solution the canvas cannot draw.
 
 ## Deploying
 

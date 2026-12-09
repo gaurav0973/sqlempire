@@ -1,12 +1,19 @@
 import initSqlJs from "sql.js";
 import { describe, expect, it } from "vitest";
 import { CANVAS_SLUGS } from "@/lib/canvas";
-import { getProblem } from "@/content/loader";
+import { getProblem, loadProblems } from "@/content/loader";
 import { LevelSession } from "@/engine/session";
 import { buildFlow } from "./flow";
 
 /** Every problem on the canvas must draw its own reference solutions without falling back. */
 describe("canvas problems", () => {
+  it("every problem opens in the canvas", () => {
+    const missing = loadProblems()
+      .map((p) => p.slug)
+      .filter((slug) => !CANVAS_SLUGS.has(slug));
+    expect(missing).toEqual([]);
+  });
+
   for (const slug of CANVAS_SLUGS) {
     it(`${slug}: solutions and starter draw a chain`, async () => {
       const p = getProblem(slug)!;
