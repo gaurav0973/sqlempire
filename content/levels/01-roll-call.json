@@ -1,0 +1,25 @@
+{
+  "id": 1,
+  "slug": "roll-call",
+  "title": "Roll Call",
+  "territory": "select",
+  "difficulty": "novice",
+  "story": "Dawn breaks over the Gatehouse. The quartermaster needs a clean list for the morning roll call — just each soldier's name and rank, nothing else cluttering the parchment.",
+  "concept": {
+    "title": "Choosing columns with SELECT",
+    "body": "SELECT * returns every column. To pick only some, list them after SELECT, separated by commas, in the order you want them. FROM says which table to read. A semicolon ends the query.",
+    "example": "SELECT name, salary FROM soldiers;"
+  },
+  "task": "List the name and rank of every soldier.",
+  "database": { "include": [{ "dataset": "empire", "tables": ["soldiers"] }] },
+  "starterQuery": "SELECT \nFROM soldiers;",
+  "hints": [
+    "You need two columns from the soldiers table.",
+    "Put the column names after SELECT, separated by a comma: SELECT column1, column2",
+    "SELECT name, rank FROM soldiers;"
+  ],
+  "solutions": ["SELECT name, rank FROM soldiers"],
+  "orderMatters": false,
+  "xp": 50,
+  "concepts": ["SELECT", "FROM", "column list"]
+}

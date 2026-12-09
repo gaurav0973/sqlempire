@@ -1,0 +1,256 @@
+{
+  "id": "empire",
+  "description": "The core records of the Empire: lands, legions, coin, trade, war and law.",
+  "tables": [
+    {
+      "name": "provinces",
+      "description": "The provinces of the Empire.",
+      "columns": [
+        { "name": "id", "type": "INTEGER", "pk": true },
+        { "name": "name", "type": "TEXT" },
+        { "name": "region", "type": "TEXT" },
+        { "name": "governor", "type": "TEXT", "nullable": true, "description": "NULL while the seat is vacant" }
+      ],
+      "rows": [
+        [1, "Aurelia", "North", "Seneca Tull"],
+        [2, "Varros", "East", "Hadria Vole"],
+        [3, "Kesh", "South", "Oren Malik"],
+        [4, "Ostia Minor", "West", "Pella Ruse"],
+        [5, "Thal", "Frontier", null]
+      ]
+    },
+    {
+      "name": "cities",
+      "description": "Cities of the Empire and the province each belongs to.",
+      "columns": [
+        { "name": "id", "type": "INTEGER", "pk": true },
+        { "name": "name", "type": "TEXT" },
+        { "name": "province_id", "type": "INTEGER", "references": { "table": "provinces", "column": "id" } },
+        { "name": "population", "type": "INTEGER" },
+        { "name": "founded_year", "type": "INTEGER", "description": "Year of the Empire the city was founded" },
+        { "name": "is_capital", "type": "INTEGER", "description": "1 if it is its province's capital, else 0" },
+        { "name": "is_port", "type": "INTEGER", "description": "1 if it has a harbour, else 0" }
+      ],
+      "rows": [
+        [1, "Aurum", 1, 85000, 12, 1, 0],
+        [2, "Northwatch", 1, 12000, 140, 0, 0],
+        [3, "Vellmar", 1, 23000, 95, 0, 1],
+        [4, "Ironvale", 2, 41000, 60, 1, 0],
+        [5, "Duskmere", 2, 9000, 210, 0, 1],
+        [6, "Solara", 3, 67000, 30, 1, 1],
+        [7, "Sandreach", 3, 15500, 180, 0, 0],
+        [8, "Oasis Keep", 3, 4200, 260, 0, 0],
+        [9, "Tidegate", 4, 52000, 45, 1, 1],
+        [10, "Saltmarsh", 4, 7800, 230, 0, 1],
+        [11, "Frostford", 5, 3100, 300, 0, 0],
+        [12, "Emberfall", 5, 6400, 275, 1, 0]
+      ]
+    },
+    {
+      "name": "legions",
+      "description": "The legions of the imperial army.",
+      "columns": [
+        { "name": "id", "type": "INTEGER", "pk": true },
+        { "name": "name", "type": "TEXT" },
+        { "name": "motto", "type": "TEXT", "nullable": true },
+        { "name": "home_city_id", "type": "INTEGER", "references": { "table": "cities", "column": "id" } },
+        { "name": "founded_year", "type": "INTEGER" }
+      ],
+      "rows": [
+        [1, "First Iron", "Hold the line", 1, 120],
+        [2, "Crimson Spears", "Strike first", 4, 155],
+        [3, "Golden Eagles", null, 6, 170],
+        [4, "Storm Wardens", "Through the storm", 9, 198],
+        [5, "Silent Wolves", null, 11, 240]
+      ]
+    },
+    {
+      "name": "soldiers",
+      "description": "Every soldier on the imperial roll. Reserves have no legion; generals have no commander.",
+      "columns": [
+        { "name": "id", "type": "INTEGER", "pk": true },
+        { "name": "name", "type": "TEXT" },
+        { "name": "rank", "type": "TEXT" },
+        { "name": "legion_id", "type": "INTEGER", "nullable": true, "references": { "table": "legions", "column": "id" }, "description": "NULL for reserves" },
+        { "name": "commander_id", "type": "INTEGER", "nullable": true, "references": { "table": "soldiers", "column": "id" }, "description": "The soldier they report to" },
+        { "name": "salary", "type": "INTEGER", "description": "Denarii per month" },
+        { "name": "enlisted_on", "type": "DATE" },
+        { "name": "email", "type": "TEXT", "nullable": true, "description": "Messenger-rune address" },
+        { "name": "home_city_id", "type": "INTEGER", "references": { "table": "cities", "column": "id" } }
+      ],
+      "rows": [
+        [1, "Marcus Vell", "General", 1, null, 9000, "2011-03-14", "marcus@legion.emp", 1],
+        [2, "Livia Thorne", "Centurion", 1, 1, 5200, "2015-06-02", "livia@legion.emp", 2],
+        [3, "Cassius Rook", "Legionary", 1, 2, 2100, "2019-09-21", null, 3],
+        [4, "Octavia Brand", "Legionary", 1, 2, 2300, "2018-01-11", "octavia.b@legion.emp", 2],
+        [5, "Darius Holt", "Centurion", 2, 1, 5000, "2014-04-30", "darius@legion.emp", 4],
+        [6, "Aurelia Fenn", "Legionary", 2, 5, 2000, "2020-02-17", null, 4],
+        [7, "Brutus Kade", "Legionary", 2, 5, 2200, "2017-07-08", "brutus_k@legion.emp", 5],
+        [8, "Severa Lux", "Archer", 2, 5, 2600, "2016-10-03", "severa@legion", 1],
+        [9, "Titus Morrow", "General", 3, null, 8800, "2010-12-01", "titus@legion.emp", 6],
+        [10, "Nerva Quill", "Centurion", 3, 9, 4900, "2013-05-19", null, 6],
+        [11, "Flavia Stone", "Archer", 3, 10, 2700, "2019-03-25", "_flavia@legion.emp", 7],
+        [12, "Gaius Penn", "Legionary", 3, 10, 1900, "2021-08-14", null, 7],
+        [13, "Junia Hart", "Medic", 3, 10, 3100, "2018-11-29", "junia-h@legion.emp", 8],
+        [14, "Quintus Ash", "Legionary", 4, 9, 2050, "2022-01-05", "quintus@legion.emp", 8],
+        [15, "Valeria Crane", "Centurion", 4, 9, 5100, "2012-09-09", "valeria@legion.emp", 9],
+        [16, "Lucius Dray", "Archer", 4, 15, 2550, "2020-06-30", null, 10],
+        [17, "Petra Vane", "Medic", null, null, 3000, "2023-02-14", "petra@guild.emp", 3],
+        [18, "Silas Grey", "Scout", null, 1, 2400, "2021-04-04", null, 11],
+        [19, "Mira Calder", "Scout", 1, 2, 2400, "2022-10-10", "Mira@legion.emp", 12],
+        [20, "Aldo Fisk", "Legionary", 2, 5, 2100, "2023-05-22", "aldo#1@legion.emp", 5]
+      ]
+    },
+    {
+      "name": "tax_records",
+      "description": "Yearly tribute owed by each city. paid_on is NULL while unpaid.",
+      "columns": [
+        { "name": "id", "type": "INTEGER", "pk": true },
+        { "name": "city_id", "type": "INTEGER", "references": { "table": "cities", "column": "id" } },
+        { "name": "year", "type": "INTEGER" },
+        { "name": "amount", "type": "REAL", "description": "Gold owed" },
+        { "name": "collector", "type": "TEXT", "nullable": true },
+        { "name": "paid_on", "type": "DATE", "nullable": true }
+      ],
+      "rows": [
+        [1, 1, 2023, 48000.0, "Seneca Tull", "2023-12-20"],
+        [2, 1, 2024, 52500.5, "Seneca Tull", "2024-12-18"],
+        [3, 2, 2023, 6100.0, "Iro Bask", "2024-01-15"],
+        [4, 2, 2024, 6400.0, "Iro Bask", null],
+        [5, 3, 2023, 13200.0, "Iro Bask", "2023-12-28"],
+        [6, 3, 2024, 14050.25, "Iro Bask", "2024-12-30"],
+        [7, 4, 2023, 30500.0, "Hadria Vole", "2023-12-11"],
+        [8, 4, 2024, 31800.0, "Hadria Vole", "2024-12-09"],
+        [9, 5, 2023, 4100.0, null, "2024-02-02"],
+        [10, 5, 2024, 3900.75, "Dex Morrow", null],
+        [11, 6, 2023, 41000.0, "Oren Malik", "2023-12-01"],
+        [12, 6, 2024, 44700.0, "Oren Malik", "2024-12-03"],
+        [13, 7, 2023, 8800.0, "Oren Malik", "2023-12-22"],
+        [14, 7, 2024, 9200.0, null, "2025-01-07"],
+        [15, 8, 2023, 1900.0, "Lys Amar", null],
+        [16, 8, 2024, 2100.0, "Lys Amar", "2024-12-27"],
+        [17, 9, 2023, 36100.0, "Pella Ruse", "2023-12-14"],
+        [18, 9, 2024, 38900.0, "Pella Ruse", "2024-12-12"],
+        [19, 10, 2023, 3700.0, "Pella Ruse", "2024-01-03"],
+        [20, 10, 2024, 3500.0, "Pella Ruse", "2024-12-29"]
+      ]
+    },
+    {
+      "name": "merchants",
+      "description": "Licensed merchants. referred_by is the merchant who sponsored their licence.",
+      "columns": [
+        { "name": "id", "type": "INTEGER", "pk": true },
+        { "name": "name", "type": "TEXT" },
+        { "name": "guild", "type": "TEXT" },
+        { "name": "joined_on", "type": "DATE" },
+        { "name": "home_city_id", "type": "INTEGER", "references": { "table": "cities", "column": "id" } },
+        { "name": "referred_by", "type": "INTEGER", "nullable": true, "references": { "table": "merchants", "column": "id" } }
+      ],
+      "rows": [
+        [1, "Hesper Gold", "Spice", "2016-03-01", 6, null],
+        [2, "Bram Oakes", "Timber", "2017-08-15", 2, null],
+        [3, "Ysolde Marr", "Silk", "2018-05-20", 9, 1],
+        [4, "Corvin Tallow", "Spice", "2019-11-02", 7, 1],
+        [5, "Ned Farrow", "Iron", "2020-01-30", 4, 2],
+        [6, "Ilsa Brine", "Salt", "2021-06-12", 10, 3],
+        [7, "Otho Prim", "Silk", "2022-09-09", 1, 3],
+        [8, "Wren Ashby", "Iron", "2023-04-18", 12, 5]
+      ]
+    },
+    {
+      "name": "caravans",
+      "description": "Trade caravans. arrived_on is NULL if the caravan is still travelling or was lost.",
+      "columns": [
+        { "name": "id", "type": "INTEGER", "pk": true },
+        { "name": "merchant_id", "type": "INTEGER", "references": { "table": "merchants", "column": "id" } },
+        { "name": "origin_city_id", "type": "INTEGER", "references": { "table": "cities", "column": "id" } },
+        { "name": "dest_city_id", "type": "INTEGER", "references": { "table": "cities", "column": "id" } },
+        { "name": "cargo", "type": "TEXT" },
+        { "name": "value", "type": "INTEGER", "description": "Gold value of the cargo" },
+        { "name": "departed_on", "type": "DATE" },
+        { "name": "arrived_on", "type": "DATE", "nullable": true },
+        { "name": "status", "type": "TEXT", "description": "arrived, lost or en route" }
+      ],
+      "rows": [
+        [1, 1, 6, 1, "pepper", 12000, "2024-01-05", "2024-01-19", "arrived"],
+        [2, 1, 6, 9, "saffron", 18500, "2024-02-10", "2024-02-21", "arrived"],
+        [3, 2, 2, 1, "oak planks", 4300, "2024-01-12", "2024-01-15", "arrived"],
+        [4, 3, 9, 4, "silk bolts", 22000, "2024-03-01", "2024-03-14", "arrived"],
+        [5, 4, 7, 6, "cumin", 3100, "2024-03-03", null, "lost"],
+        [6, 5, 4, 2, "iron ingots", 9700, "2024-03-18", "2024-03-25", "arrived"],
+        [7, 3, 9, 1, "silk bolts", 19800, "2024-04-02", "2024-04-16", "arrived"],
+        [8, 6, 10, 5, "sea salt", 2500, "2024-04-11", "2024-04-14", "arrived"],
+        [9, 1, 6, 4, "pepper", 11000, "2024-05-06", null, "en route"],
+        [10, 7, 1, 3, "dyed silk", 15400, "2024-05-20", "2024-05-24", "arrived"],
+        [11, 5, 4, 12, "iron ingots", 8800, "2024-06-01", null, "lost"],
+        [12, 2, 2, 11, "oak planks", 5200, "2024-06-15", "2024-06-30", "arrived"],
+        [13, 4, 7, 1, "cumin", 3600, "2024-07-02", "2024-07-20", "arrived"],
+        [14, 6, 10, 9, "sea salt", 2700, "2024-07-08", null, "en route"]
+      ]
+    },
+    {
+      "name": "battles",
+      "description": "Battles fought by the legions.",
+      "columns": [
+        { "name": "id", "type": "INTEGER", "pk": true },
+        { "name": "name", "type": "TEXT" },
+        { "name": "fought_on", "type": "DATE" },
+        { "name": "region", "type": "TEXT" },
+        { "name": "outcome", "type": "TEXT", "description": "victory, defeat or stalemate" },
+        { "name": "enemy", "type": "TEXT" }
+      ],
+      "rows": [
+        [1, "Battle of Red Ford", "2021-04-12", "North", "victory", "Thane Clans"],
+        [2, "Siege of Duskmere", "2021-09-30", "East", "victory", "Sea Raiders"],
+        [3, "Ambush at Ashen Pass", "2022-02-14", "Frontier", "defeat", "Thane Clans"],
+        [4, "Clash at Sandreach", "2022-07-07", "South", "victory", "Dune Riders"],
+        [5, "Night of Lanterns", "2023-01-21", "West", "stalemate", "Sea Raiders"],
+        [6, "Battle of Frostford", "2023-11-03", "Frontier", "victory", "Thane Clans"],
+        [7, "Skirmish at Oasis Keep", "2024-03-15", "South", "defeat", "Dune Riders"],
+        [8, "Relief of Tidegate", "2024-08-28", "West", "victory", "Sea Raiders"]
+      ]
+    },
+    {
+      "name": "battle_participants",
+      "description": "Which soldiers fought in which battle, and how it went for them.",
+      "columns": [
+        { "name": "battle_id", "type": "INTEGER", "references": { "table": "battles", "column": "id" } },
+        { "name": "soldier_id", "type": "INTEGER", "references": { "table": "soldiers", "column": "id" } },
+        { "name": "kills", "type": "INTEGER" },
+        { "name": "wounded", "type": "INTEGER", "description": "1 if wounded in this battle" }
+      ],
+      "rows": [
+        [1, 1, 4, 0], [1, 2, 6, 0], [1, 3, 3, 1], [1, 4, 5, 0],
+        [2, 5, 5, 0], [2, 6, 2, 1], [2, 7, 4, 0], [2, 8, 7, 0],
+        [3, 9, 2, 1], [3, 10, 3, 0], [3, 11, 4, 1], [3, 18, 1, 0],
+        [4, 9, 5, 0], [4, 10, 4, 0], [4, 12, 2, 0], [4, 13, 0, 0],
+        [5, 15, 3, 0], [5, 16, 4, 1], [5, 5, 2, 0],
+        [6, 1, 6, 0], [6, 2, 3, 0], [6, 14, 1, 1], [6, 18, 2, 0], [6, 3, 2, 0],
+        [7, 10, 1, 1], [7, 11, 2, 1], [7, 12, 0, 1],
+        [8, 15, 5, 0], [8, 16, 6, 0], [8, 14, 3, 0], [8, 19, 2, 0], [8, 20, 1, 0]
+      ]
+    },
+    {
+      "name": "decrees",
+      "description": "Imperial decrees, as copied (not always neatly) by the scribes.",
+      "columns": [
+        { "name": "id", "type": "INTEGER", "pk": true },
+        { "name": "title", "type": "TEXT" },
+        { "name": "scribe", "type": "TEXT", "nullable": true },
+        { "name": "issued_on", "type": "DATE" },
+        { "name": "body", "type": "TEXT" },
+        { "name": "seal_code", "type": "TEXT", "description": "City code, dash, four-digit number" }
+      ],
+      "rows": [
+        [1, "Edict of Bread", "Varro Quint", "2023-01-10", "All bakers shall sell bread at fair prices.", "AUR-0012"],
+        [2, "law of the roads", "Mila Sorn", "2023-03-22", "Roads must be kept clear for the legions.", "aur-0047"],
+        [3, "  Harbor Charter ", "Varro Quint", "2023-06-01", "Ships may dock at Tidegate free of tolls.", "TID-0101"],
+        [4, "Festival Decree", "Ennis Wole", "2023-09-15", "The harvest festival lasts three days.", "SOL-0230"],
+        [5, "Edict of Coin", "Mila Sorn", "2024-02-29", "Only imperial coin is legal tender.", "AUR-0315"],
+        [6, "Frontier Watch", "Ennis Wole", "2024-05-05", "Scouts report to Frostford every moon.", "FRO-007"],
+        [7, "EDICT OF SILENCE", "Varro Quint", "2024-08-19", "No bells after midnight in the capital.", "AUR-0402"],
+        [8, "Salt Rights", null, "2024-11-11", "Saltmarsh holds the right to sea salt.", "SAL-0099"]
+      ]
+    }
+  ]
+}

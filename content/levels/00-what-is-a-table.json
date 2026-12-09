@@ -1,0 +1,62 @@
+{
+  "id": 0,
+  "slug": "what-is-a-table",
+  "title": "What Is a Table?",
+  "territory": "select",
+  "difficulty": "novice",
+  "kind": "tutorial",
+  "story": "Welcome, recruit. The Empire keeps its records in great ledgers, and every ledger is a table. Before you can command the archives, you must learn to read one.",
+  "concept": {
+    "title": "Tables, rows and columns",
+    "body": "A database is a collection of tables. A table looks like a spreadsheet: each column holds one kind of fact (like a name or a salary) and each row is one thing being described (like one soldier). SQL is the language you use to ask a database questions. Every question starts with SELECT.",
+    "example": "SELECT * FROM soldiers;"
+  },
+  "task": "Follow the steps on the right, then run your first query: SELECT * FROM soldiers;",
+  "database": { "include": [{ "dataset": "empire", "tables": ["soldiers"] }] },
+  "starterQuery": "SELECT * FROM soldiers;",
+  "hints": [
+    "The query is already written for you. Press Run (or Ctrl+Enter).",
+    "SELECT * means 'all columns'. FROM soldiers names the table.",
+    "Just run: SELECT * FROM soldiers;"
+  ],
+  "solutions": ["SELECT * FROM soldiers"],
+  "orderMatters": false,
+  "xp": 20,
+  "concepts": ["table", "row", "column", "SELECT *"],
+  "tutorial": [
+    {
+      "title": "This is a table",
+      "body": "This is the soldiers table: the Empire's roll of every soldier. Tables are how databases store information — a grid of rows and columns.",
+      "action": "next"
+    },
+    {
+      "title": "Columns describe one kind of fact",
+      "body": "Each column has a name and holds one kind of value. Click the column called rank.",
+      "action": "click-column",
+      "target": { "column": "rank" }
+    },
+    {
+      "title": "Rows are individual records",
+      "body": "Each row describes one soldier, with a value for every column. Click the row for Livia Thorne (the second row).",
+      "action": "click-row",
+      "target": { "row": 1 }
+    },
+    {
+      "title": "A cell is one value",
+      "body": "Where a row meets a column you find a single value. Click Livia's salary.",
+      "action": "click-cell",
+      "target": { "row": 1, "column": "salary" }
+    },
+    {
+      "title": "Some cells are empty: NULL",
+      "body": "Cassius Rook has no email. Databases call a missing value NULL — not zero, not blank text, but 'unknown'. You'll meet NULL again soon.",
+      "action": "next"
+    },
+    {
+      "title": "Ask your first question",
+      "body": "SQL lets you ask a table questions. SELECT says which columns you want; FROM says which table. The * means 'every column'. Run it and watch what happens step by step.",
+      "action": "run-query",
+      "query": "SELECT * FROM soldiers;"
+    }
+  ]
+}
