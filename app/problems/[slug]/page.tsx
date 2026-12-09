@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProblem, getSummaries, loadProblems } from "@/content/loader";
 import { SECTIONS } from "@/content/schema";
+import { CANVAS_SLUGS } from "@/lib/canvas";
+import { FlowWorkspace } from "@/ui/canvas/flow-workspace";
 import { ProblemWorkspace } from "@/ui/problem/problem-workspace";
 
 export const dynamicParams = false;
@@ -33,5 +35,11 @@ export default async function ProblemPage({ params }: PageProps<"/problems/[slug
   if (!problem) notFound();
   const all = getSummaries();
   const i = all.findIndex((p) => p.slug === problem.slug);
-  return <ProblemWorkspace problem={problem} nav={{ prev: all[i - 1], next: all[i + 1] }} />;
+  const nav = { prev: all[i - 1], next: all[i + 1] };
+  // The canvas workspace is being rolled out one problem at a time.
+  return CANVAS_SLUGS.has(problem.slug) ? (
+    <FlowWorkspace problem={problem} nav={nav} />
+  ) : (
+    <ProblemWorkspace problem={problem} nav={nav} />
+  );
 }

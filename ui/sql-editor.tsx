@@ -1,26 +1,21 @@
 "use client";
 import { useEffect, useRef } from "react";
 import {
+  acceptCompletion,
   autocompletion,
   closeBrackets,
   closeBracketsKeymap,
   completionKeymap,
 } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
-import { SQLite, sql } from "@codemirror/lang-sql";
+import { keywordCompletionSource, SQLite, sql } from "@codemirror/lang-sql";
 import {
   bracketMatching,
   HighlightStyle,
   indentOnInput,
   syntaxHighlighting,
 } from "@codemirror/language";
-import {
-  Compartment,
-  EditorState,
-  StateEffect,
-  StateField,
-  type Extension,
-} from "@codemirror/state";
+import { Compartment, EditorState, StateEffect, StateField } from "@codemirror/state";
 import {
   Decoration,
   type DecorationSet,
@@ -33,6 +28,7 @@ import {
   placeholder as placeholderExt,
 } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
+import { sqlCompletionSource } from "./sql-completion";
 
 const highlightStyle = HighlightStyle.define([
   { tag: t.keyword, color: "var(--foreground)", fontWeight: "650" },
@@ -92,14 +88,16 @@ export function SqlEditor({
   useEffect(() => {
     handlers.current = { onChange, onRun, onCheck };
   }, [onChange, onRun, onCheck]);
-  const langConf = useRef(new Compartment());
+  // Completion reads the schema through a ref, so a new schema never rebuilds the editor.
+  const schemaRef = useRef(schema);
+  useEffect(() => {
+    schemaRef.current = schema;
+  }, [schema]);
   const roConf = useRef(new Compartment());
 
   // Create once.
   useEffect(() => {
     if (!host.current) return;
-    const langExt = (s: Record<string, string[]>): Extension =>
-      sql({ dialect: SQLite, schema: s, upperCaseKeywords: true });
     const state = EditorState.create({
       doc: value,
       extensions: [
@@ -110,12 +108,21 @@ export function SqlEditor({
         indentOnInput(),
         bracketMatching(),
         closeBrackets(),
-        autocompletion({ activateOnTyping: true, icons: false }),
+        autocompletion({
+          activateOnTyping: true,
+          icons: false,
+          // Our own table/column source (plain names, alias-aware) plus SQL keywords. The stock
+          // schema completion quotes mixed-case names, which then look like strings.
+          override: [
+            sqlCompletionSource(() => schemaRef.current),
+            keywordCompletionSource(SQLite, true),
+          ],
+        }),
         highlightActiveLine(),
         syntaxHighlighting(highlightStyle),
         placeholderExt("Write your SQL here, for example SELECT * FROM Products;"),
         highlightField,
-        langConf.current.of(langExt(schema)),
+        sql({ dialect: SQLite, upperCaseKeywords: true }),
         roConf.current.of(EditorState.readOnly.of(!!readOnly)),
         EditorView.lineWrapping,
         EditorView.contentAttributes.of({ "aria-label": label, "aria-multiline": "true" }),
@@ -126,6 +133,8 @@ export function SqlEditor({
             preventDefault: true,
             run: () => (handlers.current.onCheck?.(), true),
           },
+          // Tab accepts a suggestion while the list is open; otherwise it moves focus on as usual.
+          { key: "Tab", run: acceptCompletion },
           ...closeBracketsKeymap,
           ...defaultKeymap,
           ...historyKeymap,
@@ -152,14 +161,6 @@ export function SqlEditor({
       v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: value } });
     }
   }, [value]);
-
-  useEffect(() => {
-    view.current?.dispatch({
-      effects: langConf.current.reconfigure(
-        sql({ dialect: SQLite, schema, upperCaseKeywords: true }),
-      ),
-    });
-  }, [schema]);
 
   useEffect(() => {
     view.current?.dispatch({

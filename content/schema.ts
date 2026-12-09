@@ -122,6 +122,21 @@ export const ProblemSchema = z
       body: z.string().min(20),
       example: z.string().optional(),
     }),
+    /**
+     * Optional longer teaching notes, built up from first principles for someone who has never seen
+     * the idea. Shown in the Concepts tab, in reading order.
+     */
+    lessons: z
+      .array(
+        z.object({
+          title: z.string().min(3),
+          /** Paragraphs separated by blank lines. */
+          body: z.string().min(40),
+          example: z.string().optional(),
+        }),
+      )
+      .max(10)
+      .optional(),
     tables: z.array(TableSchema).min(1),
     /**
      * "query": the learner writes a SELECT. "mutation": the learner writes a DELETE, and the result

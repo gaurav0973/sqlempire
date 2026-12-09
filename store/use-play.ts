@@ -28,12 +28,16 @@ interface PlayState {
   solved: { first: boolean } | null;
   /** Bumped on every run, so the visualizer restarts even for identical results. */
   runId: number;
+  /** Live preview: why the picture is not following the editor right now (half-typed SQL, etc.). */
+  previewNote: string | null;
 
   init: (problem: Problem, sql: string) => void;
   setSql: (sql: string) => void;
   setTab: (t: OutputTab) => void;
   setHighlight: (r: Range | null) => void;
   run: (problem: Problem) => Promise<void>;
+  /** Re-draw the visualization for the current SQL without checking it. Keeps the last good picture. */
+  preview: () => Promise<void>;
   submit: (problem: Problem) => Promise<void>;
   dismissSolved: () => void;
 }
@@ -47,6 +51,8 @@ const spec = (p: Problem) => ({
   orderMatters: p.orderMatters,
   checkColumnNames: p.checkColumnNames,
 });
+
+let previewSeq = 0;
 
 export const usePlay = create<PlayState>((set, get) => ({
   slug: null,
@@ -63,6 +69,7 @@ export const usePlay = create<PlayState>((set, get) => ({
   highlight: null,
   solved: null,
   runId: 0,
+  previewNote: null,
 
   init(problem, sql) {
     getEngine().setLevel(
@@ -86,6 +93,7 @@ export const usePlay = create<PlayState>((set, get) => ({
       tab: "visualize",
       highlight: null,
       solved: null,
+      previewNote: null,
     });
   },
   setSql(sql) {
@@ -95,6 +103,21 @@ export const usePlay = create<PlayState>((set, get) => ({
   },
   setTab: (tab) => set({ tab }),
   setHighlight: (highlight) => set({ highlight }),
+
+  async preview() {
+    const sql = get().sql;
+    const seq = ++previewSeq;
+    if (!sql.trim()) {
+      set({ previewNote: "Write a query to see it run." });
+      return;
+    }
+    const out = await getEngine().visualize(sql);
+    // Typing continued while the engine worked: this answer is already stale.
+    if (seq !== previewSeq) return;
+    if (!out.ok) set({ previewNote: out.error.title });
+    else if (!out.viz.supported) set({ previewNote: out.viz.reason });
+    else set({ viz: out.viz, final: out.final, previewNote: null, error: null });
+  },
 
   async run(problem) {
     const sql = get().sql;

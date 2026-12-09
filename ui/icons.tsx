@@ -213,3 +213,43 @@ export const ArrowUpRight = (p: P) => (
     <path d="M7 17L17 7M8 7h9v9" />
   </Svg>
 );
+
+export const Plus = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 5v14M5 12h14" />
+  </Svg>
+);
+export const Minus = (p: P) => (
+  <Svg {...p}>
+    <path d="M5 12h14" />
+  </Svg>
+);
+/** Four corners: fit the canvas to the content. */
+export const Fit = (p: P) => (
+  <Svg {...p}>
+    <path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" />
+  </Svg>
+);
+/** A bar with an arrow into it: fold a panel away. */
+export const PanelFold = (p: P) => (
+  <Svg {...p}>
+    <path d="M4 5v14M9 12h11M13 8l-4 4 4 4" />
+  </Svg>
+);
+
+export const Expand = (p: P) => (
+  <Svg {...p}>
+    <path d="M15 4h5v5M9 20H4v-5M20 4l-6.5 6.5M4 20l6.5-6.5" />
+  </Svg>
+);
+export const Shrink = (p: P) => (
+  <Svg {...p}>
+    <path d="M20 9h-5V4M4 15h5v5M15 9l6-6M9 15l-6 6" />
+  </Svg>
+);
+export const Keyboard = (p: P) => (
+  <Svg {...p}>
+    <rect x="2.5" y="6" width="19" height="12" rx="2" />
+    <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10" />
+  </Svg>
+);
