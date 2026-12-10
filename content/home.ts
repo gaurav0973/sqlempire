@@ -36,7 +36,7 @@ export const FEATURES: readonly HomeFeature[] = [
   },
   {
     title: "Answers carry over",
-    description: "Same tables, columns and expected output as LeetCode's Top SQL 50.",
+    description: "Same table names, column names and output columns as LeetCode's Top SQL 50.",
     tone: "purple",
     link: { label: "See the problems", href: "/problems" },
   },
@@ -63,11 +63,15 @@ export const FEATURES: readonly HomeFeature[] = [
   },
 ];
 
+/** A line under the demo for a visitor who has not met a join yet. */
+export const DEMO_GLOSS =
+  "This is a join, run one clause at a time. You do not need to know it yet.";
+
 /** Questions, answered once. */
 export const FAQ: readonly { q: string; a: string }[] = [
   {
     q: "Will my answers work on LeetCode?",
-    a: "Yes, for these problems. The site runs SQLite, and MySQL's DATEDIFF, DATE_FORMAT, IF and CONCAT are added on top. One difference to know: SQLite drops the fraction when dividing two integers, so multiply by 1.0 first.",
+    a: "Mostly. Table names, column names and output columns match LeetCode, but the sample data is ours. The site runs SQLite with MySQL's DATEDIFF, DATE_FORMAT, IF and CONCAT available. The one gap to know: dividing two whole numbers drops the fraction, so multiply by 1.0 first.",
   },
   {
     q: "Is this part of LeetCode?",

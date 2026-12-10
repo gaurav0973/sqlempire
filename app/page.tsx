@@ -1,4 +1,6 @@
+import Link from "next/link";
 import demo from "@/content/generated/demo.json";
+import { DEMO_GLOSS } from "@/content/home";
 import { getLessonSummaries, getProblem, getSummaries, loadLessons } from "@/content/loader";
 import { SECTIONS } from "@/content/schema";
 import { tableShapes } from "@/content/tables";
@@ -25,7 +27,7 @@ export default function Home() {
       <div className="mx-auto w-full max-w-6xl p-6 sm:p-12">
         {/* Hero: one central element, the product itself. */}
         <section className="flex flex-col items-start gap-y-4">
-          <AnimatedBadge>LeetCode Top SQL 50, visualized</AnimatedBadge>
+          <AnimatedBadge>LeetCode Top SQL 50, visualised</AnimatedBadge>
           <h1 className="text-[42px] font-semibold tracking-tight max-md:leading-11 md:text-6xl lg:text-7xl">
             Watch your SQL run
           </h1>
@@ -47,6 +49,16 @@ export default function Home() {
             title={`Problem ${demoProblem.id} · ${demo.title}`}
             href={`/problems/${demo.slug}`}
           />
+          <p className="text-ink-muted mt-3 text-sm">
+            {DEMO_GLOSS}{" "}
+            <Link
+              href="/learn/join"
+              className="hover:text-foreground text-foreground underline underline-offset-4 transition-colors"
+            >
+              Joins start in lesson 3
+            </Link>
+            .
+          </p>
         </section>
 
         <Reveal className="mt-14 sm:mt-20">
@@ -54,7 +66,7 @@ export default function Home() {
             stats={[
               { value: String(problems.length), label: "problems, easy to hard" },
               { value: String(SECTIONS.length), label: "sections, from SELECT to regex" },
-              { value: String(lessons.length), label: "lessons, from SELECT to window functions" },
+              { value: String(lessons.length), label: "lessons, from SELECT to DELETE" },
               { value: "0", label: "sign-ups needed" },
             ]}
           />
@@ -81,7 +93,7 @@ export default function Home() {
           />
         </Reveal>
       </div>
-      <SiteFooter lessons={lessons} problems={problems} />
+      <SiteFooter lessons={lessons} firstProblem={problems[0]} />
     </div>
   );
 }

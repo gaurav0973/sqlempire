@@ -8,7 +8,8 @@ The three-panel page that problems and lessons share: a left panel, the canvas, 
 
 - Resize by dragging a divider or with the arrow keys on it; double-click to reset. Fold a side panel to a
   thin strip. The order is fixed: left panel, canvas, editor.
-- Widths and folds are remembered ([progress.md](./progress.md)). Below the large breakpoint the panels stack.
+- Widths and folds are remembered ([progress.md](./progress.md)). Below the large breakpoint the panels stack, and a "Jump to the canvas" link at the top skips
+  the first panel.
 - Alt+1, Alt+2 and Alt+3 jump to the left panel, the canvas and the editor, opening a folded panel first.
 
 ## Left panel on a problem

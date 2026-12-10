@@ -1,8 +1,7 @@
 # Content: the 50 problems
 
-Exactly the 50 problems in [question.md](./question.md), in the same order and the same seven sections:
-Select; Basic joins; Basic aggregate functions; Sorting and grouping; Advanced select and joins;
-Subqueries; Advanced string functions, regex and clauses.
+Exactly the problems in [question.md](./question.md), in the same order and the same sections (the list
+there names them).
 
 ## What matches LeetCode, and what is ours
 

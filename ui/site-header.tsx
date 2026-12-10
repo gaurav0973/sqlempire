@@ -28,11 +28,11 @@ export function SiteHeader({ total }: { total: number }) {
     >
       <nav
         aria-label="Main"
-        className="mx-auto flex h-14 max-w-[1680px] items-center gap-5 px-4 sm:px-6"
+        className="mx-auto flex h-14 max-w-[1680px] items-center gap-2.5 px-3 sm:gap-5 sm:px-6"
       >
         <Link
           href="/"
-          className="font-onest text-xl font-medium tracking-tight"
+          className="font-onest shrink-0 text-base font-medium tracking-tight whitespace-nowrap sm:text-xl"
           aria-label="SQL Empire home"
         >
           SQL Empire
@@ -42,14 +42,14 @@ export function SiteHeader({ total }: { total: number }) {
             key={l.href}
             href={l.href}
             aria-current={path === l.href ? "page" : undefined}
-            className={`hover:text-brand text-sm transition-colors duration-200 ${path?.startsWith(l.href) ? "text-foreground" : "text-ink-muted"}`}
+            className={`hover:text-brand text-[13px] transition-colors duration-200 sm:text-sm ${path?.startsWith(l.href) ? "text-foreground" : "text-ink-muted"}`}
           >
             {l.label}
           </Link>
         ))}
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <ProgressStatus total={total} />
-          <ThemeSwitcher />
+          <ThemeSwitcher className="size-8 sm:size-9" />
         </div>
       </nav>
     </header>

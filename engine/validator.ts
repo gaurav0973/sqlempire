@@ -71,7 +71,7 @@ function diffOf(actual: SqlValue[][], expected: SqlValue[][], eps: number): Diff
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /**
- * Compare the learner's result with the reference. Produces a specific, actionable verdict —
+ * Compare the learner's result with the reference. Produces a specific, actionable verdict,
  * never just "wrong".
  */
 export function compareResults(

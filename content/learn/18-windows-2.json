@@ -1,7 +1,7 @@
 {
   "id": 18,
   "slug": "windows-2",
-  "title": "Window functions: totals and neighbours",
+  "title": "Running totals: window functions, LAG and LEAD",
   "summary": "Running totals, moving averages, and looking at the row before or after.",
   "stage": "Windows and changes",
   "intro": [

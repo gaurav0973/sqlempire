@@ -99,6 +99,7 @@ export function LessonPanel({
           <p className="text-ink-muted text-xs">
             Edit the query and the canvas follows. Ready? Open Try it.
           </p>
+          <LessonDone practice={practice} next={next} complete={false} />
         </TabPanel>
         <TabPanel
           idPrefix="lesson"
@@ -118,7 +119,7 @@ export function LessonPanel({
               Task {passedTask + 1} done.
             </p>
           ) : null}
-          {finished ? <LessonDone practice={practice} next={next} /> : null}
+          {finished ? <LessonDone practice={practice} next={next} complete /> : null}
         </TabPanel>
       </div>
     </div>

@@ -1,6 +1,6 @@
 # Learn
 
-Short lessons that teach one idea at a time on a tiny sample database, 19 of them from SELECT to window functions, on
+Short lessons that teach one idea at a time on a tiny sample database, 19 of them from SELECT to DELETE, on
 the same canvas and editor as a problem ([workspace.md](./workspace.md)).
 
 ## A lesson page
@@ -9,11 +9,13 @@ The left panel has two tabs:
 
 - **Learn:** a few short sections, each a sentence or two with an optional example.
 - **Try it:** small tasks, picked in any order. Check runs the query against the active task's own solution;
-  a hint opens on request. When every task passes, the panel offers the lesson's practice problems and the
-  next lesson.
+  a hint opens on request. When every task passes, the panel says "Lesson complete" with the same next steps.
 
-The editor's check action is "Check task N" instead of a problem's Submit. The Learn tab ends with the interview
-questions about the topic, with a link to their answers ([interview.md](./interview.md)).
+The editor's check action is "Check task N" instead of a problem's Submit. The Learn tab ends with the
+lesson's interview questions ([interview.md](./interview.md)) and then a "Where next" card: the lesson's
+`practice` problems and the next lesson. The last lesson points to the Interview and Theory pages instead.
+On a phone, where the canvas sits below the lesson text, a "Jump to the canvas" link at the top of the panel
+scrolls to it. The header's "solved" counter is hidden on lesson pages, since lessons never move it.
 
 The lesson list groups the lessons under stage headings (Basics, Filter and sort, Summarise, More tools,
 Queries within queries, Windows and changes).
@@ -34,6 +36,11 @@ Queries within queries, Windows and changes).
 The loader applies the same file-name, numbering and table checks as for problems
 ([content.md](./content.md#build-checks)), and rejects a practice slug that does not exist.
 `content/learn.test.ts` draws every starter and solution and passes every task against its own solution.
+
+## From the problems
+
+Each section on the problem list names the lessons to read first (`learnFirst` on `SECTIONS` in
+`content/schema.ts`; a test checks the slugs exist).
 
 ## Progress
 
@@ -67,31 +74,32 @@ until aggregates and CASE are known, because those problems need both.
 
 ### The lessons
 
-Each row says what the lesson teaches (glossary entries, [concepts.md](./concepts.md)), and which problems
-become solvable once it is done, counting every earlier lesson too. Every one of the 19 lessons takes about
-ten minutes: 3 to 5 short sections, 3 or 4 tasks.
+Each row says what the lesson teaches (glossary entries, [concepts.md](./concepts.md)) and which problems
+become solvable once it is done, counting every earlier lesson too. Titles, stages and summaries are in
+`content/learn/*.json`; they are not repeated here. Every lesson takes about ten minutes: 3 to 5 short
+sections, 3 or 4 tasks.
 
-| #   | Slug         | Lesson                       | Teaches                                                   | Problems it opens | State |
-| --- | ------------ | ---------------------------- | --------------------------------------------------------- | ----------------- | ----- |
-| 1   | `select`     | SELECT                       | `SELECT`, `AS`                                            | none yet          | done  |
-| 2   | `where`      | WHERE                        | `WHERE`, `AND / OR`                                       | 1, 3              | done  |
-| 3   | `join`       | JOIN                         | `JOIN`, `LEFT JOIN`                                       | 6, 7              | done  |
-| 4   | `filtering`  | More ways to filter          | `IS NULL`, `IN`, `BETWEEN`, `LIKE`, `%`, `LENGTH`         | 2, 5, 11          | done  |
-| 5   | `sorting`    | Sorting and trimming         | `DISTINCT`, `ORDER BY`, `LIMIT / OFFSET`                  | 4, 15             | done  |
-| 6   | `aggregates` | Counting and averaging       | `COUNT`, `SUM / AVG`, `MIN / MAX`, `COUNT DISTINCT`, `ROUND`, `integer division` | 25 | done  |
-| 7   | `group-by`   | GROUP BY                     | `GROUP BY`                 | 8, 17, 23, 24, 27 | done  |
-| 8   | `having`     | HAVING                       | `HAVING`, WHERE versus HAVING                             | 26, 31, 49        | done  |
-| 9   | `order-of-execution` | How a query runs | the order: `FROM`/`JOIN`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT / OFFSET` | none new (it ties lessons 1 to 8 together) | done  |
-| 10  | `case`       | CASE and empty values        | `CASE`, `conditional aggregation`, `IFNULL / COALESCE`    | 14, 16, 19, 21, 32 | done  |
-| 11  | `joins-more` | Self joins and cross joins   | `self join`, `CROSS JOIN`                                 | 10, 12, 13, 30    | done  |
-| 12  | `dates`      | Working with dates           | `DATE`, `strftime`                                        | 9, 20             | done  |
-| 13  | `strings`    | Working with text            | `SUBSTR`, `UPPER / LOWER`, `\|\|`, `REGEXP`, `GROUP_CONCAT` | 44, 45, 48, 50   | done  |
-| 14  | `subqueries` | Subqueries                   | `scalar subquery`, `NOT IN`, `subquery in FROM`, `correlated subquery` | 18, 28, 29, 34, 37, 38, 47 | done  |
-| 15  | `union`      | Stacking results             | `UNION ALL`                                               | 36, 39, 41        | done  |
-| 16  | `cte`        | CTEs                         | `CTE`                                                     | 22                | done  |
-| 17  | `windows`    | Window functions: ranking    | `window functions`, `PARTITION BY`, `DENSE_RANK`          | 42, 43            | done  |
-| 18  | `windows-2`  | Window functions: neighbours and totals | `LAG / LEAD`, `running total`, `window frame`  | 33, 35, 40        | done  |
-| 19  | `delete`     | Removing rows                | `DELETE`                                                  | 46                | done  |
+| #   | Slug | Teaches | Problems it opens |
+| --- | --- | --- | --- |
+| 1 | `select` | `SELECT`, `AS` | none yet |
+| 2 | `where` | `WHERE`, `AND / OR` | 1, 3 |
+| 3 | `join` | `JOIN`, `LEFT JOIN` | 6, 7 |
+| 4 | `filtering` | `IS NULL`, `IN`, `BETWEEN`, `LIKE`, `%`, `LENGTH` | 2, 5, 11 |
+| 5 | `sorting` | `DISTINCT`, `ORDER BY`, `LIMIT / OFFSET` | 4, 15 |
+| 6 | `aggregates` | `COUNT`, `SUM / AVG`, `MIN / MAX`, `COUNT DISTINCT`, `ROUND`, `integer division` | 25 |
+| 7 | `group-by` | `GROUP BY` | 8, 17, 23, 24, 27 |
+| 8 | `having` | `HAVING`, WHERE versus HAVING | 26, 31, 49 |
+| 9 | `order-of-execution` | the order: `FROM`/`JOIN`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT / OFFSET` | none new (it ties lessons 1 to 8 together) |
+| 10 | `case` | `CASE`, `conditional aggregation`, `IFNULL / COALESCE` | 14, 16, 19, 21, 32 |
+| 11 | `joins-more` | `self join`, `CROSS JOIN` | 10, 12, 13, 30 |
+| 12 | `dates` | `DATE`, `strftime` | 9, 20 |
+| 13 | `strings` | `SUBSTR`, `UPPER / LOWER`, `\|\|`, `REGEXP`, `GROUP_CONCAT` | 44, 45, 48, 50 |
+| 14 | `subqueries` | `scalar subquery`, `NOT IN`, `subquery in FROM`, `correlated subquery` | 18, 28, 29, 34, 37, 38, 47 |
+| 15 | `union` | `UNION ALL` | 36, 39, 41 |
+| 16 | `cte` | `CTE` | 22 |
+| 17 | `windows` | `window functions`, `PARTITION BY`, `DENSE_RANK` | 42, 43 |
+| 18 | `windows-2` | `LAG / LEAD`, `running total`, `window frame` | 33, 35, 40 |
+| 19 | `delete` | `DELETE` | 46 |
 
 Between them the lessons teach every glossary entry once and open all 50 problems. Entries that already
 link to a lesson (`SELECT`, `AS`, `WHERE`, `AND / OR`, `JOIN`, `LEFT JOIN`) keep doing so; each new lesson adds
@@ -99,8 +107,8 @@ its `lesson` link to the entries it teaches.
 
 ### Interview questions
 
-Each lesson has interview questions about its topic. They are stored once, in `content/interview.json`, and
-shown on the Interview page and at the end of each lesson's Learn tab ([interview.md](./interview.md)).
+Each lesson has interview questions about its topic, stored and shown as described in
+[interview.md](./interview.md).
 
 ### Notes on the order
 
@@ -115,7 +123,7 @@ shown on the Interview page and at the end of each lesson's Learn tab ([intervie
   the same order for every query from then on.
 - **Lessons 6 to 8 in three steps:** the aggregate functions first (one number for the whole table), then
   GROUP BY (one per group), then HAVING (filtering the groups). Learners who meet all three at once stall.
-- **Lesson 9 is the bridge:** `CASE` inside `SUM` or `COUNT` (conditional aggregation) is the most common
+- **Lesson 10 is the bridge:** `CASE` inside `SUM` or `COUNT` (conditional aggregation) is the most common
   trick in the 50 problems, so it gets its own lesson.
 - **Dates and text in the middle:** they are small, and they unlock problems from the aggregate and string
   sections, so they come before the subquery lessons rather than at the end.
@@ -130,8 +138,8 @@ shown on the Interview page and at the end of each lesson's Learn tab ([intervie
 1. Add `content/learn/NN-slug.json` (the format above) with its own tiny database, so a lesson never needs
    another lesson's tables. Use pets, books or orders, with the fewest rows that show the idea.
 2. Teach one idea. If a section needs more than a sentence or two, the lesson is too big: split it.
-3. Add the lesson's interview questions to `content/interview.json` ([interview.md](./interview.md)), and make
-   a task of the one that needs a query.
+3. Add the lesson's interview questions ([interview.md](./interview.md)), and make a task of the one that
+   needs a query.
 4. Write each task so that a wrong first attempt is likely and the check explains why (extra columns, wrong
    rows). Include one task that fails on NULL or on a duplicate where the lesson's topic can.
 5. Set `practice` to the problems in the table above, only those that need nothing taught later.
@@ -143,8 +151,9 @@ below it, so append where you can.
 
 ### Left for later
 
-- **Recursive CTEs.** Lesson 16 does not teach them: whether the canvas can draw one has not been checked.
-  The interview page has the question, with the caveat. Try it before promising a task.
+- **Recursive CTEs.** Lesson 16 does not teach them. The canvas can run one but not draw its steps
+  ([visualizer.md](./visualizer.md#limitations)), so a task would show less than the idea needs. The interview
+  page has the question.
 - **Lesson 9's alias example is read-only.** SQLite accepts an alias in `WHERE`, so a task would pass when the
   point is that standard SQL rejects it. Revisit if the engine ever flags it.
 

@@ -18,11 +18,14 @@ lazily, and its file name carries the sql.js version so it can be cached forever
 LeetCode accepts MySQL. The gaps are closed where it is cheap:
 
 - added as functions: `DATEDIFF`, `DATE_FORMAT`, `YEAR`, `MONTH`, `DAY`, `CHAR_LENGTH`, `REGEXP`;
-- already in SQLite: `IF`/`IIF`, `CONCAT`, window functions;
+- already in the SQLite build (3.54, checked with `SELECT IF(1,2,3), CONCAT('a','b')`): `IF`/`IIF`, `CONCAT`,
+  window functions. No wrapper is needed, and no error hint should say otherwise;
 - not closed: integer division truncates in SQLite, so `7 / 2` is `3`. The glossary's "integer division"
   entry covers it on the problems where it matters.
 
-Each problem page carries a one-line "runs on SQLite" note.
+This section is the one place that states the MySQL and SQLite differences. The site shows them once, in
+the homepage FAQ ("Will my answers work on LeetCode?"); each problem page has a short note that links
+there instead of repeating them.
 
 ## Checking an answer
 

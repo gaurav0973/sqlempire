@@ -128,14 +128,7 @@ const FUNCTIONS = [
 ];
 
 const MYSQL_ISMS: Record<string, string> = {
-  concat: "In SQLite, join text with || : first_name || ' ' || last_name.",
   now: "SQLite has no NOW(). Use date('now') or datetime('now').",
-  year: "SQLite has no YEAR(). Use strftime('%Y', some_date).",
-  month: "SQLite has no MONTH(). Use strftime('%m', some_date).",
-  day: "SQLite has no DAY(). Use strftime('%d', some_date).",
-  datediff: "SQLite has no DATEDIFF(). Subtract julianday() values: julianday(b) - julianday(a).",
-  date_format: "SQLite has no DATE_FORMAT(). Use strftime(format, date).",
-  if: "SQLite uses IIF(condition, a, b) or CASE WHEN ... THEN ... ELSE ... END.",
   isnull: "Use IFNULL(x, fallback) or COALESCE(x, fallback) in SQLite.",
   len: "SQLite calls it LENGTH().",
   left: "SQLite has no LEFT(). Use substr(text, 1, n).",

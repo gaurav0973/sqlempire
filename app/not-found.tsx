@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { ButtonLink } from "@/ui/primitives";
+
+export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
@@ -6,11 +9,16 @@ export default function NotFound() {
       <p className="font-montserrat text-ink-muted text-6xl font-semibold tracking-tight">404</p>
       <h1 className="text-2xl font-medium sm:text-3xl">Page not found</h1>
       <p className="text-ink-muted">
-        There&apos;s nothing at this address. The 50 problems are all on one list.
+        There&apos;s nothing at this address. Start from the lessons, or pick a problem.
       </p>
-      <ButtonLink href="/problems" variant="solid">
-        See all problems
-      </ButtonLink>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <ButtonLink href="/learn" variant="solid">
+          Go to Learn
+        </ButtonLink>
+        <ButtonLink href="/problems" variant="outline">
+          See all problems
+        </ButtonLink>
+      </div>
     </div>
   );
 }

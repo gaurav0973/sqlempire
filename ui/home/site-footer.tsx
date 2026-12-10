@@ -1,13 +1,17 @@
 import { lessonTopic, type LessonSummary, type ProblemSummary } from "@/content/schema";
 import { Footer } from "../chai/blocks/landing";
 
-/** The homepage footer: the wordmark, then links to the lessons, the problems and the source plan. */
+/**
+ * The footer: the wordmark, then links to the lessons, the problems and the source plan. The homepage
+ * passes the lessons and the first problem for a fuller list; the list pages (see route-footer.tsx)
+ * leave them out.
+ */
 export function SiteFooter({
   lessons,
-  problems,
+  firstProblem,
 }: {
-  lessons: LessonSummary[];
-  problems: ProblemSummary[];
+  lessons?: LessonSummary[];
+  firstProblem?: ProblemSummary;
 }) {
   return (
     <Footer
@@ -18,7 +22,10 @@ export function SiteFooter({
           title: "Learn",
           links: [
             { label: "All lessons", href: "/learn" },
-            ...lessons.map((l) => ({ label: lessonTopic(l), href: `/learn/${l.slug}` })),
+            ...(lessons ?? []).map((l) => ({
+              label: lessonTopic(l),
+              href: `/learn/${l.slug}`,
+            })),
           ],
         },
         {
@@ -27,7 +34,9 @@ export function SiteFooter({
             { label: "All problems", href: "/problems" },
             { label: "Interview questions", href: "/interview" },
             { label: "Theory questions", href: "/theory" },
-            { label: "First problem", href: `/problems/${problems[0]!.slug}` },
+            ...(firstProblem
+              ? [{ label: "First problem", href: `/problems/${firstProblem.slug}` }]
+              : []),
           ],
         },
         {

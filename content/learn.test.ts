@@ -4,6 +4,7 @@ import { LevelSession } from "@/engine/session";
 import { buildFlow } from "@/visualizer/flow";
 import { tableShapes } from "./tables";
 import { getLessonSummaries, loadLessons } from "./loader";
+import { SECTIONS } from "./schema";
 
 describe("lessons", () => {
   it("load, in order, with summaries", () => {
@@ -30,6 +31,11 @@ describe("lessons", () => {
       "delete",
     ]);
     expect(getLessonSummaries()).toHaveLength(lessons.length);
+  });
+
+  it("are all named by the sections that say to learn them first", () => {
+    const slugs = new Set(loadLessons().map((l) => l.slug));
+    for (const s of SECTIONS) for (const l of s.learnFirst) expect(slugs.has(l), l).toBe(true);
   });
 
   for (const lesson of loadLessons()) {

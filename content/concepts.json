@@ -55,7 +55,7 @@
   },
   {
     "name": "ORDER BY",
-    "body": "Sorts the result, ascending by default; `DESC` reverses. Later columns break ties. It runs last, so it can use `SELECT` aliases.",
+    "body": "Sorts the result, ascending by default; `DESC` reverses. Later columns break ties. It runs after `SELECT`, so it can use its aliases.",
     "example": "ORDER BY percentage DESC, contest_id",
     "lesson": "sorting"
   },

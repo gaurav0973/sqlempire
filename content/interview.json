@@ -33,7 +33,7 @@
     "lesson": "join",
     "kind": "concept",
     "question": "What links two tables, and what are a primary key and a foreign key?",
-    "answer": "A shared column. The primary key uniquely identifies a row (one per table). A foreign key is a column that holds another table's primary key, which is what you join on."
+    "answer": "A shared column. The primary key uniquely identifies a row (one per table). A foreign key is a column that usually holds another table's primary key, which is what you join on. The Theory page has the finer points."
   },
   {
     "id": 6,
@@ -47,14 +47,14 @@
     "lesson": "filtering",
     "kind": "trap",
     "question": "Why does `WHERE col = NULL` return nothing, and what do you write instead?",
-    "answer": "`NULL` is unknown, and a comparison with unknown is never true. Write `col IS NULL` or `col IS NOT NULL`."
+    "answer": "A comparison with `NULL` is never true, so test it with `IS NULL` or `IS NOT NULL`."
   },
   {
     "id": 8,
     "lesson": "filtering",
     "kind": "trap",
     "question": "Why does `WHERE col <> 5` leave out the rows where `col` is empty?",
-    "answer": "Empty compared with anything is unknown, not true, so the row is dropped. Add `OR col IS NULL` to keep it."
+    "answer": "The test is unknown for an empty value, so the row never passes. Ask for it with `OR col IS NULL`."
   },
   {
     "id": 9,
@@ -91,14 +91,14 @@
     "lesson": "sorting",
     "kind": "concept",
     "question": "Where do empty values land with `ORDER BY`?",
-    "answer": "In SQLite they come first when ascending and last when descending. Other engines differ, so state it in the query if it matters."
+    "answer": "It differs by engine, so do not depend on it. Sort explicitly when empty values must come first or last."
   },
   {
     "id": 14,
     "lesson": "sorting",
     "kind": "query",
     "question": "Return the Nth highest salary. Why does it need `DISTINCT`, and what comes back when there are fewer than N values?",
-    "answer": "Take the distinct salaries, sort descending, skip N-1. Without `DISTINCT` two people sharing a salary would fill two places. With fewer than N values you get no row at all, not `NULL`.",
+    "answer": "Take the distinct salaries, sort descending, skip N-1. Without `DISTINCT` two people sharing a salary would fill two places. With fewer than N values the query returns no row; wrap it as `SELECT (...)` to get `NULL`, as problem 47 asks.",
     "example": "SELECT DISTINCT salary\nFROM Staff\nORDER BY salary DESC\nLIMIT 1 OFFSET 1;"
   },
   {
@@ -134,7 +134,7 @@
     "lesson": "group-by",
     "kind": "concept",
     "question": "Why must every column in `SELECT` be in `GROUP BY` or inside an aggregate?",
-    "answer": "A group has many rows, so a plain column has no single value to show. SQLite lets it through and picks an arbitrary row; MySQL 8 rejects it. Write queries that both accept."
+    "answer": "Each group becomes one output row, so every column in it needs exactly one value per group: grouped or aggregated."
   },
   {
     "id": 20,
@@ -156,7 +156,7 @@
     "lesson": "having",
     "kind": "concept",
     "question": "What is the difference between `WHERE` and `HAVING`, and why does `WHERE COUNT(*) > 1` fail?",
-    "answer": "`WHERE` filters rows before grouping, `HAVING` filters groups after it. When `WHERE` runs there are no groups to count, so SQLite reports 'misuse of aggregate'."
+    "answer": "`WHERE` runs before the groups exist, so it can only test single rows. `HAVING` runs after grouping and can test an aggregate such as `COUNT(*)`."
   },
   {
     "id": 23,
@@ -185,7 +185,7 @@
     "lesson": "order-of-execution",
     "kind": "trap",
     "question": "Why can `ORDER BY` use a column alias when `WHERE` cannot?",
-    "answer": "`SELECT`, where the alias is made, runs before `ORDER BY` but after `WHERE`. Standard SQL and MySQL reject an alias in `WHERE`; SQLite is lenient and accepts it, so do not rely on it."
+    "answer": "The alias is created in `SELECT`, which runs after `WHERE` but before `ORDER BY`, so only `ORDER BY` can see it."
   },
   {
     "id": 27,
@@ -246,7 +246,7 @@
     "lesson": "dates",
     "kind": "concept",
     "question": "Why does date code differ between MySQL, Postgres and SQL Server, and what do you use here?",
-    "answer": "There is no single standard: MySQL has `DATEDIFF` and `DATE_FORMAT`, Postgres `DATE_TRUNC`, SQL Server `DATEADD`. Here use `strftime`, `DATE(day, '-30 day')` and `JULIANDAY` (`DATEDIFF` also works)."
+    "answer": "There is no single standard: MySQL has `DATEDIFF` and `DATE_FORMAT`, Postgres `DATE_TRUNC`, SQL Server `DATEADD`. Here use `strftime`, `DATE(day, '-30 day')` and `JULIANDAY`."
   },
   {
     "id": 35,
@@ -261,7 +261,7 @@
     "lesson": "strings",
     "kind": "trap",
     "question": "What does joining a text with an empty value using `||` return?",
-    "answer": "`NULL`: one empty part empties the whole text. Guard it with `COALESCE(col, '')`."
+    "answer": "`NULL`. Any `NULL` part makes the whole result `NULL`, so wrap the nullable column in `COALESCE(col, '')`."
   },
   {
     "id": 37,
@@ -276,7 +276,7 @@
     "lesson": "subqueries",
     "kind": "trap",
     "question": "Why can `NOT IN (subquery)` return no rows at all, and what do you use instead?",
-    "answer": "If the list contains one `NULL`, every comparison becomes unknown and no row passes. Filter the `NULL` out of the list, or use `NOT EXISTS`, which is safe."
+    "answer": "One `NULL` in the list makes every comparison unknown, so no row passes. `NOT EXISTS` does not have that problem."
   },
   {
     "id": 39,
@@ -306,7 +306,7 @@
     "lesson": "union",
     "kind": "concept",
     "question": "What is the difference between `UNION` and `UNION ALL`? Which is faster, and why?",
-    "answer": "`UNION` removes duplicate rows, `UNION ALL` keeps them. `UNION ALL` is usually faster because it skips the de-duplication step, so default to it unless you need the clean-up."
+    "answer": "`UNION` also removes duplicates, which costs a sort or hash step. Use `UNION ALL` when repeats are fine or impossible."
   },
   {
     "id": 43,
@@ -328,14 +328,14 @@
     "lesson": "cte",
     "kind": "concept",
     "question": "When do you choose a CTE over a subquery?",
-    "answer": "For readability, or to use one result twice. Speed depends on the engine, so do not promise it; check the execution plan."
+    "answer": "When it reads better or you need the result twice. Do not promise speed; check the plan."
   },
   {
     "id": 46,
     "lesson": "cte",
     "kind": "concept",
     "question": "How do you walk a hierarchy of employees and managers?",
-    "answer": "A recursive CTE: a starting query for the top of the tree, plus a step that joins back to the CTE, combined with `UNION ALL`, repeated until no new rows appear. The canvas shows its result but cannot draw the steps."
+    "answer": "A recursive CTE: a starting query for the top of the tree, plus a step that joins back to the CTE, combined with `UNION ALL`, repeated until no new rows appear."
   },
   {
     "id": 47,
@@ -404,7 +404,7 @@
     "lesson": "delete",
     "kind": "concept",
     "question": "What is the difference between `DELETE`, `TRUNCATE` and `DROP`? Which can be undone?",
-    "answer": "`DELETE` removes chosen rows. `TRUNCATE` empties a whole table fast (SQLite has no `TRUNCATE`). `DROP` removes the table itself. `DELETE` can be rolled back in a transaction; for `TRUNCATE` it depends on the engine; a `DROP` cannot be undone."
+    "answer": "They differ in how much they remove: chosen rows, every row, or the whole table. Only `DELETE` is reliably undone by a rollback; SQLite has no `TRUNCATE`."
   },
   {
     "id": 56,
@@ -419,6 +419,6 @@
     "lesson": "delete",
     "kind": "trap",
     "question": "How do you check what a `DELETE` will remove before you run it?",
-    "answer": "Run the same `WHERE` as a `SELECT` first and read the rows. Only when they are the ones you mean to remove, swap `SELECT *` for `DELETE`."
+    "answer": "Turn it into a `SELECT` with the same `WHERE` and read the rows it returns, before anything is removed."
   }
 ]

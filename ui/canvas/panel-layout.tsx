@@ -31,7 +31,8 @@ const iconBtn =
 /**
  * Three panels in a row that the learner can resize (drag the divider, or focus it and use the arrow
  * keys) and fold away. The canvas is the flexible one; the side panels have a width.
- * Below the `lg` breakpoint they simply stack.
+ * Below the `lg` breakpoint they simply stack, and a link at the top jumps past the first panel to the
+ * canvas, since on a phone the canvas sits below the text.
  */
 export function PanelLayout({ panels }: { panels: Record<PanelId, PanelSpec> }) {
   const order = PANEL_ORDER;
@@ -90,6 +91,12 @@ export function PanelLayout({ panels }: { panels: Record<PanelId, PanelSpec> }) 
       className="flex min-h-0 flex-1 flex-col gap-3 lg:flex-row lg:gap-0"
       data-testid="panel-layout"
     >
+      <a
+        href="#canvas-panel"
+        className="text-ink-muted hover:text-foreground w-fit text-xs underline underline-offset-4 transition-colors lg:hidden"
+      >
+        Jump to the canvas
+      </a>
       {order.map((id, i) => {
         const spec = panels[id];
         const isCanvas = id === "canvas";
@@ -100,7 +107,8 @@ export function PanelLayout({ panels }: { panels: Record<PanelId, PanelSpec> }) 
             <section
               aria-label={spec.title}
               data-panel={id}
-              className={`card flex min-h-0 min-w-0 flex-col overflow-hidden ${
+              id={isCanvas ? "canvas-panel" : undefined}
+              className={`card flex min-h-0 min-w-0 scroll-mt-16 flex-col overflow-hidden ${
                 isCanvas ? "min-h-[420px] lg:min-h-0 lg:flex-1" : "lg:flex-none"
               } ${folded ? "lg:w-[var(--w)]" : side ? "lg:w-[var(--w)]" : ""}`}
               style={

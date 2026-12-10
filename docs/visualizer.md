@@ -29,6 +29,8 @@ A query the visualizer cannot handle still runs; the result shows with a note th
 - Window functions show their results (a running total, a rank) but not the rows each value came from.
 - An inner query in FROM (for example Biggest Single Number) shows only its result, with no row links back.
 - A CTE card has no row-by-row links back to the table it reads.
+- A recursive CTE (`WITH RECURSIVE`) runs and is drawn as an ordinary CTE card holding its final rows. The
+  canvas does not draw the repeating steps. Checked on a manager chain query.
 - A correlated subquery (for example Product Price at a Given Date) is described in words, since it has no
   single result to draw.
 - Wide chains (a UNION of several parts, or Students and Examinations) are small when fitted; full screen

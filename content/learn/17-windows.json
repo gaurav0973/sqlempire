@@ -1,7 +1,7 @@
 {
   "id": 17,
   "slug": "windows",
-  "title": "Window functions: ranking",
+  "title": "Ranking: window functions and PARTITION BY",
   "summary": "Rank rows inside each group without collapsing them, and keep the top few.",
   "stage": "Windows and changes",
   "intro": [
@@ -15,8 +15,8 @@
       "body": "On the values 100, 90, 90, 80: `ROW_NUMBER` gives 1, 2, 3, 4. `RANK` gives 1, 2, 2, 4 (it skips). `DENSE_RANK` gives 1, 2, 2, 3 (no gap)."
     },
     {
-      "title": "Top N per group",
-      "body": "A window function cannot be used in `WHERE`. Rank in a CTE, then filter in the outer query.",
+      "title": "Top N per group (come back to this)",
+      "body": "A window function cannot be used in `WHERE`, so rank in a CTE (lesson 16) and filter in the outer query. Task 2 uses this. If a CTE still feels new, do the other tasks first.",
       "example": "WITH ranked AS (\n  SELECT name, dept,\n    DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS r\n  FROM Staff\n)\nSELECT name, dept\nFROM ranked\nWHERE r <= 2;"
     },
     {

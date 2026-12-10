@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { getSummaries } from "@/content/loader";
 import { SITE } from "@/lib/site";
 import { ThemeProvider, ThemeScript } from "@/ui/chai/theme-provider";
+import { RouteFooter } from "@/ui/route-footer";
 import { SiteHeader } from "@/ui/site-header";
 import { Analytics } from "@/ui/analytics";
 import "./globals.css";
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main id="main" className="flex flex-1 flex-col">
             {children}
           </main>
+          <RouteFooter />
         </ThemeProvider>
         <Analytics />
       </body>

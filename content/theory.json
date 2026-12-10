@@ -15,310 +15,292 @@
     "id": 3,
     "topic": "basics",
     "question": "What are DDL, DML, DCL and TCL?",
-    "answer": "DDL changes structure: `CREATE`, `ALTER`, `DROP`, `TRUNCATE`. DML changes data: `INSERT`, `UPDATE`, `DELETE` (some add `SELECT` as DQL). DCL sets permissions: `GRANT`, `REVOKE`. TCL controls transactions: `COMMIT`, `ROLLBACK`, `SAVEPOINT`."
+    "answer": "DDL changes structure: `CREATE`, `ALTER`, `DROP`, `TRUNCATE`. DML changes data: `INSERT`, `UPDATE`, `DELETE` (some add `SELECT` as DQL). DCL sets permissions: `GRANT`, `REVOKE`. TCL controls transactions: `COMMIT`, `ROLLBACK`, `SAVEPOINT`. The Interview page compares `DELETE`, `TRUNCATE` and `DROP`."
   },
   {
     "id": 4,
-    "topic": "basics",
-    "question": "What is the difference between `DELETE`, `TRUNCATE` and `DROP`?",
-    "answer": "`DELETE` removes the rows you choose and can use `WHERE`. `TRUNCATE` empties the whole table but keeps its structure. `DROP` removes the table itself. Whether `TRUNCATE` can be rolled back depends on the engine."
-  },
-  {
-    "id": 5,
     "topic": "keys",
     "question": "What are a super key, a candidate key and a primary key?",
     "answer": "A super key is any set of columns that is unique per row. A candidate key is a super key with nothing to spare. The primary key is the candidate key you pick to identify rows. The other candidates are alternate keys."
   },
   {
-    "id": 6,
+    "id": 5,
     "topic": "keys",
     "question": "What is the difference between a primary key and a unique key?",
     "answer": "A table has one primary key, and it rejects `NULL`. A table can have many `UNIQUE` constraints, and they allow `NULL` (several, in MySQL and PostgreSQL)."
   },
   {
-    "id": 7,
+    "id": 6,
     "topic": "keys",
     "question": "What is a composite key, and what is a compound key?",
-    "answer": "A composite key uses two or more columns together. A compound key is a composite key where each column is also a foreign key, such as the student and course ids in an enrolment table."
+    "answer": "A composite key uses two or more columns together. A compound key is often defined as a composite key where each column is also a foreign key, such as the student and course ids in an enrolment table. Some sources use the two words interchangeably."
   },
   {
-    "id": 8,
+    "id": 7,
     "topic": "keys",
     "question": "Natural key or surrogate key: which should be the primary key?",
     "answer": "A surrogate is a generated id with no meaning. Common advice is to make it the primary key and keep the natural key (an email, an ISBN) as `UNIQUE`. A national id makes a poor primary key, since it spreads into every foreign key and URL."
   },
   {
-    "id": 9,
+    "id": 8,
     "topic": "keys",
     "question": "What can a foreign key point at?",
     "answer": "A candidate key in the parent table: its primary key or any `UNIQUE` column. It does not have to be the primary key. The database then refuses a child row whose value has no match in the parent."
   },
   {
-    "id": 10,
+    "id": 9,
     "topic": "keys",
     "question": "What does `ON DELETE CASCADE` do?",
     "answer": "When a parent row is deleted, the child rows that reference it are deleted too. The alternative is to refuse the delete while children exist. Cascades are convenient but can remove much more than expected, so use them on purpose.",
     "example": "CREATE TABLE Orders (\n  order_id INTEGER PRIMARY KEY,\n  customer_id INTEGER REFERENCES Customers(customer_id) ON DELETE CASCADE\n);"
   },
   {
-    "id": 11,
+    "id": 10,
     "topic": "constraints",
     "question": "Which constraints does SQL have, and what does each do?",
     "answer": "`NOT NULL` blocks empty values. `UNIQUE` blocks repeats. `PRIMARY KEY` is both, once per table. `FOREIGN KEY` ties a row to a parent. `CHECK` enforces a condition. `DEFAULT` fills a value when none is given, though it restricts nothing. They can be added later with `ALTER TABLE`."
   },
   {
-    "id": 12,
+    "id": 11,
     "topic": "constraints",
     "question": "What is the difference between `CHAR` and `VARCHAR`?",
     "answer": "`CHAR(n)` is fixed length and pads short values with spaces. `VARCHAR(n)` stores only what it is given, up to n. SQLite does not enforce the length, while PostgreSQL, SQL Server, Oracle and strict MySQL reject a value that is too long."
   },
   {
-    "id": 13,
+    "id": 12,
     "topic": "design",
     "question": "How do you model one-to-one, one-to-many and many-to-many?",
     "answer": "One-to-many: the foreign key goes on the many side (one customer has many orders, so the key is on orders). One-to-one: a foreign key that is also `UNIQUE`. Many-to-many: a junction table with a foreign key to each side."
   },
   {
+    "id": 13,
+    "topic": "design",
+    "question": "What is a junction table, and why can a many-to-many relationship not be one extra column?",
+    "answer": "A table that links two others, with a foreign key to each, usually as a composite primary key, plus facts about the link such as an enrolment date. One `track_id` on a playlist would allow only one track, so the pairs get their own table, one row per pair."
+  },
+  {
     "id": 14,
-    "topic": "design",
-    "question": "What is a junction table?",
-    "answer": "A table that links two others in a many-to-many relationship. It holds a foreign key to each, usually as a composite primary key, plus any facts about the link itself, such as an enrolment date."
-  },
-  {
-    "id": 15,
-    "topic": "design",
-    "question": "Why can a many-to-many relationship not be one extra column?",
-    "answer": "A single `track_id` on a playlist would allow only one track per playlist. Each side needs many partners, so the pairs go in their own table, one row per pair."
-  },
-  {
-    "id": 16,
     "topic": "design",
     "question": "What is an ER diagram?",
     "answer": "A picture of a design: the entities (future tables), their attributes, and the relationships between them with their cardinality. It is drawn before the tables are built, and keys and junction tables come out of it."
   },
   {
-    "id": 17,
+    "id": 15,
     "topic": "normalisation",
     "question": "Why normalise a database?",
     "answer": "To store each fact once. That removes redundancy and the update, insert and delete anomalies it causes: a changed fact that is stored in many rows can be missed in some of them."
   },
   {
-    "id": 18,
+    "id": 16,
     "topic": "normalisation",
     "question": "Explain 1NF, 2NF and 3NF.",
     "answer": "1NF: each cell holds one value, with no repeating groups. 2NF: every non-key column depends on the whole key, not part of it. 3NF: non-key columns depend on the key and nothing else, so no non-key column decides another."
   },
   {
-    "id": 19,
+    "id": 17,
     "topic": "normalisation",
     "question": "What is BCNF, and how does it differ from 3NF?",
     "answer": "BCNF is a stricter 3NF: for every dependency, the left side (the determinant) must be a candidate key. It matters when a table has overlapping candidate keys, where 3NF can still allow an anomaly."
   },
   {
-    "id": 20,
+    "id": 18,
     "topic": "normalisation",
     "question": "A table repeats the customer's city on every order row. Which form does it break?",
     "answer": "3NF. The city depends on the customer, not on the order key. Move customers to their own table and keep a `customer_id` on orders. Interviewers usually give a table like this and ask you to name the form and fix it."
   },
   {
-    "id": 21,
+    "id": 19,
     "topic": "normalisation",
     "question": "What is denormalisation, and when is it worth it?",
     "answer": "Copying facts on purpose to avoid joins. It pays when reads far outnumber writes and the joins are the bottleneck. The cost is more storage and updates that must change every copy. Say so whenever normalisation comes up."
   },
   {
-    "id": 22,
+    "id": 20,
     "topic": "objects",
     "question": "What is the difference between a view and a materialized view?",
     "answer": "A view stores only its query and recomputes on every use. A materialized view stores the result, so it reads faster but goes stale until refreshed. SQLite has views but no materialized views.",
     "example": "CREATE VIEW big_orders AS\nSELECT * FROM Orders WHERE amount > 100;"
   },
   {
-    "id": 23,
+    "id": 21,
     "topic": "objects",
     "question": "What is the difference between a stored procedure and a function?",
     "answer": "A procedure can take input and output parameters and run DML and transactions. A function returns a value and can be used inside a `SELECT`. This is the SQL Server and Oracle picture, and other engines differ in details."
   },
   {
-    "id": 24,
+    "id": 22,
     "topic": "objects",
     "question": "What is a trigger?",
     "answer": "Code the database runs by itself when a row is inserted, updated or deleted. A procedure has to be called. Triggers suit audit logs and enforcing rules, but hidden side effects make them hard to debug."
   },
   {
-    "id": 25,
+    "id": 23,
     "topic": "objects",
     "question": "What is a temporary table, and how does it differ from a variable?",
     "answer": "A temporary table holds intermediate results, usually for one session, and several queries can read it. A variable holds one value or a small set in memory."
   },
   {
-    "id": 26,
+    "id": 24,
     "topic": "transactions",
     "question": "What is a transaction?",
     "answer": "A group of statements that succeed or fail as one. Either every change is kept (`COMMIT`) or all are undone (`ROLLBACK`). A bank transfer is the classic case: debit and credit must both happen.",
     "example": "BEGIN;\nUPDATE Accounts SET balance = balance - 50 WHERE id = 1;\nUPDATE Accounts SET balance = balance + 50 WHERE id = 2;\nCOMMIT;"
   },
   {
-    "id": 27,
+    "id": 25,
     "topic": "transactions",
     "question": "What does ACID stand for?",
     "answer": "Atomicity: all or nothing. Consistency: the rules hold before and after. Isolation: concurrent transactions do not interfere. Durability: once committed, the data survives a crash."
   },
   {
-    "id": 28,
+    "id": 26,
     "topic": "transactions",
     "question": "What are `COMMIT`, `ROLLBACK` and `SAVEPOINT`?",
     "answer": "`COMMIT` makes the changes permanent. `ROLLBACK` undoes them. `SAVEPOINT` marks a point inside a transaction, so you can roll back to it and keep the earlier work."
   },
   {
-    "id": 29,
+    "id": 27,
     "topic": "transactions",
     "question": "What are a dirty read, a non-repeatable read and a phantom read?",
     "answer": "Dirty: reading data another transaction has not committed. Non-repeatable: reading the same row twice and getting different values. Phantom: running the same query twice and getting a different set of rows, because another transaction added or removed some."
   },
   {
-    "id": 30,
+    "id": 28,
     "topic": "transactions",
     "question": "Which isolation level prevents which problem?",
     "answer": "In the SQL standard: Read Uncommitted prevents none. Read Committed stops dirty reads. Repeatable Read also stops non-repeatable reads. Serializable stops all three but is the slowest. Real engines differ, so name the engine."
   },
   {
-    "id": 31,
+    "id": 29,
     "topic": "transactions",
     "question": "What is the default isolation level, and how do engines differ from the standard?",
     "answer": "PostgreSQL defaults to Read Committed and MySQL InnoDB to Repeatable Read. PostgreSQL treats Read Uncommitted as Read Committed, and its Repeatable Read also blocks phantom reads, which the standard allows."
   },
   {
-    "id": 32,
+    "id": 30,
     "topic": "locking",
     "question": "What is a deadlock?",
     "answer": "Two transactions each hold a lock the other needs, so neither can go on. The database spots the cycle, rolls one transaction back as the victim, and the application must retry it."
   },
   {
-    "id": 33,
+    "id": 31,
     "topic": "locking",
     "question": "How do you prevent deadlocks?",
     "answer": "Take locks in the same order everywhere, keep transactions short, and do not hold locks while waiting on anything else. Retry a failed transaction a limited number of times with a delay. An index can help by locking fewer rows."
   },
   {
-    "id": 34,
+    "id": 32,
     "topic": "locking",
     "question": "What is the difference between blocking and a deadlock?",
     "answer": "Blocking is normal: one transaction waits for a lock and goes on when it is released. A deadlock is a cycle of waits that never ends by itself, so the engine has to step in."
   },
   {
-    "id": 35,
+    "id": 33,
     "topic": "locking",
     "question": "Optimistic or pessimistic locking?",
     "answer": "Optimistic: no lock, a version column is checked at update, and the loser retries. Good when conflicts are rare. Pessimistic: `SELECT ... FOR UPDATE` locks the row so writers queue. Good when conflicts are likely and the transaction is short.",
     "example": "UPDATE Products\nSET stock = stock - 1, version = version + 1\nWHERE id = 7 AND version = 3;"
   },
   {
-    "id": 36,
+    "id": 34,
     "topic": "indexes",
     "question": "What is an index, and what does it cost?",
     "answer": "A sorted structure, usually a B-tree, that lets the engine find rows without scanning the table. It speeds reads, but takes space and slows every insert, update and delete, since the index must change too."
   },
   {
-    "id": 37,
+    "id": 35,
     "topic": "indexes",
     "question": "What is the difference between a clustered and a non-clustered index?",
     "answer": "A clustered index is the table itself stored in key order, so there is one per table. A non-clustered index is a separate structure pointing back to the rows, and there can be many. InnoDB always clusters on the primary key, SQL Server lets you choose, and PostgreSQL tables are heaps."
   },
   {
-    "id": 38,
+    "id": 36,
     "topic": "indexes",
     "question": "How does a composite index work, and what is the leftmost rule?",
     "answer": "An index on (a, b, c) serves filters on a, on a and b, or on all three, in that order, up to the first range condition. A filter on b alone generally cannot use it. Put the columns you filter by equality first.",
     "example": "CREATE INDEX idx_orders ON Orders (customer_id, order_date);"
   },
   {
-    "id": 39,
+    "id": 37,
     "topic": "indexes",
     "question": "What is a covering index?",
     "answer": "An index that holds every column a query needs, so the engine answers from the index and never reads the table (an index-only scan). PostgreSQL 11 and later can add extra columns with `INCLUDE`. It costs index size and write time."
   },
   {
-    "id": 40,
+    "id": 38,
     "topic": "indexes",
     "question": "Why might the database ignore an index?",
-    "answer": "A function on the column (`YEAR(date)`, `LOWER(email)`), a type mismatch, a composite index whose leading column is missing from the filter, or a filter that matches most rows so a scan is cheaper. Some engines can index the expression."
+    "answer": "A function on the column, such as `LOWER(email)` (see sargable, under Query performance), a type mismatch, a composite index whose leading column is missing from the filter, or a filter that matches most rows so a scan is cheaper. Some engines can index the expression."
   },
   {
-    "id": 41,
+    "id": 39,
     "topic": "performance",
-    "question": "How do you find out why a query is slow?",
-    "answer": "Take a baseline, read the plan with `EXPLAIN` (or `EXPLAIN ANALYZE`), compare estimated and actual rows, look for full scans and expensive joins, change one thing, and measure again.",
+    "question": "How do you find out why a query is slow, and what do you look for in the plan?",
+    "answer": "Take a baseline, read the plan with `EXPLAIN` (or `EXPLAIN ANALYZE`), change one thing, and measure again. Warning signs: a full scan of a large table, an expensive join, and a big gap between estimated and actual rows. Plan syntax differs by engine, so name yours.",
     "example": "EXPLAIN QUERY PLAN\nSELECT * FROM Orders WHERE customer_id = 3;"
   },
   {
-    "id": 42,
+    "id": 40,
     "topic": "performance",
     "question": "What does sargable mean?",
     "answer": "A filter is sargable when the engine can answer it with an index. Keep the bare column on one side of the comparison, so write `date >= '2026-01-01'` rather than `YEAR(date) = 2026`."
   },
   {
-    "id": 43,
-    "topic": "performance",
-    "question": "What are the warning signs in an execution plan?",
-    "answer": "A full table scan on a large table, a huge number of rows processed, an expensive join, and a big gap between estimated and actual rows. Plan syntax differs by engine, so name the one you use."
-  },
-  {
-    "id": 44,
+    "id": 41,
     "topic": "scaling",
     "question": "What is the difference between partitioning, sharding and replication?",
     "answer": "Partitioning splits a table inside one database. Sharding spreads the pieces over separate databases, to add capacity. Replication keeps copies, for read scale and to survive a failure. Large systems combine them."
   },
   {
-    "id": 45,
+    "id": 42,
     "topic": "scaling",
     "question": "What is vertical versus horizontal scaling?",
     "answer": "Vertical: a bigger machine. Horizontal: more machines. Do not confuse them with vertical and horizontal partitioning, which describe how a table is split (by column or by row)."
   },
   {
-    "id": 46,
+    "id": 43,
     "topic": "scaling",
     "question": "What do read replicas help with, and what do they not?",
     "answer": "They add read capacity and a standby if the main server fails. They add no write capacity and hold no more data than the main server, since each one is a full copy."
   },
   {
-    "id": 47,
+    "id": 44,
     "topic": "scaling",
     "question": "What are the costs of sharding?",
     "answer": "Queries that span shards, rebalancing when shards are added, and hotspots when one shard gets most of the traffic. The shard key (by range, by hash, or by region) decides how bad they are. Do not shard before you must."
   },
   {
-    "id": 48,
+    "id": 45,
     "topic": "scaling",
     "question": "Explain the CAP theorem.",
     "answer": "When the network splits, a distributed system must choose between consistency and availability. Partition tolerance is a given. With no split it can have both. Vendor labels (MongoDB as CP, Cassandra as AP) vary, and PACELC adds the latency trade-off."
   },
   {
-    "id": 49,
+    "id": 46,
     "topic": "analytics",
     "question": "What is the difference between OLTP and OLAP?",
     "answer": "OLTP runs many small transactions on normalised tables: orders, payments. OLAP runs few, heavy aggregations over history, usually in a warehouse fed from the OLTP systems."
   },
   {
-    "id": 50,
+    "id": 47,
     "topic": "analytics",
     "question": "What are a star schema and a snowflake schema?",
     "answer": "A star has one fact table (measurable events such as sales) surrounded by dimension tables (who, what, when), kept denormalised. A snowflake normalises the dimensions further, with less redundancy but more joins. Stars are simpler for analysts."
   },
   {
-    "id": 51,
+    "id": 48,
     "topic": "analytics",
     "question": "What are the main kinds of NoSQL database?",
     "answer": "Document (JSON records), key-value (the simplest), wide-column (rows with flexible columns) and graph (nodes and edges). Pick the one that matches how the data is read."
   },
   {
-    "id": 52,
+    "id": 49,
     "topic": "analytics",
     "question": "What is BASE, and how does it differ from ACID?",
     "answer": "BASE accepts temporary inconsistency: data is basically available, soft state, and eventually consistent. ACID demands consistency at all times. NoSQL systems often choose BASE to scale out."
   },
   {
-    "id": 53,
+    "id": 50,
     "topic": "security",
     "question": "What is SQL injection, and how do you prevent it?",
     "answer": "Input that changes the meaning of a query, as when text is pasted into it. The main defence is parameterised queries, so input is always data. Names of tables and columns cannot be bound, so check them against an allow-list. Also give the app a least-privilege account.",

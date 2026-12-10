@@ -14,6 +14,10 @@ The theory questions (keys, transactions, indexes) are separate: see [theory.md]
   for a concept, "Practise in lesson N" for a query or a trap. The lesson has the tables and the canvas, so
   the page itself has no editor.
 - A lesson's last block ("Interviewers ask") links to the page, at that lesson's group.
+- Under the title a one-line note says how the page differs from Theory and Practice, and a closing card at
+  the bottom links to both (`ui/cross-links.tsx`, shared with the Theory and Practice pages).
+- The recursive CTE question does not say what the canvas can draw; that is stated once, in
+  [visualizer.md](./visualizer.md#limitations).
 
 ## File format
 

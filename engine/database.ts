@@ -78,7 +78,8 @@ const pad = (n: number, w = 2) => String(n).padStart(w, "0");
 
 /**
  * A few MySQL functions that LeetCode solutions use often, so answers carry over unchanged.
- * SQLite already has IF, IFNULL, CONCAT, SUBSTRING, ROUND, UPPER, LOWER and GROUP_CONCAT.
+ * SQLite already has IF, IIF, IFNULL, CONCAT, SUBSTRING, ROUND, UPPER, LOWER and GROUP_CONCAT
+ * (see docs/engine.md).
  */
 function registerMysqlCompat(db: Database) {
   db.create_function("datediff", (a: SqlJsValue, b: SqlJsValue) => {

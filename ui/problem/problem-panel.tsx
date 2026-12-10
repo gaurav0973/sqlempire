@@ -118,8 +118,14 @@ export function ProblemPanel({
             </p>
           ) : (
             <p className="text-ink-muted text-xs">
-              Queries run on SQLite in your browser. MySQL&apos;s DATEDIFF, DATE_FORMAT, IF and
-              CONCAT work too.
+              Queries run on SQLite in your browser. How that differs from MySQL is in the{" "}
+              <Link
+                href="/#faq"
+                className="hover:text-foreground underline underline-offset-4 transition-colors"
+              >
+                questions on the homepage
+              </Link>
+              .
             </p>
           )}
         </TabPanel>

@@ -1,4 +1,5 @@
 import { THEORY_TOPICS, type TheoryQuestion } from "@/content/schema";
+import { ClosingCard, PageExplainer } from "../cross-links";
 import { QuestionShell } from "../interview/question-item";
 
 /** The theory questions, grouped by topic in the order a learner needs them. */
@@ -11,6 +12,7 @@ export function TheoryList({ questions }: { questions: TheoryQuestion[] }) {
           The questions that are not queries: keys, transactions, indexes and scaling. Read in
           order, <span className="highlight">each topic builds on the one before</span>.
         </p>
+        <PageExplainer page="theory" />
       </div>
       <nav aria-label="Topics" className="mt-8 flex flex-wrap gap-2 sm:justify-center">
         {THEORY_TOPICS.map((t) => (
@@ -49,6 +51,7 @@ export function TheoryList({ questions }: { questions: TheoryQuestion[] }) {
           );
         })}
       </div>
+      <ClosingCard page="theory" />
     </div>
   );
 }

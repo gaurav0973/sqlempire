@@ -1,17 +1,24 @@
 "use client";
 import Link from "next/link";
-import { SECTIONS, type ProblemSummary } from "@/content/schema";
+import { lessonTopic, SECTIONS, type LessonSummary, type ProblemSummary } from "@/content/schema";
 import { useProgress } from "@/store/use-progress";
 import { nextUnsolved } from "@/store/rules";
 import { Level } from "./chai/ui/level";
 import { Progress } from "./chai/ui/progress";
 import { ButtonLink } from "./primitives";
+import { ClosingCard, PageExplainer } from "./cross-links";
 import { Check } from "./icons";
 
 const levelName = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
 
 /** All 50 problems, by section, with what the learner has solved so far. */
-export function ProblemList({ problems }: { problems: ProblemSummary[] }) {
+export function ProblemList({
+  problems,
+  lessons,
+}: {
+  problems: ProblemSummary[];
+  lessons: LessonSummary[];
+}) {
   const hydrated = useProgress((s) => s.hydrated);
   const state = useProgress((s) => s.state);
   const solved = (slug: string) => hydrated && !!state.problems[slug]?.solved;
@@ -30,6 +37,7 @@ export function ProblemList({ problems }: { problems: ProblemSummary[] }) {
           The LeetCode Top SQL 50, in study-plan order. Every one opens with its tables loaded and{" "}
           <span className="highlight">a visualizer ready to run</span>.
         </p>
+        <PageExplainer page="practice" />
       </div>
 
       <div className="card-chai mt-8 flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
@@ -70,6 +78,23 @@ export function ProblemList({ problems }: { problems: ProblemSummary[] }) {
               </p>
             </div>
             <p className="text-gray-600 sm:text-lg dark:text-gray-300">{section.topics}</p>
+            <p className="text-ink-muted mt-1 text-xs">
+              Learn this first:{" "}
+              {section.learnFirst.map((slug, i) => {
+                const lesson = lessons.find((l) => l.slug === slug)!;
+                return (
+                  <span key={slug}>
+                    {i > 0 ? ", " : null}
+                    <Link
+                      href={`/learn/${slug}`}
+                      className="hover:text-brand text-foreground underline underline-offset-4 transition-colors"
+                    >
+                      {lessonTopic(lesson)}
+                    </Link>
+                  </span>
+                );
+              })}
+            </p>
             <ol className="card-chai divide-border mt-4 divide-y overflow-hidden">
               {list.map((p) => {
                 const isSolved = solved(p.slug);
@@ -115,7 +140,9 @@ export function ProblemList({ problems }: { problems: ProblemSummary[] }) {
         );
       })}
 
-      <p className="text-ink-muted mt-12 text-center text-xs">
+      <ClosingCard page="practice" />
+
+      <p className="text-ink-muted mt-8 text-center text-xs">
         Problem selection follows LeetCode&apos;s Top SQL 50 study plan. Statements and data are
         written for this site. Not affiliated with LeetCode.
       </p>

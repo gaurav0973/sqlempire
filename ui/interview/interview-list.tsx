@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { InterviewKind, InterviewQuestion, LessonSummary } from "@/content/schema";
 import { Button } from "../primitives";
+import { ClosingCard, PageExplainer } from "../cross-links";
 import { KIND_LABEL, QuestionItem } from "./question-item";
 
 type Filter = InterviewKind | "all";
@@ -31,6 +32,7 @@ export function InterviewList({
           What interviewers ask about each topic, with the short answer.{" "}
           <span className="highlight">Practise any of them in its lesson</span>, on the canvas.
         </p>
+        <PageExplainer page="interview" />
       </div>
       <div
         role="group"
@@ -73,6 +75,7 @@ export function InterviewList({
           );
         })}
       </div>
+      <ClosingCard page="interview" />
       <p className="text-ink-muted mt-8 text-center text-xs">
         {KIND_LABEL.concept}: explain it. {KIND_LABEL.query}: write it. {KIND_LABEL.trap}: spot the
         bug.

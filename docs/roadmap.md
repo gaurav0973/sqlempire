@@ -18,13 +18,9 @@
     workspace shell, editor pane and nav; one content loader routine; unused components, icons and packages
     removed; the docs split into one file per feature.
 
-14. **Learn track completed:** 19 lessons from SELECT to window functions and DELETE, grouped by stage, each
-    with a researched interview question or two ([learn.md](./learn.md)); the glossary links each entry to its
-    lesson, and lessons can have DELETE tasks.
-
-15. **Interview page:** 57 questions with short answers on `/interview`, a third tab beside Learn and Practice,
-    also listed at the end of each lesson ([interview.md](./interview.md)).
-16. **Theory page:** 53 theory questions in 13 topics on `/theory`, the fourth tab ([theory.md](./theory.md)).
+14. **Learn track completed:** every lesson, from SELECT to DELETE ([learn.md](./learn.md)).
+15. **Interview page:** `/interview`, a third tab beside Learn and Practice ([interview.md](./interview.md)).
+16. **Theory page:** `/theory`, the fourth tab ([theory.md](./theory.md)).
 
 ## Next
 
@@ -42,6 +38,7 @@
 Visualizer limits are in [visualizer.md](./visualizer.md#limitations). Beyond those:
 
 - Integer division differs from MySQL ([engine.md](./engine.md#sqlite-versus-mysql)).
+- A recursive CTE is drawn as one card, without its steps ([visualizer.md](./visualizer.md#limitations)).
 - Only the sample rows on the site are checked, so a query can pass here and fail one of LeetCode's hidden
   tests.
 - Only a few problems have been looked at on screen in every section; the rest are covered by tests that

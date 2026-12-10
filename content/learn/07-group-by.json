@@ -12,7 +12,7 @@
     },
     {
       "title": "Every SELECT column",
-      "body": "Each `SELECT` column must be in `GROUP BY` or inside an aggregate. SQLite lets a stray column through and shows an arbitrary row; MySQL 8 rejects it. Write queries both accept."
+      "body": "Each `SELECT` column must be in `GROUP BY` or inside an aggregate, so every group shows one value per column."
     },
     {
       "title": "Group by two columns",
@@ -27,6 +27,10 @@
     {
       "title": "DISTINCT or GROUP BY?",
       "body": "`SELECT DISTINCT region` and `GROUP BY region` return the same rows. Reach for `GROUP BY` when you also need an aggregate for each group."
+    },
+    {
+      "title": "Note: other engines",
+      "body": "SQLite lets a stray column through and shows an arbitrary row. MySQL 8 rejects it, so write queries both accept."
     }
   ],
   "tables": [

@@ -3,7 +3,7 @@ import type { SchemaInfo } from "./types";
 
 /**
  * Warnings for mistakes SQLite accepts silently but that are almost always bugs for a beginner.
- * (SQLite treats an unknown "double-quoted" identifier as a string — a classic trap.)
+ * (SQLite treats an unknown "double-quoted" identifier as a string, a classic trap.)
  */
 export function lintQuery(sql: string, schema: SchemaInfo): string[] {
   const out: string[] = [];

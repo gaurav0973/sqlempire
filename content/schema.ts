@@ -16,17 +16,54 @@ export const SECTION_IDS = [
 ] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
 
-export const SECTIONS: ReadonlyArray<{ id: SectionId; name: string; topics: string }> = [
-  { id: "select", name: "Select", topics: "SELECT, WHERE, NULL, DISTINCT" },
-  { id: "joins", name: "Basic joins", topics: "INNER, LEFT, CROSS and self joins" },
-  { id: "aggregates", name: "Basic aggregate functions", topics: "COUNT, SUM, AVG, ROUND" },
-  { id: "grouping", name: "Sorting and grouping", topics: "GROUP BY, HAVING, ORDER BY" },
-  { id: "advanced", name: "Advanced select and joins", topics: "CASE, UNION, window functions" },
-  { id: "subqueries", name: "Subqueries", topics: "IN, scalar and correlated subqueries" },
+export const SECTIONS: ReadonlyArray<{
+  id: SectionId;
+  name: string;
+  topics: string;
+  /** Slugs of the Learn lessons to read before this section, in order. */
+  learnFirst: readonly string[];
+}> = [
+  {
+    id: "select",
+    name: "Select",
+    topics: "SELECT, WHERE, NULL, DISTINCT",
+    learnFirst: ["where", "filtering"],
+  },
+  {
+    id: "joins",
+    name: "Basic joins",
+    topics: "INNER, LEFT, CROSS and self joins",
+    learnFirst: ["join", "joins-more"],
+  },
+  {
+    id: "aggregates",
+    name: "Basic aggregate functions",
+    topics: "COUNT, SUM, AVG, ROUND",
+    learnFirst: ["aggregates"],
+  },
+  {
+    id: "grouping",
+    name: "Sorting and grouping",
+    topics: "GROUP BY, HAVING, ORDER BY",
+    learnFirst: ["group-by", "having"],
+  },
+  {
+    id: "advanced",
+    name: "Advanced select and joins",
+    topics: "CASE, UNION, window functions",
+    learnFirst: ["case", "union", "windows"],
+  },
+  {
+    id: "subqueries",
+    name: "Subqueries",
+    topics: "IN, scalar and correlated subqueries",
+    learnFirst: ["subqueries", "cte"],
+  },
   {
     id: "strings",
     name: "Advanced string functions, regex and clauses",
     topics: "String functions, LIKE, REGEXP, DELETE",
+    learnFirst: ["strings", "delete"],
   },
 ];
 
