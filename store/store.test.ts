@@ -6,7 +6,14 @@ import {
   STORAGE_KEY,
 } from "./local-store";
 import { migrate } from "./migrations";
-import { isLessonDone, markSolved, nextUnsolved, solvedCount, withTaskDone } from "./rules";
+import {
+  isLessonDone,
+  markSolved,
+  nextStep,
+  nextUnsolved,
+  solvedCount,
+  withTaskDone,
+} from "./rules";
 import { emptyProgress, PROGRESS_VERSION } from "./types";
 
 class FakeStorage implements Storage {
@@ -187,5 +194,38 @@ describe("lesson progress", () => {
     const state = await store.load();
     await store.save({ ...state, lessons: { select: [0, 1, 2] } });
     expect((await store.load()).lessons).toEqual({ select: [0, 1, 2] });
+  });
+});
+
+describe("nextStep", () => {
+  const lessons = [{ slug: "a" }, { slug: "b" }, { slug: "c" }];
+  const counts = [2, 2, 2];
+  const probs = ["p1", "p2"];
+  const solved = { solved: true, attempts: 1, hintsUsed: 0 };
+  const go = (st: {
+    problems?: Record<string, typeof solved>;
+    lessons?: Record<string, number[]>;
+  }) =>
+    nextStep(lessons, counts, probs, { problems: st.problems ?? {}, lessons: st.lessons ?? {} });
+
+  it("sends a new learner to the start", () => {
+    expect(go({})).toEqual({ kind: "start" });
+  });
+  it("resumes a lesson that is half done before the first unfinished one", () => {
+    expect(go({ lessons: { a: [0, 1], c: [0] } })).toEqual({ kind: "lesson", index: 2 });
+  });
+  it("goes to the first unfinished lesson when none is half done", () => {
+    expect(go({ lessons: { a: [0, 1] } })).toEqual({ kind: "lesson", index: 1 });
+  });
+  it("goes to the next unsolved problem once every lesson is done", () => {
+    const all = { a: [0, 1], b: [0, 1], c: [0, 1] };
+    expect(go({ lessons: all, problems: { p1: solved } })).toEqual({ kind: "problem", slug: "p2" });
+  });
+  it("sends a learner with only solved problems to the next unsolved one", () => {
+    expect(go({ problems: { p1: solved } })).toEqual({ kind: "problem", slug: "p2" });
+  });
+  it("goes back to the start when everything is solved", () => {
+    const all = { a: [0, 1], b: [0, 1], c: [0, 1] };
+    expect(go({ lessons: all, problems: { p1: solved, p2: solved } })).toEqual({ kind: "start" });
   });
 });

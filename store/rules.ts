@@ -45,3 +45,29 @@ export function withTaskDone(
 /** A lesson is finished when every one of its tasks has been passed. */
 export const isLessonDone = (lessons: ProgressState["lessons"], slug: string, tasks: number) =>
   (lessons[slug]?.length ?? 0) >= tasks;
+
+export type NextStep =
+  { kind: "start" } | { kind: "lesson"; index: number } | { kind: "problem"; slug: string };
+
+/**
+ * Where the learner should go next. A lesson that is half done comes first, then the first lesson not
+ * finished. Once every lesson is done (or none was started) it is the next unsolved problem, if any
+ * problem is solved yet. A learner with no progress is sent to the start.
+ */
+export function nextStep(
+  lessons: { slug: string }[],
+  taskCounts: number[],
+  problemSlugs: string[],
+  state: Pick<ProgressState, "problems" | "lessons">,
+): NextStep {
+  const unfinished = lessons.map((l, i) => !isLessonDone(state.lessons, l.slug, taskCounts[i]!));
+  const half = lessons.findIndex(
+    (l, i) => unfinished[i] && (state.lessons[l.slug]?.length ?? 0) > 0,
+  );
+  const index = half >= 0 ? half : unfinished.indexOf(true);
+  if (Object.keys(state.lessons).length > 0 && index >= 0) return { kind: "lesson", index };
+  const solved = solvedCount(problemSlugs, state);
+  const slug = nextUnsolved(problemSlugs, state);
+  if (solved > 0 && slug && solved < problemSlugs.length) return { kind: "problem", slug };
+  return { kind: "start" };
+}

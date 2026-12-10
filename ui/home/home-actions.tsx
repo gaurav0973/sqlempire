@@ -1,8 +1,7 @@
 "use client";
 import Link from "next/link";
 import { lessonTopic, type LessonSummary, type ProblemSummary } from "@/content/schema";
-import { nextUnsolved } from "@/store/rules";
-import { isLessonDone } from "@/store/rules";
+import { nextStep } from "@/store/rules";
 import { useHydrateProgress, useProgress } from "@/store/use-progress";
 import { buttonClass } from "../button-class";
 import { ArrowUpRight } from "../icons";
@@ -23,32 +22,25 @@ export function HomeActions({
 }) {
   const hydrated = useProgress((s) => s.hydrated);
   const state = useProgress((s) => s.state);
-  const done = state.lessons;
   useHydrateProgress();
 
-  // Resume a lesson that is half done; otherwise the first one not finished.
-  const unfinished = lessons.map((l, i) => !isLessonDone(done, l.slug, taskCounts[i]!));
-  const inProgress = lessons.findIndex((l, i) => unfinished[i] && (done[l.slug]?.length ?? 0) > 0);
-  const nextLessonIndex = inProgress >= 0 ? inProgress : unfinished.indexOf(true);
-  const lessonsStarted = Object.keys(done).length > 0;
-  const solved = hydrated ? problems.filter((p) => state.problems[p.slug]?.solved).length : 0;
-  const nextProblem = problems.find(
-    (p) =>
-      p.slug ===
-      nextUnsolved(
-        problems.map((x) => x.slug),
+  // Before progress loads (and on the server) everyone is a first-time visitor.
+  const step = hydrated
+    ? nextStep(
+        lessons,
+        taskCounts,
+        problems.map((p) => p.slug),
         state,
-      ),
-  );
-
+      )
+    : ({ kind: "start" } as const);
   let main = { href: "/learn", label: "Start learning" };
-  if (lessonsStarted && nextLessonIndex >= 0)
-    main = {
-      href: `/learn/${lessons[nextLessonIndex]!.slug}`,
-      label: `Continue: ${lessonTopic(lessons[nextLessonIndex]!)}`,
-    };
-  else if (solved > 0 && nextProblem && solved < problems.length)
-    main = { href: `/problems/${nextProblem.slug}`, label: `Continue: ${nextProblem.title}` };
+  if (step.kind === "lesson") {
+    const lesson = lessons[step.index]!;
+    main = { href: `/learn/${lesson.slug}`, label: `Continue: ${lessonTopic(lesson)}` };
+  } else if (step.kind === "problem") {
+    const problem = problems.find((p) => p.slug === step.slug)!;
+    main = { href: `/problems/${problem.slug}`, label: `Continue: ${problem.title}` };
+  }
 
   return (
     <div className="mt-4 flex flex-wrap items-center gap-4">

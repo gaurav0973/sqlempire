@@ -49,6 +49,8 @@ flowchart LR
   one numbered-file reader in the loader.
 - **Open for extension.** A new kind of page plugs into `CanvasWorkspace` with its own left panel and its own
   check action, without changing the shell. A new kind of content adds a schema and a check to the loader.
+- **The loader stays on the server.** `content/loader.ts` reads files with `node:fs`, so an ESLint rule
+  rejects importing it from `ui/`, `store/` or `visualizer/`. A page loads the data and passes it down as props.
 - **Depend on interfaces.** Progress goes through the `ProgressStore` interface, SQL through the engine
   client, so either can be replaced without touching the UI.
 - **No dead code.** A test or the type checker should fail when something is removed; unused exports and

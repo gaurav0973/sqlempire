@@ -7,7 +7,6 @@
     "dev": "next dev",
     "prebuild": "node scripts/copy-wasm.mjs && tsx scripts/validate-content.ts && tsx scripts/build-demo.ts",
     "build": "next build",
-    "postbuild": "tsx scripts/postbuild-csp.ts",
     "start": "npx serve@14 out -l 3000",
     "lint": "eslint",
     "format": "prettier --write .",

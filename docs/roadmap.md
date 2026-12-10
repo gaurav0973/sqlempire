@@ -21,9 +21,18 @@
 14. **Learn track completed:** every lesson, from SELECT to DELETE ([learn.md](./learn.md)).
 15. **Interview page:** `/interview`, a third tab beside Learn and Practice ([interview.md](./interview.md)).
 16. **Theory page:** `/theory`, the fourth tab ([theory.md](./theory.md)).
+17. **Architecture review, first round:** one Progress module for problems and lessons ([progress.md](./progress.md)),
+    one check flow through play sinks ([workspace.md](./workspace.md)), the "where next" rule as a tested
+    function, the loader kept off the client by a lint rule, and the plans for a database, Clerk and Dodo
+    Payments ([database.md](./database.md), [auth.md](./auth.md), [payments.md](./payments.md)).
 
 ## Next
 
+- **Architecture, still to do:** a second adapter behind the engine worker so the watchdog and reseed logic
+  can be tested; splitting a problem into a public part and a checker part so solutions can be served
+  separately; one server runtime for the database, auth and payments.
+- **Review fixes not done:** the canvas fitting its content on first load, links from a solved problem to its
+  lesson and interview question, and larger tap targets and text on phones.
 - **Review pass:** light theme and phone width across all 50 problems.
 - **E2E tests:** Playwright for open problem, write query, submit, marked solved. Playwright is configured
   (`npm run test:e2e`) but has no specs yet.

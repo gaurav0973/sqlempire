@@ -25,5 +25,7 @@ route type generation, `npm run check`, the build, and a production dependency a
 
 ## Not set up yet
 
-Security headers: there is no `vercel.json` or `public/_headers` with a CSP (which must allow
-`wasm-unsafe-eval`), and `scripts/postbuild-csp.ts` is an empty stub.
+Security headers: there is no `vercel.json` or `public/_headers` with a Content-Security-Policy. When one is
+written it must allow `wasm-unsafe-eval` (for sql.js), and later the Clerk and Dodo origins
+([auth.md](./auth.md), [payments.md](./payments.md)). A static export cannot set headers itself, so this
+comes with the server runtime ([database.md](./database.md#why-it-needs-a-server-runtime)).

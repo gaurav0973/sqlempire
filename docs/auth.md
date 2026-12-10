@@ -6,8 +6,7 @@ Not built. The plan for sign-in, and the seam it needs.
 
 - A server runtime: Clerk's middleware and server helpers cannot run on a static export (the reason is
   recorded once in [database.md](./database.md#why-it-needs-a-server-runtime)).
-- Clerk and its origins in the Content-Security-Policy. The headers are not written yet (`scripts/postbuild-csp.ts`
-  is an empty stub, although [deployment.md](./deployment.md) says otherwise): fix that first.
+- Clerk and its origins in the Content-Security-Policy. The headers are not written yet ([deployment.md](./deployment.md#not-set-up-yet)): do that first.
 
 ## The plan
 
