@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { InterviewQuestion, Lesson, LessonSummary, ProblemSummary } from "@/content/schema";
 import { getEngine } from "@/engine/client";
 import { usePlay, type Playable } from "@/store/use-play";
-import { useLearn, useLearnHydration } from "@/store/use-learn";
+import { useHydrateProgress, useProgress } from "@/store/use-progress";
 import type { FlowCanvasHandle } from "../canvas/flow-canvas";
 import { CanvasWorkspace } from "../canvas/canvas-workspace";
 import { EditorPane } from "../canvas/editor-pane";
@@ -30,13 +30,13 @@ export function LearnWorkspace({
   interview: InterviewQuestion[];
 }) {
   const slug = usePlay((s) => s.slug);
-  const done = useLearn((s) => s.done[lesson.slug]) ?? [];
-  const completeTask = useLearn((s) => s.completeTask);
+  const done = useProgress((s) => s.state.lessons[lesson.slug]) ?? [];
+  const completeTask = useProgress((s) => s.completeTask);
   const canvas = useRef<FlowCanvasHandle>(null);
   const [active, setActive] = useState(0);
   const [result, setResult] = useState<TaskResult | null>(null);
   const [checking, setChecking] = useState(false);
-  useLearnHydration();
+  useHydrateProgress();
 
   // A lesson looks like a problem to the play store, under a slug that is never saved as progress.
   const playable = useMemo<Playable>(

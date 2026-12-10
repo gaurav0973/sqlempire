@@ -1,7 +1,9 @@
-import { migrate } from "./migrations";
+import { cleanLessons, migrate } from "./migrations";
 import { emptyProgress, type ProgressState, type ProgressStore } from "./types";
 
 export const STORAGE_KEY = "sqlempire:progress";
+/** Where lesson progress was kept before it joined the main blob. Read once, never written. */
+export const LEGACY_LEARN_KEY = "sqlempire:learn";
 
 /** In-memory store: used when localStorage is unavailable, and in tests. */
 export class MemoryProgressStore implements ProgressStore {
@@ -51,8 +53,8 @@ export class LocalProgressStore implements ProgressStore {
     if (this.fallback) return this.fallback.load();
     try {
       const raw = this.storage!.getItem(STORAGE_KEY);
-      if (!raw) return emptyProgress();
-      return migrate(JSON.parse(raw));
+      const state = raw ? migrate(JSON.parse(raw)) : emptyProgress();
+      return Object.keys(state.lessons).length ? state : this.withLegacyLessons(state);
     } catch {
       // Corrupt JSON: start fresh but keep the bad blob for debugging.
       try {
@@ -62,6 +64,15 @@ export class LocalProgressStore implements ProgressStore {
         /* ignore */
       }
       return emptyProgress();
+    }
+  }
+  /** Lesson progress saved by the version that kept it in its own key. */
+  private withLegacyLessons(state: ProgressState): ProgressState {
+    try {
+      const old = JSON.parse(this.storage!.getItem(LEGACY_LEARN_KEY) ?? "null");
+      return { ...state, lessons: cleanLessons(old?.state?.done) };
+    } catch {
+      return state;
     }
   }
   async save(state: ProgressState) {

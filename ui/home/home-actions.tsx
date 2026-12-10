@@ -1,10 +1,9 @@
 "use client";
-import { useEffect } from "react";
 import Link from "next/link";
 import { lessonTopic, type LessonSummary, type ProblemSummary } from "@/content/schema";
 import { nextUnsolved } from "@/store/rules";
-import { isLessonDone, useLearn, useLearnHydration } from "@/store/use-learn";
-import { useProgress } from "@/store/use-progress";
+import { isLessonDone } from "@/store/rules";
+import { useHydrateProgress, useProgress } from "@/store/use-progress";
 import { buttonClass } from "../button-class";
 import { ArrowUpRight } from "../icons";
 
@@ -22,14 +21,10 @@ export function HomeActions({
   taskCounts: number[];
   problems: ProblemSummary[];
 }) {
-  const hydrate = useProgress((s) => s.hydrate);
   const hydrated = useProgress((s) => s.hydrated);
   const state = useProgress((s) => s.state);
-  const done = useLearn((s) => s.done);
-  useEffect(() => {
-    void hydrate();
-  }, [hydrate]);
-  useLearnHydration();
+  const done = state.lessons;
+  useHydrateProgress();
 
   // Resume a lesson that is half done; otherwise the first one not finished.
   const unfinished = lessons.map((l, i) => !isLessonDone(done, l.slug, taskCounts[i]!));

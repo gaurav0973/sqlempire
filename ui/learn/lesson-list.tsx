@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import type { LessonSummary } from "@/content/schema";
-import { isLessonDone, useLearn, useLearnHydration } from "@/store/use-learn";
+import { isLessonDone } from "@/store/rules";
+import { useHydrateProgress, useProgress } from "@/store/use-progress";
 import { ButtonLink } from "../primitives";
 import { ArrowUpRight, Check } from "../icons";
 
@@ -13,8 +14,8 @@ export function LessonList({
   lessons: LessonSummary[];
   taskCounts: number[];
 }) {
-  const done = useLearn((s) => s.done);
-  useLearnHydration();
+  const done = useProgress((s) => s.state.lessons);
+  useHydrateProgress();
   const finished = lessons.map((l, i) => isLessonDone(done, l.slug, taskCounts[i]!));
   const doneCount = finished.filter(Boolean).length;
   const stages = groupByStage(lessons);

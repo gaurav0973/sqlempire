@@ -1,8 +1,7 @@
 "use client";
-import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useProgress } from "@/store/use-progress";
+import { useHydrateProgress, useProgress } from "@/store/use-progress";
 
 /**
  * "12 / 50 solved" in the header. Also hydrates the progress store on first mount. Hidden on the lesson
@@ -10,12 +9,9 @@ import { useProgress } from "@/store/use-progress";
  */
 export function ProgressStatus({ total }: { total: number }) {
   const onLesson = usePathname()?.startsWith("/learn/") ?? false;
-  const hydrate = useProgress((s) => s.hydrate);
   const hydrated = useProgress((s) => s.hydrated);
   const solved = useProgress((s) => Object.values(s.state.problems).filter((p) => p.solved).length);
-  useEffect(() => {
-    void hydrate();
-  }, [hydrate]);
+  useHydrateProgress();
   if (onLesson) return null;
   return (
     <Link

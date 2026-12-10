@@ -11,6 +11,9 @@ One file per feature. Each fact lives in one file; the others link to it.
 | [learn.md](./learn.md) | The Learn track: lessons, tasks, and why the lessons run in this order |
 | [interview.md](./interview.md) | The interview questions: the page, the data file and how they were chosen |
 | [theory.md](./theory.md) | The Theory page: the question file, and the research behind it (keys, ACID, indexes, scaling) |
+| [database.md](./database.md) | Planned: a database for progress, and why the site needs a server runtime first |
+| [auth.md](./auth.md) | Planned: sign-in with Clerk, and the identity seam |
+| [payments.md](./payments.md) | Planned: Dodo Payments, entitlements and gated content |
 | [engine.md](./engine.md) | Running SQL in the browser: the worker, safety limits, SQLite versus MySQL, checking answers |
 | [visualizer.md](./visualizer.md) | Turning a query into stages and the canvas flow model, and what it cannot show yet |
 | [workspace.md](./workspace.md) | The three-panel page shared by problems and lessons: panels, editor, canvas controls |

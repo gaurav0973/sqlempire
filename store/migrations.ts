@@ -1,3 +1,4 @@
+import { MAX_HINTS } from "./rules";
 import { emptyProgress, PROGRESS_VERSION, type ProgressState } from "./types";
 
 type AnyRecord = Record<string, unknown>;
@@ -15,7 +16,9 @@ const speedOf = (d: AnyRecord) => (isObj(d.settings) ? num(d.settings.speed, 1) 
  */
 const migrations: Record<number, (data: AnyRecord) => AnyRecord> = {
   1: (d) => ({ version: 2, settings: { speed: speedOf(d) } }),
-  2: (d) => ({ ...emptyProgress(), settings: { speed: speedOf(d) } }),
+  2: (d) => ({ ...emptyProgress(), version: 3, settings: { speed: speedOf(d) } }),
+  // v4 adds lesson progress, which used to live in its own localStorage key.
+  3: (d) => ({ ...d, version: 4, lessons: {} }),
 };
 
 /** Bring any stored blob up to the current version, repairing what can be repaired. */
@@ -41,7 +44,7 @@ function sanitize(d: AnyRecord): ProgressState {
       problems[k] = {
         solved: p.solved === true,
         attempts: Math.max(0, num(p.attempts, 0)),
-        hintsUsed: Math.max(0, Math.min(3, num(p.hintsUsed, 0))),
+        hintsUsed: Math.max(0, Math.min(MAX_HINTS, num(p.hintsUsed, 0))),
         lastQuery: typeof p.lastQuery === "string" ? p.lastQuery.slice(0, 10_000) : undefined,
         solvedAt: typeof p.solvedAt === "string" ? p.solvedAt : undefined,
       };
@@ -50,6 +53,19 @@ function sanitize(d: AnyRecord): ProgressState {
   return {
     version: PROGRESS_VERSION,
     problems,
+    lessons: cleanLessons(d.lessons),
     settings: { speed: Math.max(0.25, Math.min(4, speedOf(d))) },
   };
+}
+
+/** Keep only well-formed lesson slugs with lists of whole, non-negative task numbers, sorted. */
+export function cleanLessons(raw: unknown): ProgressState["lessons"] {
+  const out: ProgressState["lessons"] = {};
+  if (!isObj(raw)) return out;
+  for (const [k, v] of Object.entries(raw)) {
+    if (!/^[a-z0-9-]+$/.test(k) || !Array.isArray(v)) continue;
+    const tasks = [...new Set(v.filter((n): n is number => Number.isInteger(n) && n >= 0))];
+    if (tasks.length) out[k] = tasks.sort((a, b) => a - b);
+  }
+  return out;
 }

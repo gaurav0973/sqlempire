@@ -1,4 +1,4 @@
-export const PROGRESS_VERSION = 3;
+export const PROGRESS_VERSION = 4;
 
 export interface ProblemProgress {
   solved: boolean;
@@ -14,11 +14,13 @@ export interface ProgressState {
   version: typeof PROGRESS_VERSION;
   /** Keyed by problem slug, so reordering problems never mixes up progress. */
   problems: Record<string, ProblemProgress>;
+  /** Lesson slug -> the task numbers (0-based) the learner has passed. Never counts towards "N / 50". */
+  lessons: Record<string, number[]>;
   settings: { speed: number };
 }
 
 export function emptyProgress(): ProgressState {
-  return { version: PROGRESS_VERSION, problems: {}, settings: { speed: 1 } };
+  return { version: PROGRESS_VERSION, problems: {}, lessons: {}, settings: { speed: 1 } };
 }
 
 /**

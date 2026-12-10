@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { LocalProgressStore, MemoryProgressStore, STORAGE_KEY } from "./local-store";
+import {
+  LEGACY_LEARN_KEY,
+  LocalProgressStore,
+  MemoryProgressStore,
+  STORAGE_KEY,
+} from "./local-store";
 import { migrate } from "./migrations";
-import { markSolved, nextUnsolved, solvedCount } from "./rules";
+import { isLessonDone, markSolved, nextUnsolved, solvedCount, withTaskDone } from "./rules";
 import { emptyProgress, PROGRESS_VERSION } from "./types";
 
 class FakeStorage implements Storage {
@@ -146,5 +151,41 @@ describe("rules", () => {
     expect(solvedCount(["a", "b", "c"], st)).toBe(1);
     expect(nextUnsolved(["a", "b", "c"], st)).toBe("b");
     expect(nextUnsolved(["a"], st)).toBe("a");
+  });
+});
+
+describe("lesson progress", () => {
+  it("records a task once and keeps the list sorted", () => {
+    let l = withTaskDone({}, "select", 2);
+    l = withTaskDone(l, "select", 0);
+    expect(l).toEqual({ select: [0, 2] });
+    expect(withTaskDone(l, "select", 2)).toBe(l);
+  });
+  it("is done when every task has been passed", () => {
+    expect(isLessonDone({ select: [0, 1] }, "select", 3)).toBe(false);
+    expect(isLessonDone({ select: [0, 1, 2] }, "select", 3)).toBe(true);
+  });
+  it("adds an empty lesson list when migrating from version 3", () => {
+    const m = migrate({ version: 3, problems: {}, settings: { speed: 2 } });
+    expect(m).toEqual({ ...emptyProgress(), settings: { speed: 2 } });
+  });
+  it("drops malformed lesson data when loading", () => {
+    const m = migrate({
+      version: PROGRESS_VERSION,
+      lessons: { select: [1, 1, -2, "x", 0], "Bad Key": [1], where: "no" },
+    });
+    expect(m.lessons).toEqual({ select: [0, 1] });
+  });
+  it("reads lesson progress saved under the old key, once", async () => {
+    const st = new FakeStorage();
+    st.setItem(
+      LEGACY_LEARN_KEY,
+      JSON.stringify({ state: { done: { select: [0, 1] } }, version: 1 }),
+    );
+    const store = new LocalProgressStore(st);
+    expect((await store.load()).lessons).toEqual({ select: [0, 1] });
+    const state = await store.load();
+    await store.save({ ...state, lessons: { select: [0, 1, 2] } });
+    expect((await store.load()).lessons).toEqual({ select: [0, 1, 2] });
   });
 });

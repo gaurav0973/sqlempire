@@ -1,7 +1,8 @@
 "use client";
+import { useEffect } from "react";
 import { create } from "zustand";
 import { LocalProgressStore } from "./local-store";
-import { blankProgress, markSolved } from "./rules";
+import { blankProgress, MAX_HINTS, markSolved, withTaskDone } from "./rules";
 import {
   emptyProgress,
   type ProblemProgress,
@@ -21,6 +22,8 @@ interface ProgressStoreState {
   recordAttempt: (slug: string, query: string) => void;
   /** Returns true the first time a problem is solved. */
   solve: (slug: string) => boolean;
+  /** Record a passed lesson task. */
+  completeTask: (lesson: string, task: number) => void;
   setSettings: (s: Partial<ProgressState["settings"]>) => void;
   reset: () => Promise<void>;
 }
@@ -63,7 +66,7 @@ export const useProgress = create<ProgressStoreState>((set, get) => {
     problem: (slug) => get().state.problems[slug],
     saveQuery: (slug, query) => update(slug, (p) => ({ ...p, lastQuery: query.slice(0, 10_000) })),
     revealHint: (slug, count) =>
-      update(slug, (p) => ({ ...p, hintsUsed: Math.max(p.hintsUsed, Math.min(3, count)) })),
+      update(slug, (p) => ({ ...p, hintsUsed: Math.max(p.hintsUsed, Math.min(MAX_HINTS, count)) })),
     recordAttempt: (slug, query) =>
       update(slug, (p) => ({
         ...p,
@@ -76,6 +79,11 @@ export const useProgress = create<ProgressStoreState>((set, get) => {
       commit({ ...s, problems: { ...s.problems, [slug]: problem } }, true);
       return firstSolve;
     },
+    completeTask: (lesson, task) => {
+      const s = get().state;
+      const lessons = withTaskDone(s.lessons, lesson, task);
+      if (lessons !== s.lessons) commit({ ...s, lessons }, true);
+    },
     setSettings: (patch) =>
       commit({ ...get().state, settings: { ...get().state.settings, ...patch } }, true),
     async reset() {
@@ -84,3 +92,11 @@ export const useProgress = create<ProgressStoreState>((set, get) => {
     },
   };
 });
+
+/** Load saved progress (problems and lessons) after mount. Call it in any component that reads it. */
+export function useHydrateProgress() {
+  const hydrate = useProgress((s) => s.hydrate);
+  useEffect(() => {
+    void hydrate();
+  }, [hydrate]);
+}

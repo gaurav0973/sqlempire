@@ -8,3 +8,7 @@ public/sqljs
 package-lock.json
 docs
 content/generated
+
+.agents
+.claude
+skills-lock.json

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { Concept, Problem, ProblemSummary } from "@/content/schema";
 import { usePlay } from "@/store/use-play";
-import { useProgress } from "@/store/use-progress";
+import { useHydrateProgress, useProgress } from "@/store/use-progress";
 import type { FlowCanvasHandle } from "../canvas/flow-canvas";
 import { CanvasWorkspace } from "../canvas/canvas-workspace";
 import { EditorPane } from "../canvas/editor-pane";
@@ -25,6 +25,7 @@ export function ProblemWorkspace({
   concepts: Concept[];
   nav: ProblemNav;
 }) {
+  useHydrateProgress();
   const hydrated = useProgress((s) => s.hydrated);
   const progress = useProgress((s) => s.state.problems[problem.slug]);
   const revealHint = useProgress((s) => s.revealHint);
