@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/learn", label: "Learn" },
   { href: "/problems", label: "Practice" },
   { href: "/interview", label: "Interview" },
+  { href: "/theory", label: "Theory" },
 ];
 
 /** Sticky and transparent; it blurs only once the page has scrolled. */

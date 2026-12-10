@@ -241,3 +241,30 @@ export const InterviewQuestionSchema = z.object({
   example: z.string().optional(),
 });
 export type InterviewQuestion = z.infer<typeof InterviewQuestionSchema>;
+
+/** Theory topics, in the order a learner needs them. */
+export const THEORY_TOPICS = [
+  { slug: "basics", title: "Database basics" },
+  { slug: "keys", title: "Keys" },
+  { slug: "constraints", title: "Constraints and data types" },
+  { slug: "design", title: "Relationships and design" },
+  { slug: "normalisation", title: "Normalisation" },
+  { slug: "objects", title: "Views, procedures and triggers" },
+  { slug: "transactions", title: "Transactions and isolation" },
+  { slug: "locking", title: "Locking and deadlocks" },
+  { slug: "indexes", title: "Indexes" },
+  { slug: "performance", title: "Query performance" },
+  { slug: "scaling", title: "Scaling and distribution" },
+  { slug: "analytics", title: "Analytics and NoSQL" },
+  { slug: "security", title: "Security" },
+] as const;
+export type TheoryTopic = (typeof THEORY_TOPICS)[number];
+
+export const TheoryQuestionSchema = z.object({
+  id: z.number().int().min(1),
+  topic: z.enum(THEORY_TOPICS.map((t) => t.slug) as [string, ...string[]]),
+  question: z.string().min(10).max(200),
+  answer: z.string().min(10).max(400),
+  example: z.string().optional(),
+});
+export type TheoryQuestion = z.infer<typeof TheoryQuestionSchema>;

@@ -17,13 +17,17 @@ import {
   type ProblemSummary,
   type Table,
   InterviewQuestionSchema,
+  TheoryQuestionSchema,
+  THEORY_TOPICS,
   type InterviewQuestion,
+  type TheoryQuestion,
 } from "./schema";
 import type { ZodSafeParseResult } from "zod";
 
 const PROBLEMS_DIR = join(process.cwd(), "content", "problems");
 const LESSONS_DIR = join(process.cwd(), "content", "learn");
 const CONCEPTS_FILE = join(process.cwd(), "content", "concepts.json");
+const THEORY_FILE = join(process.cwd(), "content", "theory.json");
 const INTERVIEW_FILE = join(process.cwd(), "content", "interview.json");
 
 export class ContentError extends Error {}
@@ -223,4 +227,30 @@ export function loadInterview(file = INTERVIEW_FILE): InterviewQuestion[] {
 
 export function getInterviewFor(lessonSlug: string): InterviewQuestion[] {
   return loadInterview().filter((q) => q.lesson === lessonSlug);
+}
+
+let theoryCache: TheoryQuestion[] | undefined;
+
+/** The theory questions, checked: ids run 1..n, topics follow THEORY_TOPICS in order, no repeats. */
+export function loadTheory(file = THEORY_FILE): TheoryQuestion[] {
+  if (theoryCache && file === THEORY_FILE) return theoryCache;
+  const parsed = TheoryQuestionSchema.array().safeParse(readJson(file));
+  if (!parsed.success) throw new ContentError(formatIssues("theory.json", parsed.error.issues));
+  const order: string[] = THEORY_TOPICS.map((t) => t.slug);
+  const errors: string[] = [];
+  const seen = new Set<string>();
+  let last = 0;
+  parsed.data.forEach((q, i) => {
+    if (q.id !== i + 1)
+      errors.push(`question ids must run 1, 2, 3...; expected ${i + 1}, found ${q.id}`);
+    const at = order.indexOf(q.topic);
+    if (at < last) errors.push(`question ${q.id}: "${q.topic}" is out of topic order`);
+    else last = at;
+    const key = q.question.toLowerCase();
+    if (seen.has(key)) errors.push(`question ${q.id} is asked twice`);
+    seen.add(key);
+  });
+  if (errors.length) throw new ContentError(`Invalid theory content:\n${errors.join("\n")}`);
+  if (file === THEORY_FILE) theoryCache = parsed.data;
+  return parsed.data;
 }

@@ -5,7 +5,8 @@
 Someone working through LeetCode's Top SQL 50 opens a problem, writes a query and **watches it run**: the
 data moves through each clause in SQL's logical order, on a canvas with a table per clause. The visualizer
 is the product; the problem text, checking and progress exist to put a learner in front of it with a real
-problem. Before the problems, a short Learn track teaches the basics on the same canvas.
+problem. Before the problems, a short Learn track teaches the basics on the same canvas. Two more pages help with
+interviews: [Interview](./interview.md) (query questions) and [Theory](./theory.md) (keys, ACID, indexes, scaling).
 
 Live at sqlempire.mauryai.ai. The name "SQL Empire" is kept for now; the empire theme is gone.
 

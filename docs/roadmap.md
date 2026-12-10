@@ -24,6 +24,7 @@
 
 15. **Interview page:** 57 questions with short answers on `/interview`, a third tab beside Learn and Practice,
     also listed at the end of each lesson ([interview.md](./interview.md)).
+16. **Theory page:** 53 theory questions in 13 topics on `/theory`, the fourth tab ([theory.md](./theory.md)).
 
 ## Next
 

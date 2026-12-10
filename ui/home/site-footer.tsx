@@ -26,6 +26,7 @@ export function SiteFooter({
           links: [
             { label: "All problems", href: "/problems" },
             { label: "Interview questions", href: "/interview" },
+            { label: "Theory questions", href: "/theory" },
             { label: "First problem", href: `/problems/${problems[0]!.slug}` },
           ],
         },

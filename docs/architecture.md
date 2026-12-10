@@ -23,7 +23,7 @@ flowchart LR
 
 | Path | Responsibility |
 | --- | --- |
-| `content/` | The data and its rules: problem, lesson, interview-question and glossary JSON, the Zod schema, the loader, homepage copy (`home.ts`), table helpers (`tables.ts`) |
+| `content/` | The data and its rules: problem, lesson, interview, theory and glossary JSON, the Zod schema, the loader, homepage copy (`home.ts`), table helpers (`tables.ts`) |
 | `engine/` | Running SQL: worker, client with watchdog, guard, session, validator, friendly errors ([engine.md](./engine.md)) |
 | `visualizer/` | Clause parser, stage computation, the canvas flow model ([visualizer.md](./visualizer.md)) |
 | `store/` | Saved progress and the page stores ([progress.md](./progress.md)) |
@@ -31,10 +31,11 @@ flowchart LR
 | `ui/problem/` | The problem page: workspace wiring, problem panel, output, tables panel |
 | `ui/learn/` | The lesson pages: list, workspace wiring, lesson panel, tasks, output, done card ([learn.md](./learn.md)) |
 | `ui/interview/` | The Interview page: the filterable list and the question item ([interview.md](./interview.md)) |
+| `ui/theory/` | The Theory page list ([theory.md](./theory.md)) |
 | `ui/home/` | Homepage sections, demo and hero buttons ([homepage.md](./homepage.md)) |
 | `ui/chai/` | ChaiUI theme pieces, registry components (`ui/`) and landing blocks (`blocks/`) ([design.md](./design.md)) |
 | `ui/` (root) | Small shared pieces: primitives, icons, editor, editor-styled text (`code-text`), result table, errors, verdict |
-| `app/` | Routes only: `/`, `/learn`, `/learn/[slug]`, `/problems`, `/problems/[slug]`, `/interview`, error and not-found |
+| `app/` | Routes only: `/`, `/learn`, `/learn/[slug]`, `/problems`, `/problems/[slug]`, `/interview`, `/theory`, error and not-found |
 | `scripts/` | Build steps: content validation, homepage demo, copying the WASM |
 
 ## Code rules

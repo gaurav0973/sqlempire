@@ -1,8 +1,10 @@
 # Interview questions
 
 The SQL questions interviewers ask, one set per lesson, with a short answer each. They live in two places,
-both reading one file: the Interview page (`/interview`, the third tab beside Learn and Practice) lists all of
+both reading one file: the Interview page (`/interview`, the third tab, after Learn and Practice) lists all of
 them, and each lesson's Learn tab ends with its own.
+
+The theory questions (keys, transactions, indexes) are separate: see [theory.md](./theory.md).
 
 ## The page
 

@@ -1,7 +1,23 @@
-# Theory questions: research and plan
+# Theory questions
 
-The theory questions interviewers ask besides writing queries. This is research only: nothing here is on the
-site yet. The query questions that are already built live in [interview.md](./interview.md).
+The theory questions interviewers ask besides writing queries. They are live on the Theory page (`/theory`, the
+fourth tab after Learn, Practice and Interview) and stored once in `content/theory.json`. The query questions
+are in [interview.md](./interview.md).
+
+## The page and the file
+
+- Questions sit under 13 topics, in the order below, each opening to a short answer and, sometimes, an example.
+  A row of topic links jumps to a group.
+- `content/theory.json`: an array in topic order, each with `id` (from 1), `topic` (a slug from `THEORY_TOPICS`
+  in `content/schema.ts`), `question`, `answer` (up to 400 characters) and an optional `example`.
+- The loader and `content/theory.test.ts` check that ids run in order, topics follow the topic list, every topic
+  has a question, no question repeats, backticks are balanced and no em dashes appear.
+- Theory has no canvas: SQLite cannot show isolation levels, locks or replicas, so the examples are only shown,
+  not run. They are not linked to lessons.
+
+## The research
+
+The sections below are the research the file was built from.
 
 ## How to read this
 
@@ -139,18 +155,11 @@ Care: no source covered `SELECT *`, so there is no answer for it yet. Name the e
 | --- | --- |
 | What is SQL injection, and the defence? | Input that changes the query. The main defence is parameterised queries. Stored procedures count only if built safely, since dynamic SQL inside one can still be injected. Names of tables, columns and sort direction cannot be bound, so validate them against an allow-list. Layer it with least privilege. Escaping input is discouraged. |
 
-## What fits where on the site
-
-- Topics 1 to 5 and 8 to 9 can sit beside existing lessons (for example keys beside joins) as `concept` questions.
-- Topics 6, 7 and 10 to 12 cannot be shown on the canvas (SQLite has no isolation levels, locks or replicas), so
-  they would be read-only questions.
-- The fit with the current model: add a `theory` group to the Interview page, by topic and in the order above,
-  rather than tie them to lessons. The question shape (`question`, `answer`, `kind: "concept"`) already fits.
-
 ## Gaps
 
 - No source for a `SELECT *` question. Skip it, or find one.
 - `ON DELETE` options other than `CASCADE`, and `CHECK` and `DEFAULT` detail, had thin coverage.
+- `SELECT *` has no question, for that reason.
 - Isolation behaviour differs by engine. Every answer needs "in the standard" or an engine name.
 - Stored procedure and function rules are SQL Server and Oracle. MySQL and PostgreSQL differ in details.
 - Most sources are prep sites. Verify before shipping: [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
