@@ -35,6 +35,11 @@ interface Props {
   reducedMotion: boolean;
   /** Called with a clause's source range while the pointer is over its table. */
   onHighlight: (range: Range | null) => void;
+  /**
+   * Whether a plain scroll zooms. Off where the canvas sits in a scrolling page (the homepage demo):
+   * the page scrolls, and Ctrl or Cmd plus scroll (or a trackpad pinch) zooms. Full screen always zooms.
+   */
+  scrollZoom?: boolean;
   ref?: Ref<FlowCanvasHandle>;
 }
 
@@ -83,7 +88,19 @@ function layoutColumns(cards: ViewCard[]): Column[] {
   return out;
 }
 
-export function FlowCanvas({ flow, note, sql, reducedMotion, onHighlight, ref }: Props) {
+export function FlowCanvas({
+  flow,
+  note,
+  sql,
+  reducedMotion,
+  onHighlight,
+  scrollZoom = true,
+  ref,
+}: Props) {
+  const scrollZoomRef = useRef(scrollZoom);
+  useEffect(() => {
+    scrollZoomRef.current = scrollZoom;
+  }, [scrollZoom]);
   // null = everything is shown; a number = replaying, with that many clauses visible so far.
   const [shown, setShown] = useState<number | null>(null);
   const [hoverStep, setHoverStep] = useState<string | null>(null);
@@ -217,7 +234,11 @@ export function FlowCanvas({ flow, note, sql, reducedMotion, onHighlight, ref }:
     ro.observe(el);
     ro.observe(world);
     // Scroll to zoom around the pointer. Needs a non-passive listener so the page does not scroll.
+    // Without scrollZoom, a plain scroll is left to the page and only Ctrl/Cmd (or a pinch) zooms.
     const onWheel = (e: WheelEvent) => {
+      const zoomable =
+        scrollZoomRef.current || e.ctrlKey || e.metaKey || document.fullscreenElement !== null;
+      if (!zoomable) return;
       e.preventDefault();
       auto.current = false;
       const r = el.getBoundingClientRect();

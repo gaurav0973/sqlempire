@@ -38,7 +38,7 @@ Under the toolbar a problem shows a Result tab and a Feedback tab ([engine.md](.
   by WHERE, HAVING, DISTINCT or LIMIT is struck through in place with a pill.
 - **Explain:** hovering or focusing a card shows its one-sentence explanation and highlights its clause in
   the editor.
-- **Controls:** scroll to zoom, drag to pan, double-click to fit, full screen. Keys on the canvas: arrows pan,
+- **Controls:** scroll to zoom (on the homepage demo, which sits in a scrolling page, Ctrl or Cmd plus scroll or a pinch zooms instead), drag to pan, double-click to fit, full screen. Keys on the canvas: arrows pan,
   `+` and `-` zoom, `0` fits, `[` and `]` step through clauses, `R` replays, `F` toggles full screen, `?` lists
   the shortcuts.
 - **Reduced motion** turns the animations and camera glides off.

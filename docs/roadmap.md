@@ -27,7 +27,6 @@
 - **SEO:** sitemap, robots.txt and OpenGraph images. Problem and lesson pages already have titles and
   descriptions.
 - **Lighthouse pass,** 90+ on all four.
-- **Demo scrolling:** the mouse wheel over the homepage demo zooms the canvas instead of scrolling the page.
 - **Name:** decide whether to keep "SQL Empire".
 
 ## Known limitations

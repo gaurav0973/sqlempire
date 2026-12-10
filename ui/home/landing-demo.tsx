@@ -85,6 +85,7 @@ export function LandingDemo({
             note={null}
             reducedMotion={reduced}
             onHighlight={onHighlight}
+            scrollZoom={false}
           />
         </div>
       </div>
