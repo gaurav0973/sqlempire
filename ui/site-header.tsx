@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Show, SignInButton, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeSwitcher } from "./chai/theme-switcher";
@@ -49,6 +50,19 @@ export function SiteHeader({ total }: { total: number }) {
         ))}
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <ProgressStatus total={total} />
+          <Show when="signed-out">
+            <SignInButton>
+              <button
+                type="button"
+                className="text-ink-muted hover:text-foreground cursor-pointer rounded-md px-2 py-1 text-[13px] transition-colors duration-200 sm:text-sm"
+              >
+                Sign in
+              </button>
+            </SignInButton>
+          </Show>
+          <Show when="signed-in">
+            <UserButton />
+          </Show>
           <ThemeSwitcher className="size-8 sm:size-9" />
         </div>
       </nav>

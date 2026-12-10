@@ -7,7 +7,7 @@
     "dev": "next dev",
     "prebuild": "node scripts/copy-wasm.mjs && tsx scripts/validate-content.ts && tsx scripts/build-demo.ts",
     "build": "next build",
-    "start": "npx serve@14 out -l 3000",
+    "start": "next start -p 3000",
     "lint": "eslint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -20,6 +20,7 @@
     "deploy": "npm run build && npx vercel@latest deploy --prod"
   },
   "dependencies": {
+    "@clerk/nextjs": "^7.12.4",
     "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/commands": "^6.11.2",
     "@codemirror/lang-sql": "^6.10.0",

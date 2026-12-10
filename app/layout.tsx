@@ -1,3 +1,4 @@
+import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata, Viewport } from "next";
 import { getSummaries } from "@/content/loader";
 import { SITE } from "@/lib/site";
@@ -46,17 +47,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeScript />
       </head>
       <body className="flex min-h-full flex-col">
-        <ThemeProvider>
-          <a href="#main" className="skip-link">
-            Skip to content
-          </a>
-          <SiteHeader total={getSummaries().length} />
-          <main id="main" className="flex flex-1 flex-col">
-            {children}
-          </main>
-          <RouteFooter />
-        </ThemeProvider>
-        <Analytics />
+        <ClerkProvider>
+          <ThemeProvider>
+            <a href="#main" className="skip-link">
+              Skip to content
+            </a>
+            <SiteHeader total={getSummaries().length} />
+            <main id="main" className="flex flex-1 flex-col">
+              {children}
+            </main>
+            <RouteFooter />
+          </ThemeProvider>
+          <Analytics />
+        </ClerkProvider>
       </body>
     </html>
   );

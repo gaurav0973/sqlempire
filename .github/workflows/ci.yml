@@ -36,7 +36,7 @@ jobs:
       - name: Check
         run: npm run check
 
-      # Static export into out/; also re-validates content and regenerates the landing demo.
+      # Production build; also re-validates content and regenerates the landing demo.
       - name: Build
         run: npm run build
 

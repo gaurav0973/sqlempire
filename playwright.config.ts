@@ -16,9 +16,9 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
-  // Serves the static export, exactly like production.
+  // Serves the production build, exactly like production.
   webServer: {
-    command: `npx serve@14 out -l ${PORT} --no-clipboard`,
+    command: `npx next start -p ${PORT}`,
     port: PORT,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
