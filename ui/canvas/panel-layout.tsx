@@ -11,11 +11,12 @@ import {
 import {
   clampWidth,
   COLLAPSED_PX,
+  PANEL_ORDER,
   useLayout,
   type PanelId,
   type SidePanel,
 } from "@/store/use-layout";
-import { ChevronLeft, ChevronRight, PanelFold } from "../icons";
+import { PanelFold } from "../icons";
 
 export interface PanelSpec {
   title: string;
@@ -29,14 +30,13 @@ const iconBtn =
 
 /**
  * Three panels in a row that the learner can resize (drag the divider, or focus it and use the arrow
- * keys), fold away, and swap sideways. The canvas is the flexible one; the side panels have a width.
+ * keys) and fold away. The canvas is the flexible one; the side panels have a width.
  * Below the `lg` breakpoint they simply stack.
  */
 export function PanelLayout({ panels }: { panels: Record<PanelId, PanelSpec> }) {
-  const order = useLayout((s) => s.order);
+  const order = PANEL_ORDER;
   const widths = useLayout((s) => s.widths);
   const collapsed = useLayout((s) => s.collapsed);
-  const move = useLayout((s) => s.move);
   const toggle = useLayout((s) => s.toggle);
   const setWidth = useLayout((s) => s.setWidth);
   const reset = useLayout((s) => s.reset);
@@ -128,26 +128,6 @@ export function PanelLayout({ panels }: { panels: Record<PanelId, PanelSpec> }) 
                   className={`ml-auto flex items-center gap-0.5 ${folded ? "lg:ml-0 lg:flex-col" : ""}`}
                 >
                   {!folded ? spec.actions : null}
-                  <button
-                    type="button"
-                    className={`${iconBtn} hidden lg:inline-flex`}
-                    onClick={() => move(id, -1)}
-                    disabled={i === 0}
-                    aria-label={`Move ${spec.title} left`}
-                    title="Move left"
-                  >
-                    <ChevronLeft size={14} />
-                  </button>
-                  <button
-                    type="button"
-                    className={`${iconBtn} hidden lg:inline-flex`}
-                    onClick={() => move(id, 1)}
-                    disabled={i === order.length - 1}
-                    aria-label={`Move ${spec.title} right`}
-                    title="Move right"
-                  >
-                    <ChevronRight size={14} />
-                  </button>
                   {side ? (
                     <button
                       type="button"

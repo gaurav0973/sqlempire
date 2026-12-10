@@ -61,7 +61,7 @@ export function HomeActions({
         {main.label} <ArrowUpRight size={16} className="-ml-1" />
       </Link>
       <Link href="/problems" className={buttonClass("outline")} data-testid="jump-to-problems">
-        Jump to the problems
+        Practise the problems
       </Link>
     </div>
   );

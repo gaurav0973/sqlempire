@@ -9,7 +9,11 @@ Everything runs in the browser (SQLite compiled to WebAssembly), with no sign-up
 Each problem opens in a three-panel workspace: the problem on the left, an animated canvas in the middle and
 the SQL editor on the right. The canvas draws your query as a left-to-right chain of tables (the input
 tables, one table per clause, then the output) and replays it step by step, with a camera that follows the
-data. Panels can be resized, folded and swapped, and the whole page works from the keyboard.
+data. Panels can be resized and folded (their order is fixed), and the whole page works from the keyboard.
+
+Before the problems, a Learn track (SELECT, WHERE, JOIN so far) teaches one idea at a time on a tiny
+database, on the same canvas, with tasks that check themselves. The homepage explains the product and plays a
+real run of problem 8.
 
 - Same problems, order, sections, table and column names as the study plan, so answers carry over.
 - Statements and sample data are written for this site; each problem links to the original.
@@ -63,15 +67,15 @@ flowchart LR
   Pages --> UI
 ```
 
-| Path          | Responsibility                                                                                                                          |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `content/`    | Problem JSON (one file per problem), Learn lessons (`learn/`), the concept glossary (`concepts.json`), Zod schema, loader, landing demo |
-| `engine/`     | sql.js bootstrap, MySQL-compatible functions, statement guard, validator, friendly errors, worker and client with timeouts              |
-| `visualizer/` | Clause parser, stage computation (including UNION and DELETE), the flow model for the canvas (`flow.ts`), and the older step player     |
-| `store/`      | `ProgressStore` interface, localStorage/memory implementations, migrations, Zustand stores, panel layout (`use-layout.ts`)              |
-| `ui/`         | App components; `ui/canvas/` is the workspace (panels, canvas, flow workspace); `ui/chai/` holds ChaiUI registry components             |
-| `lib/`        | `canvas.ts` lists the problems that open in the canvas workspace (all 50)                                                               |
-| `app/`        | Routes: `/` (landing), `/learn` and `/learn/[slug]` (lessons), `/problems` (list), `/problems/[slug]` (workspace)                       |
+| Path          | Responsibility                                                                                                                                                            |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `content/`    | Problem JSON (one file per problem), Learn lessons (`learn/`), the concept glossary (`concepts.json`), Zod schema, loader, landing demo                                   |
+| `engine/`     | sql.js bootstrap, MySQL-compatible functions, statement guard, validator, friendly errors, worker and client with timeouts                                                |
+| `visualizer/` | Clause parser, stage computation (including UNION and DELETE), the flow model for the canvas (`flow.ts`), and the older step player                                       |
+| `store/`      | `ProgressStore` interface, localStorage/memory implementations, migrations, Zustand stores, panel layout (`use-layout.ts`)                                                |
+| `ui/`         | App components; `ui/canvas/` is the workspace (panels, canvas, flow workspace); `ui/chai/` holds ChaiUI registry components and `ui/chai/blocks/` the landing-page blocks |
+| `lib/`        | `canvas.ts` lists the problems that open in the canvas workspace (all 50)                                                                                                 |
+| `app/`        | Routes: `/` (landing), `/learn` and `/learn/[slug]` (lessons), `/problems` (list), `/problems/[slug]` (workspace)                                                         |
 
 ## Adding or editing a problem
 

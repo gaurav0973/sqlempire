@@ -117,8 +117,8 @@ The middle panel of the workspace. It is built from the same stages as above, tu
     examples (and the answer hint) are read-only code blocks with line numbers.
   - Middle: the canvas.
   - Right: the editor, Run, Submit and Reset, and a drawer with the Result and Feedback tabs.
-  - Panels can be resized (drag a divider or use the arrow keys, double-click to reset), folded to a thin
-    strip, and swapped left or right. The layout is remembered in localStorage. Below the large breakpoint
+  - Panels can be resized (drag a divider or use the arrow keys, double-click to reset), and folded to a
+    thin strip; their order is fixed. The layout is remembered in localStorage. Below the large breakpoint
     the panels stack.
 - **Editor:** CodeMirror 6 with SQL highlighting. Completion offers the tables, the columns of the tables in
   scope (aware of aliases and joins, qualifying a column that exists in two tables), and common functions;
@@ -131,14 +131,20 @@ The middle panel of the workspace. It is built from the same stages as above, tu
   has a Learn tab (a few short sections with examples) and a Try it tab (small tasks, checked automatically).
   The canvas and editor work as on a problem page. A finished lesson points to practice problems and the next
   lesson. Lesson progress is stored apart from problem progress.
-- **Landing page:**
-  - hero: "Watch your SQL run", one line on what the site is, and two buttons. The main one is
-    "Start learning" for a first visit; a returning visitor gets "Continue" to their next lesson, or to their
-    next unsolved problem once they have solved some. The second goes straight to the problems;
-  - below it, a real run of problem 8 playing on the canvas (precomputed, so no SQL engine loads);
-  - "Learn it, then practise it": a Learn card (lesson count and titles) and a Practice card (the 50
-    problems), side by side;
-  - the seven practice sections, each with its progress, linking to its first problem.
+- **Landing page:** about the product, built from ChaiUI registry blocks (`ui/chai/blocks/`), and each fact
+  appears once:
+  - hero: an animated badge, "Watch your SQL run", one line on what the site is, and two buttons. The main one
+    is "Start learning" for a first visit; a returning visitor gets "Continue" to their next lesson, or to their
+    next unsolved problem once they have solved some. The second goes to the problems;
+  - the one central element: a real run of problem 8, framed like the workspace (query beside the canvas),
+    precomputed so no SQL engine loads;
+  - a stat strip (problems, sections, lessons, sign-ups);
+  - how it works: write a query, watch it run, check your answer;
+  - what's inside: a seven-cell feature bento;
+  - the seven practice sections, each linking to its first problem;
+  - questions (LeetCode compatibility, affiliation, where progress lives, what to know first);
+  - a closing call-to-action panel and the footer.
+  Sections fade in once as they scroll into view, and stay still with reduced motion.
 - Responsive (panels stack on narrow screens), keyboard accessible (see the canvas shortcuts above),
   WCAG AA contrast, visible focus.
 

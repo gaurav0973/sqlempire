@@ -9,20 +9,19 @@ export const SIDE_MIN = 260;
 export const SIDE_MAX = 720;
 export const COLLAPSED_PX = 44;
 
+/** The panels, left to right. The order is fixed. */
+export const PANEL_ORDER: readonly PanelId[] = ["problem", "canvas", "editor"];
+
 interface LayoutState {
-  /** Left to right. */
-  order: PanelId[];
   /** Pixel width of each side panel; the canvas takes whatever is left. */
   widths: Record<SidePanel, number>;
   collapsed: Record<SidePanel, boolean>;
-  move: (id: PanelId, dir: -1 | 1) => void;
   setWidth: (id: SidePanel, px: number) => void;
   toggle: (id: SidePanel) => void;
   reset: () => void;
 }
 
 const DEFAULTS = {
-  order: ["problem", "canvas", "editor"] as PanelId[],
   widths: { problem: 340, editor: 400 },
   collapsed: { problem: false, editor: false },
 };
@@ -37,25 +36,24 @@ export const useLayout = create<LayoutState>()(
   persist(
     (set) => ({
       ...DEFAULTS,
-      move: (id, dir) =>
-        set((s) => {
-          const i = s.order.indexOf(id);
-          const j = i + dir;
-          if (i < 0 || j < 0 || j >= s.order.length) return s;
-          const order = [...s.order];
-          [order[i], order[j]] = [order[j]!, order[i]!];
-          return { order };
-        }),
       setWidth: (id, px) => set((s) => ({ widths: { ...s.widths, [id]: clampWidth(px) } })),
       toggle: (id) => set((s) => ({ collapsed: { ...s.collapsed, [id]: !s.collapsed[id] } })),
       reset: () => set({ ...DEFAULTS }),
     }),
     {
       name: "sqlempire:layout",
-      version: 1,
+      // Version 2 dropped the swappable panel order; a stored order from version 1 is ignored.
+      version: 2,
+      migrate: (stored) => {
+        const s = (stored ?? {}) as Partial<LayoutState>;
+        return {
+          widths: s.widths ?? DEFAULTS.widths,
+          collapsed: s.collapsed ?? DEFAULTS.collapsed,
+        };
+      },
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
-      partialize: (s) => ({ order: s.order, widths: s.widths, collapsed: s.collapsed }),
+      partialize: (s) => ({ widths: s.widths, collapsed: s.collapsed }),
     },
   ),
 );

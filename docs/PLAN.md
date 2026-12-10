@@ -42,7 +42,8 @@ migrations.
 | `store/` | `ProgressStore`, localStorage/memory implementations, migrations, rules (solved count, next unsolved), Zustand stores, `use-layout.ts` (panel order, widths and folds, persisted under `sqlempire:layout`) |
 | `ui/` | problem panel (with the Concepts tab), tables panel, problem list, editor and its completion source (`sql-completion.ts`), `code-text.tsx` (editor-styled text: inline code chips and read-only code blocks), header |
 | `ui/learn/` | lesson list, lesson workspace and lesson panel |
-| `ui/canvas/` | `flow-workspace.tsx` (the page: live preview, panels, shortcuts), `panel-layout.tsx` (resize, fold, swap), `flow-canvas.tsx` (camera, links, animation, full screen, keyboard) |
+| `ui/chai/blocks/` | ChaiUI registry blocks adapted to Next links: animated badge, section head, stat strip, feature bento, CTA panel, footer (landing page) |
+| `ui/canvas/` | `flow-workspace.tsx` (the page: live preview, panels, shortcuts), `panel-layout.tsx` (resize, fold), `flow-canvas.tsx` (camera, links, animation, full screen, keyboard) |
 | `lib/` | `canvas.ts` lists the problems that open in the canvas workspace (all 50), `site.ts`, `utils.ts` |
 | `app/` | `/` landing, `/learn` and `/learn/[slug]` lessons, `/problems` list, `/problems/[slug]` workspace, error and not-found pages |
 | `scripts/` | `validate-content.ts` (runs every reference solution), `build-demo.ts` (landing demo), `copy-wasm.mjs` |
@@ -105,7 +106,7 @@ Done:
    - prototype on problem 8, then rolled out one section at a time, each reviewed before the next: Select,
      Basic joins, Basic aggregate functions, Sorting and grouping, Advanced select and joins, Subqueries,
      and the string functions section. All 50 problems now open in it;
-   - three resizable, foldable, swappable panels with a persisted layout;
+   - three resizable, foldable panels with a persisted layout (the order is fixed: problem, canvas, editor);
    - the canvas: links, verdict pills, count-up, zoom and pan, full screen, follow camera, keyboard shortcuts;
    - a Concepts tab for every problem (now drawn from the glossary, see 10);
    - editor completion fix (plain names, alias-aware columns, Tab to accept);
@@ -119,6 +120,11 @@ Done:
     - statements no longer repeat the order rule, hints and lessons were tightened, lesson pages drop the
       summary that repeated their first section;
     - editor-styled text (code chips, code blocks) across the problem and lesson panels.
+11. **Homepage redesign:** a product page built from ChaiUI registry blocks (animated badge, stat strip,
+    feature bento, CTA panel, footer): hero, the demo framed like the workspace, how it works, what's inside,
+    the seven sections, questions. Checked with the ChaiUI review in both themes and at phone width.
+12. **Fixed panel order:** the move-left and move-right buttons are gone; panels are always problem, canvas,
+    editor (layout store v2 drops any saved order, keeping widths and folds).
 
 To do:
 
