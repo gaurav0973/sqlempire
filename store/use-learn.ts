@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -37,3 +38,10 @@ export const useLearn = create<LearnState>()(
 /** A lesson is finished when every one of its tasks has been passed. */
 export const isLessonDone = (done: Record<string, number[]>, slug: string, tasks: number) =>
   (done[slug]?.length ?? 0) >= tasks;
+
+/** Load saved lesson progress after mount. Call it in any component that reads `useLearn`. */
+export function useLearnHydration() {
+  useEffect(() => {
+    void useLearn.persist.rehydrate();
+  }, []);
+}

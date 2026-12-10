@@ -34,32 +34,6 @@ export const ButtonLink = forwardRef<
   return <Link ref={ref} href={href} className={buttonClass(variant, size, className)} {...rest} />;
 });
 
-export const IconButton = forwardRef<
-  HTMLButtonElement,
-  ButtonHTMLAttributes<HTMLButtonElement> & { label: string; active?: boolean }
->(function IconButton({ label, active, className = "", type = "button", children, ...rest }, ref) {
-  return (
-    <button
-      ref={ref}
-      type={type}
-      aria-label={label}
-      title={label}
-      aria-pressed={active}
-      className={cn(
-        "inline-flex size-9 cursor-pointer items-center justify-center rounded-md transition-colors duration-200 disabled:pointer-events-none disabled:opacity-40",
-        active
-          ? "bg-surface-3 text-foreground"
-          : "text-ink-muted hover:bg-surface-2 hover:text-foreground",
-        className,
-      )}
-      {...rest}
-    >
-      {children}
-    </button>
-  );
-});
-
-/** Outlined meta label. Tones are text and a thin stroke, never a fill. */
 export function Badge({
   children,
   tone = "neutral",

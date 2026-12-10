@@ -1,29 +1,16 @@
 import initSqlJs from "sql.js";
 import { describe, expect, it } from "vitest";
-import { CANVAS_SLUGS } from "@/lib/canvas";
-import { getProblem, loadProblems } from "@/content/loader";
+import { loadProblems } from "@/content/loader";
+import { tableShapes } from "@/content/tables";
 import { LevelSession } from "@/engine/session";
 import { buildFlow } from "./flow";
 
-/** Every problem on the canvas must draw its own reference solutions without falling back. */
+/** Every problem opens on the canvas, so each must draw its own reference solutions without falling back. */
 describe("canvas problems", () => {
-  it("every problem opens in the canvas", () => {
-    const missing = loadProblems()
-      .map((p) => p.slug)
-      .filter((slug) => !CANVAS_SLUGS.has(slug));
-    expect(missing).toEqual([]);
-  });
-
-  for (const slug of CANVAS_SLUGS) {
-    it(`${slug}: solutions and starter draw a chain`, async () => {
-      const p = getProblem(slug)!;
-      expect(p, "problem exists").toBeTruthy();
+  for (const p of loadProblems()) {
+    it(`${p.slug}: solutions and starter draw a chain`, async () => {
       expect(p.concepts.length, "has concepts").toBeGreaterThanOrEqual(1);
-      const inputs = p.tables.map((t) => ({
-        name: t.name,
-        columns: t.columns.map((c) => c.name),
-        rows: t.rows,
-      }));
+      const inputs = tableShapes(p.tables);
       const SQL = await initSqlJs();
       const mode =
         p.kind === "mutation"

@@ -1,8 +1,9 @@
 import initSqlJs from "sql.js";
 import { describe, expect, it } from "vitest";
 import { getProblem } from "@/content/loader";
+import { tableShapes } from "@/content/tables";
 import { LevelSession } from "@/engine/session";
-import { buildFlow, resolveFlow, type FlowInputTable } from "./flow";
+import { buildFlow, resolveFlow } from "./flow";
 
 const SOLUTION =
   "SELECT v.customer_id, COUNT(*) AS count_no_trans FROM Visits v LEFT JOIN Transactions t ON t.visit_id = v.visit_id WHERE t.transaction_id IS NULL GROUP BY v.customer_id";
@@ -13,12 +14,7 @@ async function flowFor(sql: string) {
   const out = session.visualize(sql);
   session.close();
   if (!out.ok || !out.viz.supported) throw new Error("not visualizable");
-  const tables: FlowInputTable[] = p.tables.map((t) => ({
-    name: t.name,
-    columns: t.columns.map((c) => c.name),
-    rows: t.rows,
-  }));
-  return buildFlow(out.viz.stages, tables);
+  return buildFlow(out.viz.stages, tableShapes(p.tables));
 }
 
 describe("buildFlow", () => {

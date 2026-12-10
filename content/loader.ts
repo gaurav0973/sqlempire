@@ -15,7 +15,9 @@ import {
   type LessonSummary,
   type Problem,
   type ProblemSummary,
+  type Table,
 } from "./schema";
+import type { ZodSafeParseResult } from "zod";
 
 const PROBLEMS_DIR = join(process.cwd(), "content", "problems");
 const LESSONS_DIR = join(process.cwd(), "content", "learn");
@@ -62,56 +64,78 @@ export function getConcepts(names: readonly string[]): Concept[] {
   return names.map((n) => all.get(n)!);
 }
 
-let cache: Problem[] | null = null;
+/** Tables of one file: no name twice, and every foreign key points at a table of the same file. */
+function checkTables(file: string, tables: readonly Table[], errors: string[]) {
+  const names = new Set(tables.map((t) => t.name.toLowerCase()));
+  if (names.size !== tables.length) errors.push(`${file}: a table is defined twice`);
+  for (const t of tables)
+    for (const c of t.columns)
+      if (c.references && !names.has(c.references.table.toLowerCase()))
+        errors.push(`${file}: ${t.name}.${c.name} references missing table ${c.references.table}`);
+}
 
-export function loadProblems(dir = PROBLEMS_DIR): Problem[] {
-  if (cache && dir === PROBLEMS_DIR) return cache;
-  const problems: Problem[] = [];
+/**
+ * Reads a folder of numbered JSON files (`NN-slug.json`) with one schema: each must parse, be named
+ * after its id and slug, have unique slugs, and the ids must run 1, 2, 3... `check` adds the rules of
+ * one kind of content. Problems and lessons both load through here.
+ */
+function loadNumbered<T extends { id: number; slug: string }>(
+  dir: string,
+  schema: { safeParse: (v: unknown) => ZodSafeParseResult<T> },
+  kind: string,
+  check: (file: string, item: T, errors: string[]) => void,
+): { items: T[]; errors: string[] } {
+  const items: T[] = [];
   const errors: string[] = [];
-  const concepts = loadConcepts();
-
   for (const file of readdirSync(dir)
     .filter((f) => f.endsWith(".json"))
     .sort()) {
-    const parsed = ProblemSchema.safeParse(readJson(join(dir, file)));
+    const parsed = schema.safeParse(readJson(join(dir, file)));
     if (!parsed.success) {
       errors.push(formatIssues(file, parsed.error.issues));
       continue;
     }
-    const p = parsed.data;
-    const expected = `${String(p.id).padStart(2, "0")}-${p.slug}.json`;
+    const item = parsed.data;
+    const expected = `${String(item.id).padStart(2, "0")}-${item.slug}.json`;
     if (file !== expected) errors.push(`${file}: file name must be "${expected}"`);
-
-    const names = new Set(p.tables.map((t) => t.name.toLowerCase()));
-    if (names.size !== p.tables.length) errors.push(`${file}: a table is defined twice`);
-    for (const t of p.tables)
-      for (const c of t.columns)
-        if (c.references && !names.has(c.references.table.toLowerCase()))
-          errors.push(
-            `${file}: ${t.name}.${c.name} references missing table ${c.references.table}`,
-          );
-    for (const c of p.concepts)
-      if (!concepts.has(c)) errors.push(`${file}: concept "${c}" is not in concepts.json`);
-    problems.push(p);
+    check(file, item, errors);
+    items.push(item);
   }
-
-  problems.sort((a, b) => a.id - b.id);
-  problems.forEach((p, i) => {
-    if (p.id !== i + 1)
-      errors.push(`problem ids must run 1, 2, 3...; expected ${i + 1}, found ${p.id}`);
+  items.sort((a, b) => a.id - b.id);
+  items.forEach((item, i) => {
+    if (item.id !== i + 1)
+      errors.push(`${kind} ids must run 1, 2, 3...; expected ${i + 1}, found ${item.id}`);
   });
   const slugs = new Set<string>();
-  for (const p of problems) {
-    if (slugs.has(p.slug)) errors.push(`duplicate slug "${p.slug}"`);
-    slugs.add(p.slug);
+  for (const item of items) {
+    if (slugs.has(item.slug)) errors.push(`duplicate ${kind} slug "${item.slug}"`);
+    slugs.add(item.slug);
   }
+  return { items, errors };
+}
+
+let cache: Problem[] | null = null;
+
+/** The 50 problems, in order. Any invalid file, unknown concept or out-of-order section throws. */
+export function loadProblems(dir = PROBLEMS_DIR): Problem[] {
+  if (cache && dir === PROBLEMS_DIR) return cache;
+  const concepts = loadConcepts();
+  const { items: problems, errors } = loadNumbered(
+    dir,
+    ProblemSchema,
+    "problem",
+    (file, p, errs) => {
+      checkTables(file, p.tables, errs);
+      for (const c of p.concepts)
+        if (!concepts.has(c)) errs.push(`${file}: concept "${c}" is not in concepts.json`);
+    },
+  );
   let lastSection = 0;
   for (const p of problems) {
     const s = SECTION_IDS.indexOf(p.section);
     if (s < lastSection) errors.push(`problem ${p.id} (${p.section}) is out of section order`);
     lastSection = Math.max(lastSection, s);
   }
-
   if (errors.length) throw new ContentError(`Invalid problem content:\n${errors.join("\n")}`);
   if (dir === PROBLEMS_DIR) cache = problems;
   return problems;
@@ -135,44 +159,16 @@ let lessonCache: Lesson[] | null = null;
 /** The Learn lessons, in order. An invalid file, a bad file name or an unknown practice slug throws. */
 export function loadLessons(dir = LESSONS_DIR): Lesson[] {
   if (lessonCache && dir === LESSONS_DIR) return lessonCache;
-  const lessons: Lesson[] = [];
-  const errors: string[] = [];
   const problemSlugs = new Set(loadProblems().map((p) => p.slug));
-
-  for (const file of readdirSync(dir)
-    .filter((f) => f.endsWith(".json"))
-    .sort()) {
-    const parsed = LessonSchema.safeParse(readJson(join(dir, file)));
-    if (!parsed.success) {
-      errors.push(formatIssues(file, parsed.error.issues));
-      continue;
-    }
-    const l = parsed.data;
-    const expected = `${String(l.id).padStart(2, "0")}-${l.slug}.json`;
-    if (file !== expected) errors.push(`${file}: file name must be "${expected}"`);
-    const names = new Set(l.tables.map((t) => t.name.toLowerCase()));
-    if (names.size !== l.tables.length) errors.push(`${file}: a table is defined twice`);
+  const { items: lessons, errors } = loadNumbered(dir, LessonSchema, "lesson", (file, l, errs) => {
+    checkTables(file, l.tables, errs);
     for (const slug of l.practice)
-      if (!problemSlugs.has(slug))
-        errors.push(`${file}: practice problem "${slug}" does not exist`);
-    lessons.push(l);
-  }
-
-  lessons.sort((a, b) => a.id - b.id);
-  lessons.forEach((l, i) => {
-    if (l.id !== i + 1)
-      errors.push(`lesson ids must run 1, 2, 3...; expected ${i + 1}, found ${l.id}`);
+      if (!problemSlugs.has(slug)) errs.push(`${file}: practice problem "${slug}" does not exist`);
   });
-  const slugs = new Set<string>();
-  for (const l of lessons) {
-    if (slugs.has(l.slug)) errors.push(`duplicate lesson slug "${l.slug}"`);
-    slugs.add(l.slug);
-  }
-
+  const slugs = new Set(lessons.map((l) => l.slug));
   for (const c of loadConcepts().values())
     if (c.lesson && !slugs.has(c.lesson))
       errors.push(`concepts.json: "${c.name}" links to missing lesson "${c.lesson}"`);
-
   if (errors.length) throw new ContentError(`Invalid lesson content:\n${errors.join("\n")}`);
   if (dir === LESSONS_DIR) lessonCache = lessons;
   return lessons;

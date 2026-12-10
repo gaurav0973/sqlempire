@@ -1,8 +1,7 @@
 "use client";
-import { useEffect } from "react";
 import Link from "next/link";
 import type { LessonSummary } from "@/content/schema";
-import { useLearn, isLessonDone } from "@/store/use-learn";
+import { isLessonDone, useLearn, useLearnHydration } from "@/store/use-learn";
 import { ButtonLink } from "../primitives";
 import { ArrowUpRight, Check } from "../icons";
 
@@ -15,9 +14,7 @@ export function LessonList({
   taskCounts: number[];
 }) {
   const done = useLearn((s) => s.done);
-  useEffect(() => {
-    void useLearn.persist.rehydrate();
-  }, []);
+  useLearnHydration();
   const finished = lessons.map((l, i) => isLessonDone(done, l.slug, taskCounts[i]!));
   const doneCount = finished.filter(Boolean).length;
   const next = lessons[finished.findIndex((f) => !f)] ?? lessons[0]!;

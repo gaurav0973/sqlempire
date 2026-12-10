@@ -68,7 +68,13 @@ const tones = {
 };
 
 /** Three cells over four, square inside with rounded outer corners. Pass seven features. */
-export function FeatureBento({ features, className }: { features: Feature[]; className?: string }) {
+export function FeatureBento({
+  features,
+  className,
+}: {
+  features: readonly Feature[];
+  className?: string;
+}) {
   const top = features.slice(0, 3);
   const bottom = features.slice(3);
   return (

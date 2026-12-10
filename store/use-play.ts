@@ -1,14 +1,14 @@
 "use client";
 import { create } from "zustand";
 import type { Problem } from "@/content/schema";
+import { tableColumns } from "@/content/tables";
 import { getEngine } from "@/engine/client";
 import { lintQuery } from "@/engine/lint";
 import type { FriendlyError, ResultSet, SchemaInfo, Verdict } from "@/engine/types";
-import type { Viz } from "@/visualizer/types";
-import type { Range } from "@/visualizer/types";
+import type { Range, Viz } from "@/visualizer/types";
 import { useProgress } from "./use-progress";
 
-export type OutputTab = "visualize" | "results" | "feedback";
+export type OutputTab = "results" | "feedback";
 
 /**
  * What the store needs from a problem. A Learn lesson supplies the same shape (with a slug that starts
@@ -55,7 +55,7 @@ interface PlayState {
 }
 
 const schemaOf = (p: Playable): SchemaInfo => ({
-  tables: p.tables.map((t) => ({ name: t.name, columns: t.columns.map((c) => c.name) })),
+  tables: tableColumns(p.tables),
 });
 
 const spec = (p: Playable) => ({
@@ -77,7 +77,7 @@ export const usePlay = create<PlayState>((set, get) => ({
   verdict: null,
   looksRight: false,
   lint: [],
-  tab: "visualize",
+  tab: "results",
   highlight: null,
   solved: null,
   runId: 0,
@@ -102,7 +102,7 @@ export const usePlay = create<PlayState>((set, get) => ({
       verdict: null,
       looksRight: false,
       lint: [],
-      tab: "visualize",
+      tab: "results",
       highlight: null,
       solved: null,
       previewNote: null,
@@ -149,12 +149,11 @@ export const usePlay = create<PlayState>((set, get) => ({
       });
       return;
     }
-    const tab = get().tab === "feedback" ? "visualize" : get().tab;
     set({
       final: out.final,
       viz: out.viz,
       ms: Math.round(performance.now() - t0),
-      tab,
+      tab: "results",
       runId: get().runId + 1,
     });
     // Silent check (doesn't count as an attempt) so we can nudge the learner to submit.

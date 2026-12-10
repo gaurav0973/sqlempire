@@ -1,0 +1,47 @@
+# Workspace
+
+The three-panel page that problems and lessons share: a left panel, the canvas, and the editor. The shell is
+`ui/canvas/canvas-workspace.tsx`; each page supplies its own left panel and check action
+([architecture.md](./architecture.md#code-rules)).
+
+## Panels
+
+- Resize by dragging a divider or with the arrow keys on it; double-click to reset. Fold a side panel to a
+  thin strip. The order is fixed: left panel, canvas, editor.
+- Widths and folds are remembered ([progress.md](./progress.md)). Below the large breakpoint the panels stack.
+- Alt+1, Alt+2 and Alt+3 jump to the left panel, the canvas and the editor, opening a folded panel first.
+
+## Left panel on a problem
+
+Tabs: **Problem** (statement, return columns, order rule, tables), **Tables** (every row, with key
+markers), **Hints** (revealed one at a time) and **Concepts** ([concepts.md](./concepts.md)). Prev and next
+links run along the bottom. A lesson's left panel is in [learn.md](./learn.md).
+
+## Editor
+
+CodeMirror 6 with SQL highlighting. Completion offers the tables, the columns of the tables in scope (aware
+of aliases and joins, qualifying a column that exists in two tables) and common functions. It inserts plain
+names, never quoted ones, because the SQLite dialect's backtick quoting made names look like strings. Tab
+accepts. Ctrl/Cmd+Enter runs and replays; adding Shift submits (or checks a lesson task). Reset puts the
+starter query back.
+
+Under the toolbar a problem shows a Result tab and a Feedback tab ([engine.md](./engine.md#checking-an-answer)).
+
+## Canvas
+
+- **Live:** it redraws about 350 ms after typing stops. Half-typed SQL keeps the last good picture with a
+  short note.
+- **Replay:** each new picture replays left to right with a camera that follows the data, at most about
+  12 seconds. Panning or zooming yourself stops the camera; Fit hands it back.
+- **Links and verdicts:** dashed curves link each row to its source rows. A JOIN's columns are coloured by
+  source table, unmatched rows are marked "no match", GROUP BY buckets are coloured bands, and a row removed
+  by WHERE, HAVING, DISTINCT or LIMIT is struck through in place with a pill.
+- **Explain:** hovering or focusing a card shows its one-sentence explanation and highlights its clause in
+  the editor.
+- **Controls:** scroll to zoom, drag to pan, double-click to fit, full screen. Keys on the canvas: arrows pan,
+  `+` and `-` zoom, `0` fits, `[` and `]` step through clauses, `R` replays, `F` toggles full screen, `?` lists
+  the shortcuts.
+- **Reduced motion** turns the animations and camera glides off.
+
+It is plain DOM (a scaled and translated world `div`, absolutely placed rows, an SVG layer for links, Web
+Animations for flights): simple, accessible and easy to restyle.

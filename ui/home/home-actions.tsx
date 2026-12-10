@@ -1,12 +1,12 @@
 "use client";
 import { useEffect } from "react";
 import Link from "next/link";
-import type { LessonSummary, ProblemSummary } from "@/content/schema";
+import { lessonTopic, type LessonSummary, type ProblemSummary } from "@/content/schema";
 import { nextUnsolved } from "@/store/rules";
-import { isLessonDone, useLearn } from "@/store/use-learn";
+import { isLessonDone, useLearn, useLearnHydration } from "@/store/use-learn";
 import { useProgress } from "@/store/use-progress";
-import { buttonClass } from "./button-class";
-import { ArrowUpRight } from "./icons";
+import { buttonClass } from "../button-class";
+import { ArrowUpRight } from "../icons";
 
 /**
  * The two hero buttons. A first-time visitor starts learning; a returning one is offered the next
@@ -28,8 +28,8 @@ export function HomeActions({
   const done = useLearn((s) => s.done);
   useEffect(() => {
     void hydrate();
-    void useLearn.persist.rehydrate();
   }, [hydrate]);
+  useLearnHydration();
 
   // Resume a lesson that is half done; otherwise the first one not finished.
   const unfinished = lessons.map((l, i) => !isLessonDone(done, l.slug, taskCounts[i]!));
@@ -50,7 +50,7 @@ export function HomeActions({
   if (lessonsStarted && nextLessonIndex >= 0)
     main = {
       href: `/learn/${lessons[nextLessonIndex]!.slug}`,
-      label: `Continue: ${lessons[nextLessonIndex]!.title.split(":")[0]}`,
+      label: `Continue: ${lessonTopic(lessons[nextLessonIndex]!)}`,
     };
   else if (solved > 0 && nextProblem && solved < problems.length)
     main = { href: `/problems/${nextProblem.slug}`, label: `Continue: ${nextProblem.title}` };

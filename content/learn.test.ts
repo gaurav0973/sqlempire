@@ -2,6 +2,7 @@ import initSqlJs from "sql.js";
 import { describe, expect, it } from "vitest";
 import { LevelSession } from "@/engine/session";
 import { buildFlow } from "@/visualizer/flow";
+import { tableShapes } from "./tables";
 import { getLessonSummaries, loadLessons } from "./loader";
 
 describe("lessons", () => {
@@ -14,11 +15,7 @@ describe("lessons", () => {
   for (const lesson of loadLessons()) {
     it(`${lesson.slug}: starter draws and every task has a working solution`, async () => {
       const SQL = await initSqlJs();
-      const inputs = lesson.tables.map((t) => ({
-        name: t.name,
-        columns: t.columns.map((c) => c.name),
-        rows: t.rows,
-      }));
+      const inputs = tableShapes(lesson.tables);
       const session = new LevelSession(SQL, lesson.tables, { kind: "query" });
       try {
         for (const sql of [lesson.starterQuery, ...lesson.tasks.map((t) => t.solution)]) {

@@ -31,7 +31,6 @@ export const SECTIONS: ReadonlyArray<{ id: SectionId; name: string; topics: stri
 ];
 
 export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
-export type Difficulty = (typeof DIFFICULTIES)[number];
 
 /** Table and column names keep LeetCode's spelling, so mixed case is allowed. */
 const identifier = z
@@ -138,7 +137,6 @@ export const ProblemSchema = z
     if (p.orderMatters && !p.orderNote)
       ctx.addIssue({ code: "custom", message: "problems where order matters need an orderNote" });
   });
-export type ProblemFile = z.input<typeof ProblemSchema>;
 export type Problem = z.output<typeof ProblemSchema>;
 
 /** Lightweight info for lists and navigation (no seed data, no solutions). */
@@ -206,3 +204,6 @@ export const LessonSchema = z.object({
 export type Lesson = z.infer<typeof LessonSchema>;
 
 export type LessonSummary = Pick<Lesson, "id" | "slug" | "title" | "summary">;
+
+/** The keyword a lesson teaches, from the start of its title ("SELECT: choosing what to see" -> "SELECT"). */
+export const lessonTopic = (l: Pick<Lesson, "title">): string => l.title.split(":")[0]!;

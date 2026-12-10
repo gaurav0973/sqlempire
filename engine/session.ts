@@ -7,6 +7,7 @@
  */
 import type { Database, SqlJsStatic } from "sql.js";
 import type { Table } from "@/content/schema";
+import { tableColumns } from "@/content/tables";
 import { computeStages, matchConsuming } from "@/visualizer/compute";
 import type { Viz, VizOutcome } from "@/visualizer/types";
 import { createExecutor, createLevelDatabase } from "./database";
@@ -48,7 +49,7 @@ export class LevelSession {
     this.db = createLevelDatabase(SQL, tables);
     this.exec = createExecutor(this.db);
     this.schema = {
-      tables: tables.map((t) => ({ name: t.name, columns: t.columns.map((c) => c.name) })),
+      tables: tableColumns(tables),
     };
   }
 

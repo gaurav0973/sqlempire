@@ -3,9 +3,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Flow } from "@/visualizer/flow";
 import type { Range } from "@/visualizer/types";
-import { FlowCanvas, type FlowCanvasHandle } from "./canvas/flow-canvas";
-import { useReducedMotionPref } from "./use-reduced-motion";
-import { ArrowUpRight } from "./icons";
+import { FlowCanvas, type FlowCanvasHandle } from "../canvas/flow-canvas";
+import { useReducedMotionPref } from "../use-reduced-motion";
+import { ArrowUpRight } from "../icons";
 
 /**
  * A real, precomputed run of one problem's solution, framed like the workspace: the query beside the
