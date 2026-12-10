@@ -5,6 +5,12 @@ import { usePathname } from "next/navigation";
 import { ThemeSwitcher } from "./chai/theme-switcher";
 import { ProgressStatus } from "./progress-status";
 
+const LINKS = [
+  { href: "/learn", label: "Learn" },
+  { href: "/problems", label: "Practice" },
+  { href: "/interview", label: "Interview" },
+];
+
 /** Sticky and transparent; it blurs only once the page has scrolled. */
 export function SiteHeader({ total }: { total: number }) {
   const [scrolled, setScrolled] = useState(false);
@@ -15,8 +21,6 @@ export function SiteHeader({ total }: { total: number }) {
     addEventListener("scroll", on, { passive: true });
     return () => removeEventListener("scroll", on);
   }, []);
-  const onProblems = path?.startsWith("/problems");
-  const onLearn = path?.startsWith("/learn");
   return (
     <header
       className={`sticky top-0 z-50 transition-[backdrop-filter,background] duration-300 ${scrolled ? "bg-background/60 backdrop-blur-md" : "bg-transparent"}`}
@@ -32,20 +36,16 @@ export function SiteHeader({ total }: { total: number }) {
         >
           SQL Empire
         </Link>
-        <Link
-          href="/learn"
-          aria-current={path === "/learn" ? "page" : undefined}
-          className={`hover:text-brand text-sm transition-colors duration-200 ${onLearn ? "text-foreground" : "text-ink-muted"}`}
-        >
-          Learn
-        </Link>
-        <Link
-          href="/problems"
-          aria-current={path === "/problems" ? "page" : undefined}
-          className={`hover:text-brand text-sm transition-colors duration-200 ${onProblems ? "text-foreground" : "text-ink-muted"}`}
-        >
-          Practice
-        </Link>
+        {LINKS.map((l) => (
+          <Link
+            key={l.href}
+            href={l.href}
+            aria-current={path === l.href ? "page" : undefined}
+            className={`hover:text-brand text-sm transition-colors duration-200 ${path?.startsWith(l.href) ? "text-foreground" : "text-ink-muted"}`}
+          >
+            {l.label}
+          </Link>
+        ))}
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <ProgressStatus total={total} />
           <ThemeSwitcher />

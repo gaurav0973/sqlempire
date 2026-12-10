@@ -20,7 +20,7 @@
       "example": "SELECT email, COUNT(*)\nFROM Signups\nWHERE source = 'web'\nGROUP BY email\nHAVING COUNT(*) >= 2;"
     },
     {
-      "title": "Interview: find the duplicates",
+      "title": "Finding duplicates",
       "body": "Group by the column that should be unique and keep groups with `HAVING COUNT(*) > 1`. First decide what a duplicate is: here, the same `email`."
     }
   ],

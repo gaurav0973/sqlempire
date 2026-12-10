@@ -20,7 +20,7 @@
       "body": "A CTE is a named subquery. Choose it for readability, or to use one result twice. Speed depends on the engine, so do not pick it for speed."
     },
     {
-      "title": "Interview: who came back?",
+      "title": "Who came back?",
       "body": "'Of the users who logged in in January, how many logged in again in February?' Say what 'came back' means: here, any login in month 2.",
       "example": "WITH jan AS (\n  SELECT DISTINCT name FROM Logins WHERE month = 1\n)\nSELECT COUNT(*)\nFROM jan\nWHERE name IN (SELECT name FROM Logins WHERE month = 2);"
     }

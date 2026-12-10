@@ -220,3 +220,24 @@ export type LessonSummary = Pick<Lesson, "id" | "slug" | "title" | "summary" | "
 
 /** The keyword a lesson teaches, from the start of its title ("SELECT: choosing what to see" -> "SELECT"). */
 export const lessonTopic = (l: Pick<Lesson, "title">): string => l.title.split(":")[0]!;
+
+export const INTERVIEW_KINDS = ["concept", "query", "trap"] as const;
+export type InterviewKind = (typeof INTERVIEW_KINDS)[number];
+
+/**
+ * One question interviewers ask about a lesson's topic, with a short answer. Stored once here: the
+ * Interview page lists them all, and each lesson lists its own. Text may mark code with `backticks`.
+ * concept: explain it. query: write it. trap: spot the bug.
+ */
+export const InterviewQuestionSchema = z.object({
+  /** Position in the file, starting at 1. */
+  id: z.number().int().min(1),
+  /** Slug of the lesson that teaches the topic. */
+  lesson: z.string(),
+  kind: z.enum(INTERVIEW_KINDS),
+  question: z.string().min(10).max(200),
+  answer: z.string().min(10).max(360),
+  /** A query that shows the answer, when there is one. */
+  example: z.string().optional(),
+});
+export type InterviewQuestion = z.infer<typeof InterviewQuestionSchema>;

@@ -25,7 +25,7 @@
       "example": "SELECT name\nFROM Staff\nORDER BY salary DESC, name\nLIMIT 2;"
     },
     {
-      "title": "Interview: the Nth highest",
+      "title": "The Nth highest",
       "body": "Take the distinct values, sort descending, skip N-1. `DISTINCT` matters: two people can share a salary, and the second row would be a repeat.",
       "example": "SELECT DISTINCT salary\nFROM Staff\nORDER BY salary DESC\nLIMIT 1 OFFSET 1;"
     }

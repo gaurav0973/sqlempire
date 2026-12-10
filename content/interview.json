@@ -1,0 +1,424 @@
+[
+  {
+    "id": 1,
+    "lesson": "select",
+    "kind": "concept",
+    "question": "What does `AS` do, and does the alias change the table?",
+    "answer": "It gives a column or a table a temporary name for this one query. The table itself is not changed, and the name is gone when the query ends."
+  },
+  {
+    "id": 2,
+    "lesson": "select",
+    "kind": "query",
+    "question": "Show each pet's `name` and its `age` plus one, as `next_age`.",
+    "answer": "Do the arithmetic in the select list and name the result with `AS`. It is computed once per row.",
+    "example": "SELECT name, age + 1 AS next_age\nFROM Pets;"
+  },
+  {
+    "id": 3,
+    "lesson": "where",
+    "kind": "trap",
+    "question": "What does `a OR b AND c` mean?",
+    "answer": "`AND` binds tighter than `OR`, so it reads `a OR (b AND c)`. Add parentheses to say what you mean, even when they are not required."
+  },
+  {
+    "id": 4,
+    "lesson": "join",
+    "kind": "concept",
+    "question": "What is the difference between `JOIN` and `LEFT JOIN`, and what do the columns of an unmatched row hold?",
+    "answer": "`JOIN` keeps only rows that have a match on both sides. `LEFT JOIN` also keeps every left row with no match, and fills the right-hand columns with `NULL`."
+  },
+  {
+    "id": 5,
+    "lesson": "join",
+    "kind": "concept",
+    "question": "What links two tables, and what are a primary key and a foreign key?",
+    "answer": "A shared column. The primary key uniquely identifies a row (one per table). A foreign key is a column that holds another table's primary key, which is what you join on."
+  },
+  {
+    "id": 6,
+    "lesson": "join",
+    "kind": "trap",
+    "question": "A `LEFT JOIN` returns fewer rows after you add a `WHERE` test on the right-hand table. Why, and where should the test go?",
+    "answer": "Unmatched rows have `NULL` on the right, and `NULL` fails the test, so `WHERE` throws them away: the join behaves like a plain `JOIN`. Put the test in the `ON` clause to keep the unmatched rows."
+  },
+  {
+    "id": 7,
+    "lesson": "filtering",
+    "kind": "trap",
+    "question": "Why does `WHERE col = NULL` return nothing, and what do you write instead?",
+    "answer": "`NULL` is unknown, and a comparison with unknown is never true. Write `col IS NULL` or `col IS NOT NULL`."
+  },
+  {
+    "id": 8,
+    "lesson": "filtering",
+    "kind": "trap",
+    "question": "Why does `WHERE col <> 5` leave out the rows where `col` is empty?",
+    "answer": "Empty compared with anything is unknown, not true, so the row is dropped. Add `OR col IS NULL` to keep it."
+  },
+  {
+    "id": 9,
+    "lesson": "filtering",
+    "kind": "concept",
+    "question": "Rewrite a `BETWEEN` as two comparisons. Are the ends included?",
+    "answer": "`x BETWEEN a AND b` is `x >= a AND x <= b`. Both ends are included."
+  },
+  {
+    "id": 10,
+    "lesson": "filtering",
+    "kind": "query",
+    "question": "Find the names that start with A, and the names that contain an A. What does `%` stand for?",
+    "answer": "`LIKE 'A%'` is a text starting with A and `LIKE '%a%'` one containing an a. `%` stands for any run of characters (even none) and `_` for exactly one.",
+    "example": "SELECT name FROM Customers WHERE name LIKE 'A%';"
+  },
+  {
+    "id": 11,
+    "lesson": "filtering",
+    "kind": "query",
+    "question": "Find the customers who have never placed an order.",
+    "answer": "An anti-join: `LEFT JOIN` the orders, then keep the rows where the order side is `NULL`, because they found no match. `NOT EXISTS` gives the same answer.",
+    "example": "SELECT c.name\nFROM Customers c\nLEFT JOIN Orders o ON o.customer_id = c.customer_id\nWHERE o.order_id IS NULL;"
+  },
+  {
+    "id": 12,
+    "lesson": "sorting",
+    "kind": "concept",
+    "question": "Does `DISTINCT` look at the first column or at the whole row?",
+    "answer": "The whole row. `SELECT DISTINCT team, salary` keeps every different pair, not every different team."
+  },
+  {
+    "id": 13,
+    "lesson": "sorting",
+    "kind": "concept",
+    "question": "Where do empty values land with `ORDER BY`?",
+    "answer": "In SQLite they come first when ascending and last when descending. Other engines differ, so state it in the query if it matters."
+  },
+  {
+    "id": 14,
+    "lesson": "sorting",
+    "kind": "query",
+    "question": "Return the Nth highest salary. Why does it need `DISTINCT`, and what comes back when there are fewer than N values?",
+    "answer": "Take the distinct salaries, sort descending, skip N-1. Without `DISTINCT` two people sharing a salary would fill two places. With fewer than N values you get no row at all, not `NULL`.",
+    "example": "SELECT DISTINCT salary\nFROM Staff\nORDER BY salary DESC\nLIMIT 1 OFFSET 1;"
+  },
+  {
+    "id": 15,
+    "lesson": "sorting",
+    "kind": "trap",
+    "question": "What does `LIMIT` return without an `ORDER BY`?",
+    "answer": "Some rows, in no promised order, and the choice can change between runs. Always sort before you limit."
+  },
+  {
+    "id": 16,
+    "lesson": "aggregates",
+    "kind": "concept",
+    "question": "What is the difference between `COUNT(*)`, `COUNT(col)` and `COUNT(DISTINCT col)`?",
+    "answer": "`COUNT(*)` counts rows. `COUNT(col)` counts rows where `col` is not `NULL`. `COUNT(DISTINCT col)` counts the different non-empty values."
+  },
+  {
+    "id": 17,
+    "lesson": "aggregates",
+    "kind": "trap",
+    "question": "What does `AVG` do with empty values?",
+    "answer": "It skips them, so the average is over the known values only. It can differ from `SUM(col) / COUNT(*)`, which divides by all rows."
+  },
+  {
+    "id": 18,
+    "lesson": "aggregates",
+    "kind": "trap",
+    "question": "Why does `7 / 2` give 3, and how do you get 3.5?",
+    "answer": "Dividing two integers truncates the decimals here. Make one side a decimal: `7 * 1.0 / 2` or `7 / 2.0`."
+  },
+  {
+    "id": 19,
+    "lesson": "group-by",
+    "kind": "concept",
+    "question": "Why must every column in `SELECT` be in `GROUP BY` or inside an aggregate?",
+    "answer": "A group has many rows, so a plain column has no single value to show. SQLite lets it through and picks an arbitrary row; MySQL 8 rejects it. Write queries that both accept."
+  },
+  {
+    "id": 20,
+    "lesson": "group-by",
+    "kind": "concept",
+    "question": "When do `DISTINCT` and `GROUP BY` give the same result, and when do you need `GROUP BY`?",
+    "answer": "For plain de-duplication they return the same rows. You need `GROUP BY` as soon as you also want an aggregate for each group, like a count."
+  },
+  {
+    "id": 21,
+    "lesson": "group-by",
+    "kind": "query",
+    "question": "Count the sales in each region.",
+    "answer": "Group by the region and count the rows in each group.",
+    "example": "SELECT region, COUNT(*) AS sales\nFROM Sales\nGROUP BY region;"
+  },
+  {
+    "id": 22,
+    "lesson": "having",
+    "kind": "concept",
+    "question": "What is the difference between `WHERE` and `HAVING`, and why does `WHERE COUNT(*) > 1` fail?",
+    "answer": "`WHERE` filters rows before grouping, `HAVING` filters groups after it. When `WHERE` runs there are no groups to count, so SQLite reports 'misuse of aggregate'."
+  },
+  {
+    "id": 23,
+    "lesson": "having",
+    "kind": "query",
+    "question": "Find the duplicate values in a column.",
+    "answer": "Group by the column that should be unique and keep the groups with more than one row. Decide first what counts as a duplicate.",
+    "example": "SELECT email, COUNT(*)\nFROM Signups\nGROUP BY email\nHAVING COUNT(*) > 1;"
+  },
+  {
+    "id": 24,
+    "lesson": "having",
+    "kind": "concept",
+    "question": "A test that uses no aggregate sits in `HAVING`. Why is it faster in `WHERE`?",
+    "answer": "In `WHERE` it removes rows before they are grouped, so the engine groups fewer rows. Keep `HAVING` for tests on aggregates."
+  },
+  {
+    "id": 25,
+    "lesson": "order-of-execution",
+    "kind": "concept",
+    "question": "In which order do the clauses run, and why is that not the order you write them in?",
+    "answer": "FROM and JOIN, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT. You write the answer you want (`SELECT`) first, but the engine has to find and shape the rows before it can pick columns."
+  },
+  {
+    "id": 26,
+    "lesson": "order-of-execution",
+    "kind": "trap",
+    "question": "Why can `ORDER BY` use a column alias when `WHERE` cannot?",
+    "answer": "`SELECT`, where the alias is made, runs before `ORDER BY` but after `WHERE`. Standard SQL and MySQL reject an alias in `WHERE`; SQLite is lenient and accepts it, so do not rely on it."
+  },
+  {
+    "id": 27,
+    "lesson": "case",
+    "kind": "query",
+    "question": "Count the paid and the unpaid orders in one query.",
+    "answer": "Conditional aggregation: a `SUM` over a `CASE` that gives 1 for the rows to count. Several of them make a pivot.",
+    "example": "SELECT\n  SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END) AS paid,\n  SUM(CASE WHEN status = 'unpaid' THEN 1 ELSE 0 END) AS unpaid\nFROM Orders;"
+  },
+  {
+    "id": 28,
+    "lesson": "case",
+    "kind": "trap",
+    "question": "A `LEFT JOIN` plus `SUM` gives empty instead of 0 for a customer with no orders. How do you fix it?",
+    "answer": "A `SUM` of nothing is `NULL`. Wrap it in `COALESCE(SUM(...), 0)`."
+  },
+  {
+    "id": 29,
+    "lesson": "case",
+    "kind": "query",
+    "question": "Label orders small, medium or large by amount. What happens to a value that fits no branch?",
+    "answer": "A `CASE` with one `WHEN` per band. A value that matches no branch and has no `ELSE` becomes `NULL`, so always end with an `ELSE`.",
+    "example": "SELECT order_id,\n  CASE WHEN amount >= 50 THEN 'large'\n       WHEN amount >= 25 THEN 'medium'\n       ELSE 'small' END AS size\nFROM Orders;"
+  },
+  {
+    "id": 30,
+    "lesson": "joins-more",
+    "kind": "query",
+    "question": "List each employee with their manager's name. Why does an `INNER JOIN` lose the top person?",
+    "answer": "Join the table to itself with two aliases. The top person has no manager, so a plain `JOIN` drops that row; `LEFT JOIN` keeps it with a `NULL` manager.",
+    "example": "SELECT e.name, m.name AS manager\nFROM Employees e\nLEFT JOIN Employees m ON m.emp_id = e.manager_id;"
+  },
+  {
+    "id": 31,
+    "lesson": "joins-more",
+    "kind": "query",
+    "question": "Find the employees who earn more than their manager.",
+    "answer": "Self join, then compare the two sides in `WHERE`.",
+    "example": "SELECT e.name\nFROM Employees e\nJOIN Employees m ON m.emp_id = e.manager_id\nWHERE e.salary > m.salary;"
+  },
+  {
+    "id": 32,
+    "lesson": "joins-more",
+    "kind": "concept",
+    "question": "What does a `CROSS JOIN` return, and how many rows does it give for tables of 100 and 50 rows?",
+    "answer": "Every row paired with every row: 100 times 50 is 5,000 rows. It is useful for building combinations and dangerous by accident."
+  },
+  {
+    "id": 33,
+    "lesson": "dates",
+    "kind": "query",
+    "question": "Count the users who were active in the last 30 days. What exactly is the window?",
+    "answer": "State it: 'the 30 days ending on a given date, that day included' starts 29 days earlier. Count `DISTINCT` users in that range. A fixed end date keeps the answer repeatable.",
+    "example": "SELECT COUNT(DISTINCT name)\nFROM Logins\nWHERE day BETWEEN DATE('2026-05-03', '-29 day') AND '2026-05-03';"
+  },
+  {
+    "id": 34,
+    "lesson": "dates",
+    "kind": "concept",
+    "question": "Why does date code differ between MySQL, Postgres and SQL Server, and what do you use here?",
+    "answer": "There is no single standard: MySQL has `DATEDIFF` and `DATE_FORMAT`, Postgres `DATE_TRUNC`, SQL Server `DATEADD`. Here use `strftime`, `DATE(day, '-30 day')` and `JULIANDAY` (`DATEDIFF` also works)."
+  },
+  {
+    "id": 35,
+    "lesson": "strings",
+    "kind": "query",
+    "question": "Pull the domain out of an email address.",
+    "answer": "Find the `@` with `INSTR` and take everything after it with `SUBSTR`.",
+    "example": "SELECT SUBSTR(email, INSTR(email, '@') + 1) AS domain\nFROM Users;"
+  },
+  {
+    "id": 36,
+    "lesson": "strings",
+    "kind": "trap",
+    "question": "What does joining a text with an empty value using `||` return?",
+    "answer": "`NULL`: one empty part empties the whole text. Guard it with `COALESCE(col, '')`."
+  },
+  {
+    "id": 37,
+    "lesson": "strings",
+    "kind": "query",
+    "question": "What is `GROUP_CONCAT` called in other engines? List each customer's products on one line.",
+    "answer": "`STRING_AGG` in Postgres and SQL Server. It joins a group's values into one text.",
+    "example": "SELECT user_id, GROUP_CONCAT(product) AS products\nFROM Purchases\nGROUP BY user_id;"
+  },
+  {
+    "id": 38,
+    "lesson": "subqueries",
+    "kind": "trap",
+    "question": "Why can `NOT IN (subquery)` return no rows at all, and what do you use instead?",
+    "answer": "If the list contains one `NULL`, every comparison becomes unknown and no row passes. Filter the `NULL` out of the list, or use `NOT EXISTS`, which is safe."
+  },
+  {
+    "id": 39,
+    "lesson": "subqueries",
+    "kind": "query",
+    "question": "Find the employees who earn more than the average of their own department. Why is the subquery 'correlated'?",
+    "answer": "The subquery uses a column of the outer row (the department), so it is worked out again for each outer row.",
+    "example": "SELECT name\nFROM Employees e\nWHERE salary > (SELECT AVG(salary) FROM Employees WHERE dept = e.dept);"
+  },
+  {
+    "id": 40,
+    "lesson": "subqueries",
+    "kind": "query",
+    "question": "Find the employees who earn more than the company average.",
+    "answer": "A scalar subquery returns one value, so it can stand where a number would. It does not depend on the outer row, so it runs once.",
+    "example": "SELECT name\nFROM Employees\nWHERE salary > (SELECT AVG(salary) FROM Employees);"
+  },
+  {
+    "id": 41,
+    "lesson": "subqueries",
+    "kind": "concept",
+    "question": "When do you pick `EXISTS` over `IN`?",
+    "answer": "`EXISTS` answers 'is there any related row?' and stops at the first one; it is safe with `NULL`. `IN` compares a value with a list of values."
+  },
+  {
+    "id": 42,
+    "lesson": "union",
+    "kind": "concept",
+    "question": "What is the difference between `UNION` and `UNION ALL`? Which is faster, and why?",
+    "answer": "`UNION` removes duplicate rows, `UNION ALL` keeps them. `UNION ALL` is usually faster because it skips the de-duplication step, so default to it unless you need the clean-up."
+  },
+  {
+    "id": 43,
+    "lesson": "union",
+    "kind": "query",
+    "question": "What must two queries share to be stacked? Combine the emails of two tables.",
+    "answer": "The same number of columns, with compatible types; the names come from the first query.",
+    "example": "SELECT email FROM Customers\nUNION\nSELECT email FROM Suppliers;"
+  },
+  {
+    "id": 44,
+    "lesson": "union",
+    "kind": "concept",
+    "question": "What do `INTERSECT` and `EXCEPT` do, and which one answers 'in A but not in B'?",
+    "answer": "`INTERSECT` keeps rows found in both results. `EXCEPT` keeps rows in the first but not the second: that is 'in A but not in B'."
+  },
+  {
+    "id": 45,
+    "lesson": "cte",
+    "kind": "concept",
+    "question": "When do you choose a CTE over a subquery?",
+    "answer": "For readability, or to use one result twice. Speed depends on the engine, so do not promise it; check the execution plan."
+  },
+  {
+    "id": 46,
+    "lesson": "cte",
+    "kind": "concept",
+    "question": "How do you walk a hierarchy of employees and managers?",
+    "answer": "A recursive CTE: a starting query for the top of the tree, plus a step that joins back to the CTE, combined with `UNION ALL`, repeated until no new rows appear. The canvas shows its result but cannot draw the steps."
+  },
+  {
+    "id": 47,
+    "lesson": "cte",
+    "kind": "query",
+    "question": "Of the users who signed up in January, how many came back in February?",
+    "answer": "Build the January group in a CTE, then count how many of them have a February login. Say what 'came back' means.",
+    "example": "WITH jan AS (\n  SELECT DISTINCT name FROM Logins WHERE month = 1\n)\nSELECT COUNT(*)\nFROM jan\nWHERE name IN (SELECT name FROM Logins WHERE month = 2);"
+  },
+  {
+    "id": 48,
+    "lesson": "windows",
+    "kind": "concept",
+    "question": "What is the difference between `ROW_NUMBER`, `RANK` and `DENSE_RANK`? Show it on the scores 100, 90, 90, 80.",
+    "answer": "`ROW_NUMBER` always counts 1, 2, 3, 4. `RANK` gives tied rows the same number then skips: 1, 2, 2, 4. `DENSE_RANK` repeats without skipping: 1, 2, 2, 3."
+  },
+  {
+    "id": 49,
+    "lesson": "windows",
+    "kind": "query",
+    "question": "Return the top 2 salaries in each department.",
+    "answer": "Rank inside a CTE with `PARTITION BY`, then filter the rank in the outer query: a window function cannot be used in `WHERE`.",
+    "example": "WITH ranked AS (\n  SELECT name, dept,\n    DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS r\n  FROM Staff\n)\nSELECT name, dept FROM ranked WHERE r <= 2;"
+  },
+  {
+    "id": 50,
+    "lesson": "windows",
+    "kind": "query",
+    "question": "Return the latest order of each customer.",
+    "answer": "Number each customer's orders newest first with `ROW_NUMBER`, then keep number 1.",
+    "example": "WITH numbered AS (\n  SELECT customer, order_id,\n    ROW_NUMBER() OVER (PARTITION BY customer ORDER BY day DESC) AS n\n  FROM Orders\n)\nSELECT customer, order_id FROM numbered WHERE n = 1;"
+  },
+  {
+    "id": 51,
+    "lesson": "windows",
+    "kind": "query",
+    "question": "Rank customers by total spend so that equal spenders share a rank.",
+    "answer": "`RANK` over the sum, with `GROUP BY` to get one row per customer.",
+    "example": "SELECT customer,\n  RANK() OVER (ORDER BY SUM(amount) DESC) AS place\nFROM Orders\nGROUP BY customer;"
+  },
+  {
+    "id": 52,
+    "lesson": "windows-2",
+    "kind": "query",
+    "question": "Add a running total of sales by date.",
+    "answer": "`SUM` with an `OVER (ORDER BY ...)` adds up from the first row to the current one.",
+    "example": "SELECT month, revenue,\n  SUM(revenue) OVER (ORDER BY month) AS total\nFROM Monthly;"
+  },
+  {
+    "id": 53,
+    "lesson": "windows-2",
+    "kind": "query",
+    "question": "Compute the month-over-month growth in percent.",
+    "answer": "Read last month with `LAG`, then (this - last) * 100.0 / last. Use `NULLIF(last, 0)` as the divisor if a month can be 0, so the result is `NULL` instead of an error.",
+    "example": "SELECT month,\n  ROUND((revenue - LAG(revenue) OVER (ORDER BY month)) * 100.0\n    / LAG(revenue) OVER (ORDER BY month), 1) AS growth\nFROM Monthly;"
+  },
+  {
+    "id": 54,
+    "lesson": "windows-2",
+    "kind": "query",
+    "question": "Find the people who logged in on three days in a row.",
+    "answer": "The 'gaps and islands' idea: per person, read the two previous login days with `LAG` and check each gap is one day. It is the heaviest question in the track."
+  },
+  {
+    "id": 55,
+    "lesson": "delete",
+    "kind": "concept",
+    "question": "What is the difference between `DELETE`, `TRUNCATE` and `DROP`? Which can be undone?",
+    "answer": "`DELETE` removes chosen rows. `TRUNCATE` empties a whole table fast (SQLite has no `TRUNCATE`). `DROP` removes the table itself. `DELETE` can be rolled back in a transaction; for `TRUNCATE` it depends on the engine; a `DROP` cannot be undone."
+  },
+  {
+    "id": 56,
+    "lesson": "delete",
+    "kind": "query",
+    "question": "Delete the duplicate rows but keep one of each.",
+    "answer": "Say which row survives: the smallest `id` for each value. Delete every row that is not one of those.",
+    "example": "DELETE FROM Emails\nWHERE id NOT IN (\n  SELECT MIN(id) FROM Emails GROUP BY email\n);"
+  },
+  {
+    "id": 57,
+    "lesson": "delete",
+    "kind": "trap",
+    "question": "How do you check what a `DELETE` will remove before you run it?",
+    "answer": "Run the same `WHERE` as a `SELECT` first and read the rows. Only when they are the ones you mean to remove, swap `SELECT *` for `DELETE`."
+  }
+]

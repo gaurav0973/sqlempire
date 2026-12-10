@@ -30,7 +30,7 @@
       "body": "`LENGTH(name)` is the number of characters, so `WHERE LENGTH(name) > 4` keeps the longer names."
     },
     {
-      "title": "Interview: who never ordered?",
+      "title": "Rows with no match",
       "body": "Join with `LEFT JOIN`, then keep the rows where the other side is `NULL`: they found no match. This is called an anti-join.",
       "example": "SELECT c.name\nFROM Customers c\nLEFT JOIN Orders o ON o.customer_id = c.customer_id\nWHERE o.order_id IS NULL;"
     }

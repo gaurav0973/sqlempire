@@ -17,6 +17,6 @@ about the product appears once on the page; check the others before adding one.
 5. **What's inside:** a seven-cell feature bento.
 6. **Seven sections of practice,** each linking to its first problem.
 7. **Questions:** LeetCode compatibility, affiliation, where progress lives, what to know first.
-8. **Closing call to action and footer.**
+8. **Closing call to action and footer,** whose links include the Interview page.
 
 Sections fade in once as they scroll into view, and appear at once with reduced motion.

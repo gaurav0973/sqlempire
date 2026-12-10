@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import type { Lesson, LessonSummary, ProblemSummary } from "@/content/schema";
+import Link from "next/link";
+import type { InterviewQuestion, Lesson, LessonSummary, ProblemSummary } from "@/content/schema";
 import { TabPanel, Tabs } from "../primitives";
 import { CodeBlock, Prose } from "../code-text";
 import { LessonTasks } from "./lesson-tasks";
@@ -17,6 +18,7 @@ export function LessonPanel({
   onPickTask,
   passedTask,
   practice,
+  interview,
   next,
 }: {
   lesson: Lesson;
@@ -27,6 +29,8 @@ export function LessonPanel({
   /** The task the last check passed, if it did. */
   passedTask: number | null;
   practice: ProblemSummary[];
+  /** The interview questions about this lesson's topic (listed with answers on the Interview page). */
+  interview: InterviewQuestion[];
   next?: LessonSummary;
 }) {
   const [tab, setTab] = useState<Tab>("learn");
@@ -74,6 +78,24 @@ export function LessonPanel({
               {s.example ? <CodeBlock code={s.example} /> : null}
             </article>
           ))}
+          {interview.length ? (
+            <article className="flex flex-col gap-2" data-testid="lesson-interview">
+              <h2 className="text-sm font-medium">Interviewers ask</h2>
+              <ul className="flex flex-col gap-1.5">
+                {interview.map((q) => (
+                  <li key={q.id} className="text-sm leading-relaxed">
+                    <Prose text={q.question} />
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href={`/interview#${lesson.slug}`}
+                className="hover:text-brand text-ink-muted w-fit text-xs transition-colors duration-200"
+              >
+                See the answers
+              </Link>
+            </article>
+          ) : null}
           <p className="text-ink-muted text-xs">
             Edit the query and the canvas follows. Ready? Open Try it.
           </p>

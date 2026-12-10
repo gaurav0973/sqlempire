@@ -25,6 +25,7 @@ export function SiteFooter({
           title: "Practice",
           links: [
             { label: "All problems", href: "/problems" },
+            { label: "Interview questions", href: "/interview" },
             { label: "First problem", href: `/problems/${problems[0]!.slug}` },
           ],
         },

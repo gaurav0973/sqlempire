@@ -22,6 +22,9 @@
     with a researched interview question or two ([learn.md](./learn.md)); the glossary links each entry to its
     lesson, and lessons can have DELETE tasks.
 
+15. **Interview page:** 57 questions with short answers on `/interview`, a third tab beside Learn and Practice,
+    also listed at the end of each lesson ([interview.md](./interview.md)).
+
 ## Next
 
 - **Review pass:** light theme and phone width across all 50 problems.

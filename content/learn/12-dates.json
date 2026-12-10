@@ -20,7 +20,7 @@
       "body": "`DATE(day, '-30 day')` moves a date back 30 days. `JULIANDAY(a) - JULIANDAY(b)` is the gap in days. MySQL's `DATEDIFF(a, b)` works here too."
     },
     {
-      "title": "Interview: active in the last 30 days",
+      "title": "Active in the last 30 days",
       "body": "State the window. 'The 30 days ending 2026-05-03' includes that day, so it starts at `DATE('2026-05-03', '-29 day')`. A fixed end date keeps the answer repeatable."
     }
   ],

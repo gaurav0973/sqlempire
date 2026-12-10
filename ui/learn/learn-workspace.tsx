@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import type { Lesson, LessonSummary, ProblemSummary } from "@/content/schema";
+import type { InterviewQuestion, Lesson, LessonSummary, ProblemSummary } from "@/content/schema";
 import { getEngine } from "@/engine/client";
 import { usePlay, type Playable } from "@/store/use-play";
 import { useLearn, useLearnHydration } from "@/store/use-learn";
@@ -21,11 +21,13 @@ export function LearnWorkspace({
   total,
   nav,
   practice,
+  interview,
 }: {
   lesson: Lesson;
   total: number;
   nav: Neighbours<LessonSummary>;
   practice: ProblemSummary[];
+  interview: InterviewQuestion[];
 }) {
   const slug = usePlay((s) => s.slug);
   const done = useLearn((s) => s.done[lesson.slug]) ?? [];
@@ -97,6 +99,7 @@ export function LearnWorkspace({
               }}
               passedTask={passedTask}
               practice={practice}
+              interview={interview}
               next={nav.next}
             />
             <PrevNextNav

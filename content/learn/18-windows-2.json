@@ -20,12 +20,12 @@
       "body": "`LAG(x)` reads the previous row's value, `LEAD(x)` the next one. The first row has no previous, so `LAG` gives `NULL` there."
     },
     {
-      "title": "Interview: month-over-month growth",
+      "title": "Month-over-month growth",
       "body": "Growth is `(this - previous) * 100.0 / previous`. If a month can be 0, guard the division with `NULLIF(previous, 0)` so it gives `NULL`, not an error.",
       "example": "SELECT month,\n  ROUND((revenue - LAG(revenue) OVER (ORDER BY month)) * 100.0\n    / LAG(revenue) OVER (ORDER BY month), 1) AS growth\nFROM Monthly;"
     },
     {
-      "title": "Interview: days in a row",
+      "title": "Days in a row",
       "body": "'Who logged in three days running?' With `LAG(day, 1)` and `LAG(day, 2)` per person, check that the gaps are one day each. Heavy: a stretch task."
     }
   ],

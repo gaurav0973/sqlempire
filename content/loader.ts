@@ -16,12 +16,15 @@ import {
   type Problem,
   type ProblemSummary,
   type Table,
+  InterviewQuestionSchema,
+  type InterviewQuestion,
 } from "./schema";
 import type { ZodSafeParseResult } from "zod";
 
 const PROBLEMS_DIR = join(process.cwd(), "content", "problems");
 const LESSONS_DIR = join(process.cwd(), "content", "learn");
 const CONCEPTS_FILE = join(process.cwd(), "content", "concepts.json");
+const INTERVIEW_FILE = join(process.cwd(), "content", "interview.json");
 
 export class ContentError extends Error {}
 
@@ -186,4 +189,38 @@ export function getLessonSummaries(): LessonSummary[] {
     summary,
     stage,
   }));
+}
+
+let interviewCache: InterviewQuestion[] | null = null;
+
+/**
+ * The interview questions, in lesson order. A bad entry, an id out of sequence, an unknown lesson, a
+ * lesson out of order or the same question twice throws.
+ */
+export function loadInterview(file = INTERVIEW_FILE): InterviewQuestion[] {
+  if (interviewCache && file === INTERVIEW_FILE) return interviewCache;
+  const parsed = InterviewQuestionSchema.array().safeParse(readJson(file));
+  if (!parsed.success) throw new ContentError(formatIssues("interview.json", parsed.error.issues));
+  const order = loadLessons().map((l) => l.slug);
+  const errors: string[] = [];
+  const seen = new Set<string>();
+  let last = 0;
+  parsed.data.forEach((q, i) => {
+    if (q.id !== i + 1)
+      errors.push(`question ids must run 1, 2, 3...; expected ${i + 1}, found ${q.id}`);
+    const at = order.indexOf(q.lesson);
+    if (at < 0) errors.push(`question ${q.id}: lesson "${q.lesson}" does not exist`);
+    else if (at < last) errors.push(`question ${q.id}: "${q.lesson}" is out of lesson order`);
+    else last = at;
+    const key = q.question.toLowerCase();
+    if (seen.has(key)) errors.push(`question ${q.id} is asked twice`);
+    seen.add(key);
+  });
+  if (errors.length) throw new ContentError(`Invalid interview content:\n${errors.join("\n")}`);
+  if (file === INTERVIEW_FILE) interviewCache = parsed.data;
+  return parsed.data;
+}
+
+export function getInterviewFor(lessonSlug: string): InterviewQuestion[] {
+  return loadInterview().filter((q) => q.lesson === lessonSlug);
 }
