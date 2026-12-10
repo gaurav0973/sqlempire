@@ -1,13 +1,12 @@
 "use client";
-import type { CheckOutcome } from "@/engine/types";
 import { usePlay } from "@/store/use-play";
 import { ErrorCard } from "../error-card";
 import { ResultTable } from "../result-table";
 import { VerdictPanel } from "../verdict-panel";
 
+/** The task that was last checked. Its verdict and any error are in the play store. */
 export interface TaskResult {
   task: number;
-  out: CheckOutcome;
 }
 
 /** Under a lesson's editor: any error, the verdict of the last task check, then the query result. */
@@ -20,15 +19,10 @@ export function LessonOutput({ result }: { result: TaskResult | null }) {
           <ErrorCard error={play.error} />
         </div>
       ) : null}
-      {result?.out.ok === false ? (
-        <div className="mb-3">
-          <ErrorCard error={result.out.error} />
-        </div>
-      ) : null}
-      {result?.out.ok ? (
+      {result && play.verdict ? (
         <div className="mb-3">
           <p className="text-ink-muted mb-1.5 text-xs">Task {result.task + 1}</p>
-          <VerdictPanel verdict={result.out.verdict} attempts={0} />
+          <VerdictPanel verdict={play.verdict} attempts={0} />
         </div>
       ) : null}
       {play.final ? (

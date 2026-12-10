@@ -1,7 +1,8 @@
 "use client";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { Concept, Problem, ProblemSummary } from "@/content/schema";
 import { usePlay } from "@/store/use-play";
+import { problemSink } from "@/store/sinks";
 import { useHydrateProgress, useProgress } from "@/store/use-progress";
 import type { FlowCanvasHandle } from "../canvas/flow-canvas";
 import { CanvasWorkspace } from "../canvas/canvas-workspace";
@@ -33,21 +34,26 @@ export function ProblemWorkspace({
   const slug = usePlay((s) => s.slug);
   const busy = usePlay((s) => s.busy);
   const ready = hydrated && slug === problem.slug;
+  // Attempts, solves and the saved query go to progress through this sink.
+  const playable = useMemo(
+    () => ({ ...problem, sink: problemSink(problem.slug, () => usePlay.getState().sql) }),
+    [problem],
+  );
   const canvas = useRef<FlowCanvasHandle>(null);
 
   // Restore the last query once progress has loaded, and draw it straight away.
   useEffect(() => {
     if (!hydrated) return;
     const saved = useProgress.getState().problem(problem.slug)?.lastQuery;
-    usePlay.getState().init(problem, saved ?? problem.starterQuery);
+    usePlay.getState().init(playable, saved ?? problem.starterQuery);
     void usePlay.getState().preview();
-  }, [hydrated, problem]);
+  }, [hydrated, problem, playable]);
 
   const run = useCallback(() => {
     canvas.current?.replay();
-    void usePlay.getState().run(problem);
-  }, [problem]);
-  const submit = useCallback(() => void usePlay.getState().submit(problem), [problem]);
+    void usePlay.getState().run(playable);
+  }, [playable]);
+  const submit = useCallback(() => void usePlay.getState().submit(playable), [playable]);
   const hintsRevealed = progress?.hintsUsed ?? 0;
 
   return (

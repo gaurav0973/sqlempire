@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { InterviewQuestion, Lesson, LessonSummary, ProblemSummary } from "@/content/schema";
-import { getEngine } from "@/engine/client";
+import { lessonSink } from "@/store/sinks";
 import { usePlay, type Playable } from "@/store/use-play";
 import { useHydrateProgress, useProgress } from "@/store/use-progress";
 import type { FlowCanvasHandle } from "../canvas/flow-canvas";
@@ -31,14 +31,13 @@ export function LearnWorkspace({
 }) {
   const slug = usePlay((s) => s.slug);
   const done = useProgress((s) => s.state.lessons[lesson.slug]) ?? [];
-  const completeTask = useProgress((s) => s.completeTask);
   const canvas = useRef<FlowCanvasHandle>(null);
   const [active, setActive] = useState(0);
   const [result, setResult] = useState<TaskResult | null>(null);
-  const [checking, setChecking] = useState(false);
+  const checking = usePlay((s) => s.busy === "check");
   useHydrateProgress();
 
-  // A lesson looks like a problem to the play store, under a slug that is never saved as progress.
+  // A lesson looks like a problem to the play store. Its sink saves nothing but a passed task.
   const playable = useMemo<Playable>(
     () => ({
       slug: `learn:${lesson.slug}`,
@@ -66,18 +65,18 @@ export function LearnWorkspace({
   const check = useCallback(async () => {
     const task = lesson.tasks[active];
     if (!task || checking) return;
-    setChecking(true);
-    const out = await getEngine().check(usePlay.getState().sql, {
+    await usePlay.getState().submit({
+      ...playable,
       solutions: [task.solution],
       orderMatters: task.orderMatters ?? false,
       checkColumnNames: task.checkColumnNames ?? true,
+      sink: lessonSink(lesson.slug, active),
     });
-    setResult({ task: active, out });
-    setChecking(false);
-    if (out.ok && out.verdict.pass) completeTask(lesson.slug, active);
-  }, [lesson, active, checking, completeTask]);
+    setResult({ task: active });
+  }, [lesson, active, checking, playable]);
 
-  const passedTask = result?.out.ok && result.out.verdict.pass ? result.task : null;
+  const verdict = usePlay((s) => s.verdict);
+  const passedTask = result && verdict?.pass ? result.task : null;
 
   return (
     <CanvasWorkspace

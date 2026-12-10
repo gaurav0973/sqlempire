@@ -6,24 +6,24 @@ import { getEngine } from "@/engine/client";
 import { lintQuery } from "@/engine/lint";
 import type { FriendlyError, ResultSet, SchemaInfo, Verdict } from "@/engine/types";
 import type { Range, Viz } from "@/visualizer/types";
-import { useProgress } from "./use-progress";
+import type { PlaySink } from "./sinks";
 
 export type OutputTab = "results" | "feedback";
 
 /**
- * What the store needs from a problem. A Learn lesson supplies the same shape (with a slug that starts
- * with "learn:"), so one store drives both.
+ * What the store needs from a problem. A Learn lesson supplies the same shape, so one store drives both.
+ * `slug` only identifies the page in the store, and the `sink` decides what happens to the results
+ * (see store/sinks.ts), so nothing here depends on whether it is a problem or a lesson.
  */
 export type Playable = Pick<
   Problem,
   "slug" | "tables" | "kind" | "checkQuery" | "solutions" | "orderMatters" | "checkColumnNames"
->;
-
-/** Lesson queries are not saved as problem progress. */
-export const isLessonSlug = (slug: string) => slug.startsWith("learn:");
+> & { sink?: PlaySink };
 
 interface PlayState {
   slug: string | null;
+  /** Where the editor text is saved: set by `init`, absent for lessons. */
+  saveQuery: ((sql: string) => void) | null;
   sql: string;
   busy: null | "run" | "check";
   final: ResultSet | null;
@@ -68,6 +68,7 @@ let previewSeq = 0;
 
 export const usePlay = create<PlayState>((set, get) => ({
   slug: null,
+  saveQuery: null,
   sql: "",
   busy: null,
   final: null,
@@ -93,6 +94,7 @@ export const usePlay = create<PlayState>((set, get) => ({
     );
     set({
       slug: problem.slug,
+      saveQuery: problem.sink?.saveQuery ?? null,
       sql,
       busy: null,
       final: null,
@@ -110,8 +112,7 @@ export const usePlay = create<PlayState>((set, get) => ({
   },
   setSql(sql) {
     set({ sql, looksRight: false });
-    const slug = get().slug;
-    if (slug !== null && !isLessonSlug(slug)) useProgress.getState().saveQuery(slug, sql);
+    get().saveQuery?.(sql);
   },
   setTab: (tab) => set({ tab }),
   setHighlight: (highlight) => set({ highlight }),
@@ -165,16 +166,13 @@ export const usePlay = create<PlayState>((set, get) => ({
     const sql = get().sql;
     if (get().busy) return;
     set({ busy: "check", error: null });
-    const progress = useProgress.getState();
     const out = await getEngine().check(sql, spec(problem));
     if (!out.ok) {
-      progress.recordAttempt(problem.slug, sql);
+      problem.sink?.submitted({ error: true, pass: false });
       set({ busy: null, error: out.error, verdict: null, tab: "feedback" });
       return;
     }
-    const already = progress.problem(problem.slug)?.solved;
-    if (!already || !out.verdict.pass) progress.recordAttempt(problem.slug, sql);
-    const solved = out.verdict.pass ? { first: useProgress.getState().solve(problem.slug) } : null;
+    const solved = problem.sink?.submitted({ error: false, pass: out.verdict.pass }) ?? null;
     set({
       busy: null,
       verdict: out.verdict,

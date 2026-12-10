@@ -4,6 +4,14 @@ The three-panel page that problems and lessons share: a left panel, the canvas, 
 `ui/canvas/canvas-workspace.tsx`; each page supplies its own left panel and check action
 ([architecture.md](./architecture.md#code-rules)).
 
+## One play store, two kinds of page
+
+`store/use-play.ts` runs, previews and checks a query for both pages, and does not know which kind it is
+driving. The page hands it a **sink** (`store/sinks.ts`) that decides what a result means: a problem's sink
+saves the editor text, counts attempts and solves the problem; a lesson's sink only marks the task done.
+Add a third kind of page by writing a third sink, not by branching in the store. The rules are tested
+without React or the engine in `store/sinks.test.ts`.
+
 ## Panels
 
 - Resize by dragging a divider or with the arrow keys on it; double-click to reset. Fold a side panel to a
