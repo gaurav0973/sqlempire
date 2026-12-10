@@ -5,14 +5,9 @@
   "leetcodeId": 1729,
   "section": "grouping",
   "difficulty": "easy",
-  "task": "Followers has one row for each follower_id that follows a user_id.\n\nFor each user, report the number of followers as followers_count, sorted by user_id ascending.",
+  "task": "`Followers` has one row for each `follower_id` that follows a `user_id`.\n\nFor each user, report the number of followers as `followers_count`.",
   "returns": ["user_id", "followers_count"],
   "orderNote": "Sorted by user_id, ascending.",
-  "concept": {
-    "title": "GROUP BY then ORDER BY",
-    "body": "GROUP BY collapses rows into one per user; COUNT counts each user's rows. ORDER BY runs last and\nsorts the grouped result.",
-    "example": "SELECT author, COUNT(*) AS posts FROM blog GROUP BY author ORDER BY author;"
-  },
   "tables": [
     {
       "name": "Followers",
@@ -40,29 +35,13 @@
   ],
   "starterQuery": "SELECT *\nFROM Followers;",
   "hints": [
-    "One row per user means GROUP BY user_id.",
-    "COUNT(follower_id) counts followers. Sort with ORDER BY user_id.",
+    "One row per user: `GROUP BY user_id`.",
+    "`COUNT(follower_id)` counts followers; sort with `ORDER BY user_id`.",
     "SELECT user_id, COUNT(follower_id) AS followers_count FROM Followers GROUP BY user_id ORDER BY user_id;"
   ],
   "solutions": [
     "SELECT user_id, COUNT(follower_id) AS followers_count FROM Followers GROUP BY user_id ORDER BY user_id"
   ],
   "orderMatters": true,
-  "concepts": ["GROUP BY", "COUNT", "ORDER BY"],
-  "lessons": [
-    {
-      "title": "One row per follow",
-      "body": "Each row of Followers means one person follows one user. The number of followers of a user is therefore the number of rows that have that user_id."
-    },
-    {
-      "title": "Group by the user, count the followers",
-      "body": "GROUP BY user_id makes one bucket per followed user. COUNT(follower_id) counts the followers in each bucket. Naming the result followers_count with AS labels the output column.",
-      "example": "SELECT user_id,\n       COUNT(follower_id) AS followers_count\nFROM Followers\nGROUP BY user_id;"
-    },
-    {
-      "title": "Sort the result",
-      "body": "Grouping gives no promise about order. Add ORDER BY user_id, which sorts the final rows ascending. Sorting is always the last step, after the groups and counts exist.",
-      "example": "... GROUP BY user_id\nORDER BY user_id;"
-    }
-  ]
+  "concepts": ["GROUP BY", "COUNT", "ORDER BY"]
 }

@@ -5,13 +5,8 @@
   "leetcodeId": 619,
   "section": "grouping",
   "difficulty": "easy",
-  "task": "MyNumbers is a list of integers, possibly with repeats. A single number is one that appears\nexactly once.\n\nReturn the largest single number as num. If there is none, return a single row with NULL.",
+  "task": "`MyNumbers` is a list of integers, possibly with repeats. A single number is one that appears exactly once.\n\nReturn the largest single number as `num`. If there is none, return a single row with `NULL`.",
   "returns": ["num"],
-  "concept": {
-    "title": "Aggregating an aggregate",
-    "body": "First find the single numbers with GROUP BY num HAVING COUNT(*) = 1. Then wrap that in another\nquery and take MAX. MAX over zero rows returns one row containing NULL, which is exactly what we\nwant when nothing qualifies.",
-    "example": "SELECT MAX(x) FROM (SELECT x FROM t GROUP BY x HAVING COUNT(*) = 1);"
-  },
   "tables": [
     {
       "name": "MyNumbers",
@@ -27,33 +22,13 @@
   ],
   "starterQuery": "SELECT *\nFROM MyNumbers;",
   "hints": [
-    "Which numbers appear once? GROUP BY num HAVING COUNT(*) = 1.",
-    "Put that query in FROM ( ... ) and take MAX(num) of it.",
+    "Which numbers appear once? `GROUP BY num HAVING COUNT(*) = 1`.",
+    "Put that query in `FROM ( ... )` and take `MAX(num)`.",
     "SELECT MAX(num) AS num FROM (SELECT num FROM MyNumbers GROUP BY num HAVING COUNT(*) = 1);"
   ],
   "solutions": [
     "SELECT MAX(num) AS num FROM (SELECT num FROM MyNumbers GROUP BY num HAVING COUNT(*) = 1)"
   ],
   "orderMatters": false,
-  "concepts": ["HAVING", "subquery in FROM", "MAX"],
-  "lessons": [
-    {
-      "title": "A single number appears exactly once",
-      "body": "To find numbers that appear exactly once you first need to know how many times each number appears. That is a count per value, which is a GROUP BY num with COUNT(*)."
-    },
-    {
-      "title": "HAVING COUNT(*) = 1 keeps the singles",
-      "body": "After grouping by num, each bucket holds all the copies of one value. HAVING COUNT(*) = 1 keeps only the buckets with a single row, which are the single numbers.",
-      "example": "SELECT num\nFROM MyNumbers\nGROUP BY num\nHAVING COUNT(*) = 1"
-    },
-    {
-      "title": "A subquery in FROM is a temporary table",
-      "body": "The query above returns a small table of the single numbers. Put it in parentheses in the FROM clause and the outer query treats it like any other table. Here the outer query takes MAX(num) of it.",
-      "example": "SELECT MAX(num) AS num\nFROM (\n  SELECT num FROM MyNumbers GROUP BY num HAVING COUNT(*) = 1\n);"
-    },
-    {
-      "title": "MAX of nothing is NULL",
-      "body": "If there are no single numbers, the inner table is empty. An aggregate without GROUP BY always returns exactly one row, and MAX of no rows is NULL. That is exactly the 'one row with NULL' the problem asks for, with no special code."
-    }
-  ]
+  "concepts": ["HAVING", "subquery in FROM", "MIN / MAX"]
 }

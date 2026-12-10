@@ -3,25 +3,24 @@
   "slug": "join",
   "title": "JOIN: using two tables together",
   "summary": "Glue rows from two tables together where a shared column matches.",
-  "covers": ["JOIN", "LEFT JOIN", "ON", "table aliases", "INNER JOIN"],
   "intro": [
     {
-      "title": "Why facts are split across tables",
-      "body": "Each owner is stored once, in Owners, with their name and city. A pet does not repeat all that: it only keeps an owner_id, which is the id of its owner. That shared column is the key that ties the two tables together.\n\nSplitting data like this avoids repeating a name on every row, and it means a change is made in one place. The cost is that to see a pet next to its owner's name you have to bring the two tables together."
+      "title": "Facts split across tables",
+      "body": "Each owner is stored once, in `Owners`. A pet keeps only its `owner_id`. That shared column links the tables: to see a pet next to its owner's name, you join them."
     },
     {
-      "title": "JOIN glues matching rows",
-      "body": "JOIN takes each row of one table and finds the rows of the other table where the ON condition is true, then glues each pair into one wide row. Here the condition is that the owner_id is the same on both sides.\n\nGive each table a short alias (Pets p, Owners o) and write p.name or o.owner_name to say which table a column comes from. On the canvas the columns of each table keep their own colour in the joined table, and a link joins every pet to its owner.",
+      "title": "JOIN pairs matching rows",
+      "body": "`JOIN` pairs each row with the rows of the other table where `ON` is true. Aliases (`Pets p`) say which table a column comes from; on the canvas each table keeps its colour.",
       "example": "SELECT p.name, o.owner_name\nFROM Pets p\nJOIN Owners o ON o.owner_id = p.owner_id;"
     },
     {
-      "title": "A plain JOIN drops rows with no partner",
-      "body": "Dara owns no pets, so no pet row matches her. A plain JOIN only keeps pairs, so Dara disappears from the result.\n\nLEFT JOIN keeps every row of the left table. When nothing on the right matches, the row stays and the right-hand columns are filled with NULL, which means there is nothing here. It is how you ask for everything on one side, matched or not.",
+      "title": "LEFT JOIN keeps unmatched rows",
+      "body": "Dara has no pets, so a plain `JOIN` drops her. `LEFT JOIN` keeps every row of the left table and fills the right columns with `NULL`.",
       "example": "SELECT o.owner_name, p.name\nFROM Owners o\nLEFT JOIN Pets p ON p.owner_id = o.owner_id;"
     },
     {
-      "title": "Filter the joined rows with WHERE",
-      "body": "JOIN builds one wide table first. WHERE then filters it, exactly as before, and can use columns from either side.",
+      "title": "Then filter with WHERE",
+      "body": "`WHERE` filters the joined rows and can use columns from either table.",
       "example": "SELECT p.name\nFROM Pets p\nJOIN Owners o ON o.owner_id = p.owner_id\nWHERE o.city = 'Paris';"
     }
   ],
@@ -90,20 +89,20 @@
   "starterQuery": "SELECT p.name, o.owner_name\nFROM Pets p\nJOIN Owners o ON o.owner_id = p.owner_id;",
   "tasks": [
     {
-      "prompt": "Show each pet's name together with its owner's name (owner_name).",
-      "hint": "JOIN Owners o ON o.owner_id = p.owner_id",
+      "prompt": "Show each pet's `name` with its owner's `owner_name`.",
+      "hint": "`JOIN Owners o ON o.owner_id = p.owner_id`",
       "solution": "SELECT p.name, o.owner_name FROM Pets p JOIN Owners o ON o.owner_id = p.owner_id",
       "checkColumnNames": true
     },
     {
       "prompt": "Show the names of the pets whose owner lives in Paris.",
-      "hint": "Join first, then filter with WHERE o.city = 'Paris'.",
+      "hint": "Join first, then `WHERE o.city = 'Paris'`.",
       "solution": "SELECT p.name FROM Pets p JOIN Owners o ON o.owner_id = p.owner_id WHERE o.city = 'Paris'",
       "checkColumnNames": true
     },
     {
-      "prompt": "Show every owner with the name of each of their pets, including owners who have none (their pet shows NULL).",
-      "hint": "Start from Owners and use LEFT JOIN, so no owner is lost.",
+      "prompt": "Show every owner with each of their pets' names, including owners with none (their pet shows `NULL`).",
+      "hint": "Start from `Owners` and use `LEFT JOIN`.",
       "solution": "SELECT o.owner_name, p.name FROM Owners o LEFT JOIN Pets p ON p.owner_id = o.owner_id",
       "checkColumnNames": true
     }

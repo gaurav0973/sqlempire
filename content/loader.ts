@@ -6,9 +6,11 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  ConceptSchema,
   LessonSchema,
   ProblemSchema,
   SECTION_IDS,
+  type Concept,
   type Lesson,
   type LessonSummary,
   type Problem,
@@ -17,6 +19,7 @@ import {
 
 const PROBLEMS_DIR = join(process.cwd(), "content", "problems");
 const LESSONS_DIR = join(process.cwd(), "content", "learn");
+const CONCEPTS_FILE = join(process.cwd(), "content", "concepts.json");
 
 export class ContentError extends Error {}
 
@@ -37,12 +40,35 @@ function formatIssues(
   );
 }
 
+let conceptCache: Map<string, Concept> | null = null;
+
+/** The concept glossary, by name. A bad entry or a name used twice throws. */
+export function loadConcepts(file = CONCEPTS_FILE): Map<string, Concept> {
+  if (conceptCache && file === CONCEPTS_FILE) return conceptCache;
+  const parsed = ConceptSchema.array().safeParse(readJson(file));
+  if (!parsed.success) throw new ContentError(formatIssues("concepts.json", parsed.error.issues));
+  const map = new Map<string, Concept>();
+  for (const c of parsed.data) {
+    if (map.has(c.name)) throw new ContentError(`concepts.json: "${c.name}" is defined twice`);
+    map.set(c.name, c);
+  }
+  if (file === CONCEPTS_FILE) conceptCache = map;
+  return map;
+}
+
+/** The glossary entries a problem lists, in its order. */
+export function getConcepts(names: readonly string[]): Concept[] {
+  const all = loadConcepts();
+  return names.map((n) => all.get(n)!);
+}
+
 let cache: Problem[] | null = null;
 
 export function loadProblems(dir = PROBLEMS_DIR): Problem[] {
   if (cache && dir === PROBLEMS_DIR) return cache;
   const problems: Problem[] = [];
   const errors: string[] = [];
+  const concepts = loadConcepts();
 
   for (const file of readdirSync(dir)
     .filter((f) => f.endsWith(".json"))
@@ -64,6 +90,8 @@ export function loadProblems(dir = PROBLEMS_DIR): Problem[] {
           errors.push(
             `${file}: ${t.name}.${c.name} references missing table ${c.references.table}`,
           );
+    for (const c of p.concepts)
+      if (!concepts.has(c)) errors.push(`${file}: concept "${c}" is not in concepts.json`);
     problems.push(p);
   }
 
@@ -141,6 +169,10 @@ export function loadLessons(dir = LESSONS_DIR): Lesson[] {
     slugs.add(l.slug);
   }
 
+  for (const c of loadConcepts().values())
+    if (c.lesson && !slugs.has(c.lesson))
+      errors.push(`concepts.json: "${c.name}" links to missing lesson "${c.lesson}"`);
+
   if (errors.length) throw new ContentError(`Invalid lesson content:\n${errors.join("\n")}`);
   if (dir === LESSONS_DIR) lessonCache = lessons;
   return lessons;
@@ -151,11 +183,5 @@ export function getLesson(slug: string): Lesson | undefined {
 }
 
 export function getLessonSummaries(): LessonSummary[] {
-  return loadLessons().map(({ id, slug, title, summary, covers }) => ({
-    id,
-    slug,
-    title,
-    summary,
-    covers,
-  }));
+  return loadLessons().map(({ id, slug, title, summary }) => ({ id, slug, title, summary }));
 }

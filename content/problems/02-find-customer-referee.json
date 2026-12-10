@@ -5,13 +5,8 @@
   "leetcodeId": 584,
   "section": "select",
   "difficulty": "easy",
-  "task": "Customer lists every customer and, in referee_id, the id of the customer who referred them\n(NULL when nobody did).\n\nFind the names of all customers who were not referred by the customer with id 2.",
+  "task": "`Customer` lists every customer and, in `referee_id`, the id of the customer who referred them (`NULL` when nobody did).\n\nFind the names of all customers who were not referred by the customer with id 2.",
   "returns": ["name"],
-  "concept": {
-    "title": "NULL is not a value you can compare",
-    "body": "NULL means \"unknown\". Any comparison with NULL, such as referee_id <> 2, gives unknown rather than\ntrue, so WHERE drops that row. To include rows with a missing value, test for it explicitly with\nIS NULL (or IS NOT NULL).",
-    "example": "SELECT name FROM people WHERE manager_id <> 7 OR manager_id IS NULL;"
-  },
   "tables": [
     {
       "name": "Customer",
@@ -45,8 +40,8 @@
   ],
   "starterQuery": "SELECT *\nFROM Customer;",
   "hints": [
-    "Try WHERE referee_id <> 2 first and count the rows. Who is missing?",
-    "Customers with no referee have NULL, and NULL <> 2 is not true. Add them back with OR ... IS NULL.",
+    "Try `WHERE referee_id <> 2` first and count the rows. Who is missing?",
+    "Customers with no referee have `NULL`, and `NULL <> 2` is not true. Add them back with `OR referee_id IS NULL`.",
     "SELECT name FROM Customer WHERE referee_id <> 2 OR referee_id IS NULL;"
   ],
   "solutions": [
@@ -54,24 +49,5 @@
     "SELECT name FROM Customer WHERE COALESCE(referee_id, 0) <> 2"
   ],
   "orderMatters": false,
-  "concepts": ["WHERE", "IS NULL", "OR"],
-  "lessons": [
-    {
-      "title": "WHERE keeps rows where the condition is true",
-      "body": "For each row, WHERE evaluates a condition and keeps the row only if it is true. The operators you will use most are = (equal), <> (not equal), < and > .\n\nHere the first idea is simple: keep customers whose referee_id is not 2, written referee_id <> 2."
-    },
-    {
-      "title": "NULL means nothing is there",
-      "body": "Some customers were not referred by anyone, so their referee_id has no value. SQL stores that as NULL. NULL is not zero and not an empty string: it is a marker that the value is missing.\n\nBecause a missing value could be anything, SQL refuses to say it is different from 2. Asking NULL <> 2 gives neither true nor false but unknown."
-    },
-    {
-      "title": "Unknown is dropped, which is the trap",
-      "body": "WHERE keeps a row only when the condition is true. Unknown is not true, so every customer with a NULL referee_id disappears from referee_id <> 2, even though they were clearly not referred by customer 2.\n\nThat is why the obvious answer returns too few rows. Compare the canvas for the plain <> version with the fixed one."
-    },
-    {
-      "title": "Test for NULL on purpose",
-      "body": "IS NULL is the one way to ask whether a value is missing. OR then keeps a row if either condition is true: the referee is not 2, or there is no referee at all.\n\nAn alternative is COALESCE(referee_id, 0), which swaps a missing value for 0 before comparing. Both give the same rows.",
-      "example": "SELECT name\nFROM Customer\nWHERE referee_id <> 2 OR referee_id IS NULL;"
-    }
-  ]
+  "concepts": ["IS NULL", "AND / OR"]
 }

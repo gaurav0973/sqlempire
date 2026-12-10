@@ -5,13 +5,8 @@
   "leetcodeId": 1211,
   "section": "aggregates",
   "difficulty": "easy",
-  "task": "Queries has one row per search result shown for a query_name: its position (1 to 500) and a\nrating from 1 to 5 given by users. A rating below 3 marks a poor result.\n\nFor each query_name, report:\nquality, the average of rating ÷ position;\npoor_query_percentage, the percentage of its rows with a rating below 3.\nRound both to 2 decimal places.",
+  "task": "`Queries` has one row per search result shown for a `query_name`: its `position` (1 to 500) and a `rating` from 1 to 5 given by users. A `rating` below 3 marks a poor result.\n\nFor each `query_name`, report: `quality`, the average of `rating` ÷ `position`; `poor_query_percentage`, the percentage of its rows with a `rating` below 3. Round both to 2 decimal places.",
   "returns": ["query_name", "quality", "poor_query_percentage"],
-  "concept": {
-    "title": "Several aggregates at once",
-    "body": "One GROUP BY can feed several aggregates. AVG(rating * 1.0 / position) averages a ratio.\nAVG(rating < 3) is the share of poor rows, because the condition is 1 when true and 0 when false.",
-    "example": "SELECT shop, AVG(price * 1.0 / weight), AVG(stars < 3) * 100 FROM reviews GROUP BY shop;"
-  },
   "tables": [
     {
       "name": "Queries",
@@ -47,8 +42,8 @@
   ],
   "starterQuery": "SELECT *\nFROM Queries;",
   "hints": [
-    "GROUP BY query_name and compute two aggregates.",
-    "quality is AVG(rating * 1.0 / position); the poor share is AVG(rating < 3) * 100.",
+    "`GROUP BY query_name` and compute two aggregates.",
+    "`quality` is `AVG(rating * 1.0 / position)`; the poor share is `AVG(rating < 3) * 100`.",
     "SELECT query_name, ROUND(AVG(rating * 1.0 / position), 2) AS quality, ROUND(AVG(rating < 3) * 100, 2) AS poor_query_percentage FROM Queries GROUP BY query_name;"
   ],
   "solutions": [
@@ -56,25 +51,5 @@
     "SELECT query_name, ROUND(AVG(CAST(rating AS REAL) / position), 2) AS quality, ROUND(SUM(CASE WHEN rating < 3 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS poor_query_percentage FROM Queries GROUP BY query_name"
   ],
   "orderMatters": false,
-  "concepts": ["AVG", "conditional aggregation", "ROUND"],
-  "lessons": [
-    {
-      "title": "AVG of a calculation",
-      "body": "AVG does not have to average a plain column. It can average any expression computed for each row, such as rating divided by position. SQL works out that value for every row first and then averages them. Divide with 1.0 * rating so the result keeps decimals."
-    },
-    {
-      "title": "A condition is a 0 or a 1",
-      "body": "In SQLite a comparison such as rating < 3 evaluates to 1 when true and 0 when false. That means the average of the comparison is the fraction of rows where it is true. Times 100 and that is a percentage.\n\nThis is the shortest way to say 'what percent of the rows satisfy this'.",
-      "example": "SELECT ROUND(AVG(rating < 3) * 100, 2) AS poor_query_percentage"
-    },
-    {
-      "title": "CASE is the same idea, spelled out",
-      "body": "CASE WHEN rating < 3 THEN 1 ELSE 0 END does the same: it turns each row into 1 or 0. SUM of those counts the poor rows, and dividing by COUNT(*) gives the share. This form also works in MySQL, so it is worth knowing.",
-      "example": "SUM(CASE WHEN rating < 3 THEN 1 ELSE 0 END) * 100.0 / COUNT(*)"
-    },
-    {
-      "title": "Two measures in one grouped query",
-      "body": "GROUP BY query_name makes one bucket per query. Inside each bucket, both aggregates run, so one pass produces both columns, quality and poor_query_percentage, each rounded to 2 decimals."
-    }
-  ]
+  "concepts": ["SUM / AVG", "conditional aggregation", "integer division", "ROUND"]
 }

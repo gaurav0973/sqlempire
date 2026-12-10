@@ -5,13 +5,8 @@
   "leetcodeId": 1251,
   "section": "aggregates",
   "difficulty": "easy",
-  "task": "Prices gives a product's price for a date range (start_date to end_date, inclusive; ranges for the\nsame product never overlap). UnitsSold records how many units were sold on a purchase_date.\n\nFor each product, find the average selling price: total revenue divided by total units sold,\nrounded to 2 decimal places, as average_price. A product with no sales has an average of 0.",
+  "task": "`Prices` gives a product's price for a date range (`start_date` to `end_date`, inclusive; ranges for the same product never overlap). `UnitsSold` records how many units were sold on a `purchase_date`.\n\nFor each product, find the average selling price: total revenue divided by total units sold, rounded to 2 decimal places, as `average_price`. A product with no sales has an average of 0.",
   "returns": ["product_id", "average_price"],
-  "concept": {
-    "title": "Weighted averages and range joins",
-    "body": "A JOIN condition can use BETWEEN to match a date inside a range. A weighted average is\nSUM(price × units) / SUM(units). In SQLite, integer ÷ integer drops the fraction, so multiply by\n1.0 to keep decimals.",
-    "example": "SELECT ROUND(SUM(p.price * s.qty) * 1.0 / SUM(s.qty), 2) FROM sales s JOIN prices p ON s.day BETWEEN p.from_day AND p.to_day;"
-  },
   "tables": [
     {
       "name": "Prices",
@@ -69,33 +64,13 @@
   ],
   "starterQuery": "SELECT *\nFROM Prices;",
   "hints": [
-    "Match each sale to the price that was valid on its date: purchase_date BETWEEN start_date AND end_date.",
-    "Product 3 has no sales, so start from Prices with a LEFT JOIN, and turn the empty average into 0 with IFNULL.",
+    "Match each sale to the price valid on its date: `purchase_date BETWEEN start_date AND end_date`.",
+    "Product 3 has no sales, so start from `Prices` with a `LEFT JOIN`, and turn its empty average into 0 with `IFNULL`.",
     "SELECT p.product_id, IFNULL(ROUND(SUM(p.price * u.units) * 1.0 / SUM(u.units), 2), 0) AS average_price FROM Prices p LEFT JOIN UnitsSold u ON u.product_id = p.product_id AND u.purchase_date BETWEEN p.start_date AND p.end_date GROUP BY p.product_id;"
   ],
   "solutions": [
     "SELECT p.product_id, IFNULL(ROUND(SUM(p.price * u.units) * 1.0 / SUM(u.units), 2), 0) AS average_price FROM Prices p LEFT JOIN UnitsSold u ON u.product_id = p.product_id AND u.purchase_date BETWEEN p.start_date AND p.end_date GROUP BY p.product_id"
   ],
   "orderMatters": false,
-  "concepts": ["BETWEEN", "SUM", "IFNULL", "weighted average"],
-  "lessons": [
-    {
-      "title": "Why a plain average is wrong",
-      "body": "A product can have several price periods, and each period sells a different number of units. Averaging the prices treats a period that sold 1 unit the same as one that sold 1000. The honest average weights each price by how many units sold at it: total revenue divided by total units."
-    },
-    {
-      "title": "Join each sale to the price valid on its date",
-      "body": "UnitsSold records a date, and Prices says which price applied between start_date and end_date. BETWEEN a AND b is true when a value falls in that range, ends included. Put it in the join condition, along with the matching product_id.\n\nUse LEFT JOIN from Prices so a product with no sales still appears, with NULL on the sales side.",
-      "example": "FROM Prices p\nLEFT JOIN UnitsSold u\n  ON u.product_id = p.product_id\n AND u.purchase_date BETWEEN p.start_date AND p.end_date"
-    },
-    {
-      "title": "SUM of a product, then divide",
-      "body": "p.price * u.units is the revenue of one sale. SUM adds it up per product, and SUM(u.units) adds the units. Dividing the two gives the weighted average. Multiply by 1.0 first so the division keeps its decimals instead of rounding down to a whole number."
-    },
-    {
-      "title": "NULL arithmetic and IFNULL",
-      "body": "A product with no sales has NULL units, and any arithmetic with NULL gives NULL. IFNULL(x, 0) replaces a NULL with 0, so the answer for an unsold product is 0 as the problem asks. ROUND(x, 2) then keeps two decimals.",
-      "example": "SELECT p.product_id,\n       IFNULL(ROUND(SUM(p.price * u.units) * 1.0 / SUM(u.units), 2), 0) AS average_price\nFROM ... GROUP BY p.product_id;"
-    }
-  ]
+  "concepts": ["LEFT JOIN", "BETWEEN", "SUM / AVG", "integer division", "IFNULL / COALESCE"]
 }

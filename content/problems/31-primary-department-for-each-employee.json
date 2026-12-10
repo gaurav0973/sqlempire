@@ -5,13 +5,8 @@
   "leetcodeId": 1789,
   "section": "advanced",
   "difficulty": "easy",
-  "task": "Employee says which departments each employee belongs to. An employee in several departments has\nexactly one marked primary_flag = 'Y'. An employee in only one department has it marked 'N'.\n\nReport each employee's primary department: the 'Y' one, or their only department.",
+  "task": "`Employee` says which departments each employee belongs to. An employee in several departments has exactly one marked `primary_flag = 'Y'`. An employee in only one department has it marked `'N'`.\n\nReport each employee's primary department: the `'Y'` one, or their only department.",
   "returns": ["employee_id", "department_id"],
-  "concept": {
-    "title": "Two cases, one query",
-    "body": "Combine two conditions with OR, where one of them uses a subquery: either the row is flagged\nprimary, or the employee appears only once in the table.",
-    "example": "SELECT * FROM phones WHERE is_main = 1 OR owner IN (SELECT owner FROM phones GROUP BY owner HAVING COUNT(*) = 1);"
-  },
   "tables": [
     {
       "name": "Employee",
@@ -43,8 +38,8 @@
   ],
   "starterQuery": "SELECT *\nFROM Employee;",
   "hints": [
-    "Rows with primary_flag = 'Y' are easy. The other case is employees who appear once.",
-    "Employees with one department: SELECT employee_id FROM Employee GROUP BY employee_id HAVING COUNT(*) = 1.",
+    "Rows with `primary_flag = 'Y'` are easy. The other case is employees who appear once.",
+    "Those are `SELECT employee_id FROM Employee GROUP BY employee_id HAVING COUNT(*) = 1`.",
     "SELECT employee_id, department_id FROM Employee WHERE primary_flag = 'Y' OR employee_id IN (SELECT employee_id FROM Employee GROUP BY employee_id HAVING COUNT(*) = 1);"
   ],
   "solutions": [
@@ -52,25 +47,5 @@
     "SELECT employee_id, department_id FROM Employee WHERE primary_flag = 'Y' UNION SELECT employee_id, department_id FROM Employee GROUP BY employee_id HAVING COUNT(*) = 1"
   ],
   "orderMatters": false,
-  "concepts": ["OR", "IN", "HAVING"],
-  "lessons": [
-    {
-      "title": "Two different rules for two kinds of employee",
-      "body": "An employee in several departments has one row flagged 'Y', and that row is their primary department. An employee in a single department has the flag 'N', but their only department is still their primary one. So the answer is 'rows flagged Y' plus 'the only row of employees with just one row'."
-    },
-    {
-      "title": "Find the employees with a single department",
-      "body": "Group by employee_id and keep the groups with HAVING COUNT(*) = 1. That gives the ids of employees with exactly one row.",
-      "example": "SELECT employee_id\nFROM Employee\nGROUP BY employee_id\nHAVING COUNT(*) = 1"
-    },
-    {
-      "title": "OR with IN combines both rules",
-      "body": "A row qualifies if it is flagged 'Y' or if its employee is in that single-department list. IN checks membership in the list the subquery returns, and OR lets either rule be enough.",
-      "example": "WHERE primary_flag = 'Y'\n   OR employee_id IN (\n        SELECT employee_id FROM Employee\n        GROUP BY employee_id HAVING COUNT(*) = 1)"
-    },
-    {
-      "title": "UNION stacks two results",
-      "body": "The other way is to write each rule as its own query and stack them. UNION puts the rows of the second result under the first and removes duplicates. The columns must line up, with the same number and order."
-    }
-  ]
+  "concepts": ["AND / OR", "IN", "HAVING"]
 }

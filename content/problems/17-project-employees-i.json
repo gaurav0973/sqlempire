@@ -5,13 +5,8 @@
   "leetcodeId": 1075,
   "section": "aggregates",
   "difficulty": "easy",
-  "task": "Project says which employees work on which project. Employee gives each employee's\nexperience_years.\n\nFor each project, report the average experience of its employees, rounded to 2 decimal places,\nas average_years.",
+  "task": "`Project` says which employees work on which project. `Employee` gives each employee's `experience_years`.\n\nFor each project, report the average experience of its employees, rounded to 2 decimal places, as `average_years`.",
   "returns": ["project_id", "average_years"],
-  "concept": {
-    "title": "AVG per group",
-    "body": "GROUP BY project_id makes one bucket per project; AVG then averages the experience inside each\nbucket. ROUND(x, 2) keeps two decimals.",
-    "example": "SELECT team, ROUND(AVG(age), 2) FROM players GROUP BY team;"
-  },
   "tables": [
     {
       "name": "Project",
@@ -68,29 +63,13 @@
   ],
   "starterQuery": "SELECT *\nFROM Project;",
   "hints": [
-    "Join Project to Employee on employee_id to see each project's experience values.",
-    "GROUP BY project_id and take AVG(experience_years).",
+    "Join `Project` to `Employee` on `employee_id`.",
+    "`GROUP BY project_id` and take `AVG(experience_years)`.",
     "SELECT p.project_id, ROUND(AVG(e.experience_years), 2) AS average_years FROM Project p JOIN Employee e ON e.employee_id = p.employee_id GROUP BY p.project_id;"
   ],
   "solutions": [
     "SELECT p.project_id, ROUND(AVG(e.experience_years), 2) AS average_years FROM Project p JOIN Employee e ON e.employee_id = p.employee_id GROUP BY p.project_id"
   ],
   "orderMatters": false,
-  "concepts": ["JOIN", "GROUP BY", "AVG"],
-  "lessons": [
-    {
-      "title": "An aggregate function squeezes many rows into one value",
-      "body": "COUNT, SUM, AVG, MIN and MAX each read a whole set of rows and return a single number. AVG(experience_years) adds up the years and divides by how many rows there are. NULL values are skipped."
-    },
-    {
-      "title": "JOIN first, because the years live elsewhere",
-      "body": "Project only knows which employee is on which project. The years of experience are in Employee. Join them on employee_id so each project row also carries that person's experience_years.",
-      "example": "FROM Project p\nJOIN Employee e ON e.employee_id = p.employee_id"
-    },
-    {
-      "title": "GROUP BY gives one answer per project",
-      "body": "Without GROUP BY, AVG would average every row into one number. GROUP BY project_id first sorts the joined rows into one bucket per project, and then AVG runs inside each bucket. The canvas shows each bucket as a coloured band.",
-      "example": "SELECT p.project_id,\n       ROUND(AVG(e.experience_years), 2) AS average_years\nFROM Project p\nJOIN Employee e ON e.employee_id = p.employee_id\nGROUP BY p.project_id;"
-    }
-  ]
+  "concepts": ["JOIN", "GROUP BY", "SUM / AVG", "ROUND"]
 }

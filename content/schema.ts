@@ -116,27 +116,6 @@ export const ProblemSchema = z
     returns: z.array(z.string().min(1)).min(1),
     /** How rows must be ordered, in words; omitted means any order. */
     orderNote: z.string().optional(),
-    /** The SQL idea this problem practises, explained for a beginner. */
-    concept: z.object({
-      title: z.string(),
-      body: z.string().min(20),
-      example: z.string().optional(),
-    }),
-    /**
-     * Optional longer teaching notes, built up from first principles for someone who has never seen
-     * the idea. Shown in the Concepts tab, in reading order.
-     */
-    lessons: z
-      .array(
-        z.object({
-          title: z.string().min(3),
-          /** Paragraphs separated by blank lines. */
-          body: z.string().min(40),
-          example: z.string().optional(),
-        }),
-      )
-      .max(10)
-      .optional(),
     tables: z.array(TableSchema).min(1),
     /**
      * "query": the learner writes a SELECT. "mutation": the learner writes a DELETE, and the result
@@ -150,7 +129,8 @@ export const ProblemSchema = z
     orderMatters: z.boolean(),
     /** If false, only values are compared (column names may differ). */
     checkColumnNames: z.boolean().default(true),
-    concepts: z.array(z.string()).min(1),
+    /** Names of entries in content/concepts.json, in the order they matter for this problem. */
+    concepts: z.array(z.string()).min(1).max(6),
   })
   .superRefine((p, ctx) => {
     if (p.kind === "mutation" && !p.checkQuery)
@@ -169,11 +149,26 @@ export type ProblemSummary = Pick<
 
 export const leetcodeUrl = (slug: string) => `https://leetcode.com/problems/${slug}/`;
 
-/** One short piece of teaching inside a lesson: a title, paragraphs, and an optional SQL example. */
+/**
+ * One SQL idea, explained once, in a sentence or two. Problems list the ideas they use by name, and
+ * their Concepts tab shows these entries, so each idea has exactly one explanation on the site.
+ * Text may mark code with `backticks`.
+ */
+export const ConceptSchema = z.object({
+  /** How problems refer to it, and its heading, e.g. "LEFT JOIN" or "self join". */
+  name: z.string().min(1).max(40),
+  body: z.string().min(10).max(240),
+  example: z.string().optional(),
+  /** Slug of the Learn lesson that teaches it in full. */
+  lesson: z.string().optional(),
+});
+export type Concept = z.infer<typeof ConceptSchema>;
+
+/** One short piece of teaching inside a lesson: a title, a paragraph or two, an optional example. */
 const LessonSectionSchema = z.object({
   title: z.string().min(3),
-  /** Paragraphs separated by blank lines. */
-  body: z.string().min(40),
+  /** Paragraphs separated by blank lines; `backticks` mark code. */
+  body: z.string().min(20).max(320),
   example: z.string().optional(),
 });
 
@@ -188,8 +183,6 @@ export const LessonSchema = z.object({
   title: z.string().min(3).max(80),
   /** One sentence for the lesson list. */
   summary: z.string().min(10).max(160),
-  /** Concept names as problems spell them (`Problem.concepts`), used to link problems to this lesson. */
-  covers: z.array(z.string().min(1)).min(1),
   intro: z.array(LessonSectionSchema).min(2).max(8),
   tables: z.array(TableSchema).min(1),
   /** What the editor starts with; it must run and draw. */
@@ -212,4 +205,4 @@ export const LessonSchema = z.object({
 });
 export type Lesson = z.infer<typeof LessonSchema>;
 
-export type LessonSummary = Pick<Lesson, "id" | "slug" | "title" | "summary" | "covers">;
+export type LessonSummary = Pick<Lesson, "id" | "slug" | "title" | "summary">;

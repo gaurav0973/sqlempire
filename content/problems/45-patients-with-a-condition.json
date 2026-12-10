@@ -5,13 +5,8 @@
   "leetcodeId": 1527,
   "section": "strings",
   "difficulty": "easy",
-  "task": "Patients lists each patient's conditions as space-separated codes (possibly empty).\n\nFind the patients with Type I Diabetes: those with a condition code that starts with DIAB1. The\ncode can be the first word or come after a space, but DIAB1 in the middle of a word doesn't count.",
+  "task": "`Patients` lists each patient's conditions as space-separated codes (possibly empty).\n\nFind the patients with Type I Diabetes: those with a condition code that starts with `DIAB1`. The code can be the first word or come after a space, but `DIAB1` in the middle of a word doesn't count.",
   "returns": ["patient_id", "patient_name", "conditions"],
-  "concept": {
-    "title": "Pattern matching with LIKE",
-    "body": "LIKE matches text against a pattern: % stands for any run of characters (including none).\n'DIAB1%' means \"starts with DIAB1\" and '% DIAB1%' means \"has a word starting with DIAB1 after a\nspace\". Note: SQLite's LIKE ignores case for ASCII letters.",
-    "example": "SELECT * FROM tags WHERE list LIKE 'sql%' OR list LIKE '% sql%';"
-  },
   "tables": [
     {
       "name": "Patients",
@@ -43,8 +38,8 @@
   ],
   "starterQuery": "SELECT *\nFROM Patients;",
   "hints": [
-    "Two ways a code can start with DIAB1: at the very beginning, or right after a space.",
-    "conditions LIKE 'DIAB1%' OR conditions LIKE '% DIAB1%'. Nora's SADIAB100 must not match.",
+    "A code can start with `DIAB1` in two places: at the very beginning, or right after a space.",
+    "`conditions LIKE 'DIAB1%' OR conditions LIKE '% DIAB1%'`. Nora's `SADIAB100` must not match.",
     "SELECT * FROM Patients WHERE conditions LIKE 'DIAB1%' OR conditions LIKE '% DIAB1%';"
   ],
   "solutions": [
@@ -52,24 +47,5 @@
     "SELECT * FROM Patients WHERE conditions REGEXP '(^| )DIAB1'"
   ],
   "orderMatters": false,
-  "concepts": ["LIKE", "%", "REGEXP"],
-  "lessons": [
-    {
-      "title": "Conditions are words in one string",
-      "body": "conditions holds several codes separated by spaces, such as 'ACNE DIAB100'. We are looking for a code that starts with DIAB1. We cannot use equality, because the code is just a piece of a longer string."
-    },
-    {
-      "title": "LIKE matches patterns",
-      "body": "LIKE compares text to a pattern. % stands for any run of characters, including none. 'DIAB1%' matches text that starts with DIAB1. '% DIAB1%' matches text with a space and then DIAB1 anywhere inside.",
-      "example": "WHERE conditions LIKE 'DIAB1%'\n   OR conditions LIKE '% DIAB1%'"
-    },
-    {
-      "title": "Why the space matters",
-      "body": "A code can be the first word (no space before it) or come after another word (a space before it). Searching for just '%DIAB1%' would also match DIAB1 buried inside a longer word, such as XDIAB10, which must not count. Requiring the start of the text or a space keeps it to the start of a word."
-    },
-    {
-      "title": "REGEXP says the same in one pattern",
-      "body": "A regular expression describes the pattern more precisely. '(^| )DIAB1' means: at the start of the text, or after a space, then DIAB1. The ^ marks the start, and | means or. It does the same job as the two LIKE conditions."
-    }
-  ]
+  "concepts": ["LIKE", "REGEXP"]
 }

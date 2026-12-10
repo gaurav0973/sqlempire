@@ -5,13 +5,8 @@
   "leetcodeId": 1141,
   "section": "grouping",
   "difficulty": "easy",
-  "task": "Activity logs what users did on a social site: user_id, session_id, activity_date and\nactivity_type.\n\nFor the 30 days ending on 2019-07-27 (inclusive), report the number of different active users on\neach day, as active_users. A user is active on a day if they did any activity that day. Only list\ndays with at least one active user, and call the date column day.",
+  "task": "`Activity` logs what users did on a social site: `user_id`, `session_id`, `activity_date` and `activity_type`.\n\nFor the 30 days ending on 2019-07-27 (inclusive), report the number of different active users on each day, as `active_users`. A user is active on a day if they did any activity that day. Only list days with at least one active user, and call the date column `day`.",
   "returns": ["day", "active_users"],
-  "concept": {
-    "title": "Date ranges with BETWEEN",
-    "body": "BETWEEN a AND b includes both ends. 30 days ending on 2019-07-27 starts on 2019-06-28 (that day\nplus 29 days before it). DATE('2019-07-27', '-29 days') computes it for you.",
-    "example": "SELECT day, COUNT(DISTINCT user) FROM log WHERE day BETWEEN '2024-01-01' AND '2024-01-31' GROUP BY day;"
-  },
   "tables": [
     {
       "name": "Activity",
@@ -52,8 +47,8 @@
   ],
   "starterQuery": "SELECT *\nFROM Activity;",
   "hints": [
-    "Keep only dates from 2019-06-28 to 2019-07-27 with BETWEEN.",
-    "GROUP BY activity_date and count users with COUNT(DISTINCT user_id).",
+    "Keep only 2019-06-28 to 2019-07-27 with `BETWEEN`.",
+    "`GROUP BY activity_date` and count `COUNT(DISTINCT user_id)`.",
     "SELECT activity_date AS day, COUNT(DISTINCT user_id) AS active_users FROM Activity WHERE activity_date BETWEEN '2019-06-28' AND '2019-07-27' GROUP BY activity_date;"
   ],
   "solutions": [
@@ -61,20 +56,5 @@
     "SELECT activity_date AS day, COUNT(DISTINCT user_id) AS active_users FROM Activity WHERE activity_date > DATE('2019-07-27', '-30 days') AND activity_date <= '2019-07-27' GROUP BY activity_date"
   ],
   "orderMatters": false,
-  "concepts": ["BETWEEN", "GROUP BY", "COUNT DISTINCT"],
-  "lessons": [
-    {
-      "title": "Filter before you group",
-      "body": "The question only cares about a 30-day window. WHERE runs before GROUP BY, so rows outside the window are removed first and never reach a bucket. Filtering early keeps the groups small and the counts honest."
-    },
-    {
-      "title": "BETWEEN covers a range, ends included",
-      "body": "activity_date BETWEEN '2019-06-28' AND '2019-07-27' is true for both end dates and everything in between. 30 days ending on 2019-07-27 starts on 2019-06-28, because the end date itself counts as one of the 30. Dates written as text in this format compare in the right order."
-    },
-    {
-      "title": "One bucket per day, counting distinct users",
-      "body": "Group by activity_date. A user can do several things in one day, giving several rows, so COUNT(DISTINCT user_id) counts each active user once per day. Days with no activity have no rows, so they never form a bucket, which matches 'only list days with at least one active user'.",
-      "example": "SELECT activity_date AS day,\n       COUNT(DISTINCT user_id) AS active_users\nFROM Activity\nWHERE activity_date BETWEEN '2019-06-28' AND '2019-07-27'\nGROUP BY activity_date;"
-    }
-  ]
+  "concepts": ["BETWEEN", "GROUP BY", "COUNT DISTINCT"]
 }

@@ -5,14 +5,9 @@
   "leetcodeId": 1978,
   "section": "subqueries",
   "difficulty": "easy",
-  "task": "Employees lists the current employees with their salary and manager_id (NULL for someone with no\nmanager). When a manager leaves, their row is deleted, but their reports keep the old manager_id.\n\nFind the ids of employees who earn less than 30000 and whose manager has left the company. Sort by\nemployee_id.",
+  "task": "`Employees` lists the current employees with their salary and `manager_id` (`NULL` for someone with no manager). When a manager leaves, their row is deleted, but their reports keep the old `manager_id`.\n\nFind the ids of employees who earn less than 30000 and whose manager has left the company.",
   "returns": ["employee_id"],
   "orderNote": "Sorted by employee_id, ascending.",
-  "concept": {
-    "title": "NOT IN with a subquery",
-    "body": "A subquery in WHERE can produce a list of values: col IN (SELECT ...) keeps rows whose value is in\nthat list, and NOT IN keeps the others. Watch out for NULL: a row with manager_id NULL has no\nmanager, so it must be excluded explicitly.",
-    "example": "SELECT id FROM orders WHERE customer_id NOT IN (SELECT id FROM customers);"
-  },
   "tables": [
     {
       "name": "Employees",
@@ -51,8 +46,8 @@
   ],
   "starterQuery": "SELECT *\nFROM Employees;",
   "hints": [
-    "A manager has left when manager_id is not among the employee_id values.",
-    "Use manager_id NOT IN (SELECT employee_id FROM Employees), together with salary < 30000.",
+    "A manager has left when `manager_id` is not among the `employee_id` values.",
+    "`manager_id NOT IN (SELECT employee_id FROM Employees)`, plus `salary < 30000`.",
     "SELECT employee_id FROM Employees WHERE salary < 30000 AND manager_id NOT IN (SELECT employee_id FROM Employees) ORDER BY employee_id;"
   ],
   "solutions": [
@@ -60,24 +55,5 @@
     "SELECT e.employee_id FROM Employees e LEFT JOIN Employees m ON m.employee_id = e.manager_id WHERE e.salary < 30000 AND e.manager_id IS NOT NULL AND m.employee_id IS NULL ORDER BY e.employee_id"
   ],
   "orderMatters": true,
-  "concepts": ["NOT IN", "subquery"],
-  "lessons": [
-    {
-      "title": "A manager who left is a missing row",
-      "body": "When a manager leaves, their row is deleted, but their reports keep the old manager_id. So an employee's manager has left exactly when their manager_id points at an id that no longer exists in the table. The task is to find ids that are missing."
-    },
-    {
-      "title": "NOT IN: not found in a list",
-      "body": "A subquery in parentheses returns a list of values. x NOT IN (list) is true when x is missing from it. (SELECT employee_id FROM Employees) is the list of ids that still exist, so manager_id NOT IN (that list) means the manager is gone.",
-      "example": "WHERE salary < 30000\n  AND manager_id NOT IN (SELECT employee_id FROM Employees)"
-    },
-    {
-      "title": "NULL manager_id is not a left manager",
-      "body": "Someone with no manager has manager_id NULL. NULL NOT IN (...) is unknown, never true, so those employees are correctly left out. That is the behaviour we want here, but it is also a classic trap: if the list itself contained a NULL, NOT IN would return nothing at all."
-    },
-    {
-      "title": "The same idea as a LEFT JOIN",
-      "body": "Join each employee to their manager on manager_id = employee_id. If no manager row is found, the manager columns are NULL. Keep the rows where the join found nothing (m.employee_id IS NULL), as long as manager_id itself is not NULL. This is called an anti-join: keep the rows without a partner."
-    }
-  ]
+  "concepts": ["NOT IN"]
 }

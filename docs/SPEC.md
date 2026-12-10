@@ -28,14 +28,17 @@ The site is deployed at sqlempire.mauryai.ai. The name is kept for now; the empi
 - **Kept identical to LeetCode:** the problem, its title, difficulty, the table and column names, the output
   columns, and the ordering rule. An answer written here should be accepted on LeetCode.
 - **Written for this site:** the statement (in our own words, not copied), the sample rows (our own, chosen
-  to include the edge cases each problem is about), the concept note and the three hints.
+  to include the edge cases each problem is about), the hints and the concept glossary.
 - Every problem shows its LeetCode number and links to the original. The site states that it is not
   affiliated with LeetCode.
 - Problems are data: one JSON file per problem (`content/problems/NN-slug.json`), validated with Zod at build
   time. A problem has: id, slug, title, LeetCode id, section, difficulty, task, return columns, order note,
-  concept, tables (schema and rows), starter query, three hints, one or more reference solutions, whether
-  order matters, whether column names are checked, the concepts it uses, and 3 or 4 `lessons` for the
-  Concepts tab.
+  tables (schema and rows), starter query, three hints, one or more reference solutions, whether order
+  matters, whether column names are checked, and the names of the concepts it uses.
+- Concepts live in one glossary (`content/concepts.json`). Each SQL idea is explained once, in one or two
+  sentences with a short example, and every problem that uses it shows that same entry. No information is
+  repeated: the statement says what to return, the Order row says how to sort, the hints give the steps for
+  this problem, and the glossary explains the SQL.
 - A problem that asks for a statement other than SELECT (only #46, Delete Duplicate Emails) is a
   `mutation`: the learner's DELETE runs on a fresh copy of the tables and a check query compares what is left.
 - Every reference solution runs on every build. When a problem has several, each must agree with the others
@@ -108,8 +111,10 @@ The middle panel of the workspace. It is built from the same stages as above, tu
 
 - **Problem page:** a three-panel workspace.
   - Left: the problem (statement, return columns, order rule), a Tables tab with every row and PK/FK
-    markers, a Hints tab (revealed one at a time), and a Concepts tab that teaches what the problem uses
-    from first principles, with examples.
+    markers, a Hints tab (revealed one at a time), and a Concepts tab with a short glossary entry for each
+    idea the problem uses, linking to the Learn lesson where there is one.
+  - Text in the left panel reads like an editor: SQL, table and column names are highlighted code chips, and
+    examples (and the answer hint) are read-only code blocks with line numbers.
   - Middle: the canvas.
   - Right: the editor, Run, Submit and Reset, and a drawer with the Result and Feedback tabs.
   - Panels can be resized (drag a divider or use the arrow keys, double-click to reset), folded to a thin
@@ -122,7 +127,18 @@ The middle panel of the workspace. It is built from the same stages as above, tu
 - **Feedback** is specific, never just "wrong": wrong columns, wrong row count, extra or missing rows with a
   diff, wrong order (on ordered problems). SQLite errors are translated into plain English with a suggested
   fix.
-- **Landing page:** one central element, a live demo of a real solution stepping through its clauses.
+- **Learn:** short lessons (SELECT, WHERE, JOIN so far), each on a tiny sample database. The left panel
+  has a Learn tab (a few short sections with examples) and a Try it tab (small tasks, checked automatically).
+  The canvas and editor work as on a problem page. A finished lesson points to practice problems and the next
+  lesson. Lesson progress is stored apart from problem progress.
+- **Landing page:**
+  - hero: "Watch your SQL run", one line on what the site is, and two buttons. The main one is
+    "Start learning" for a first visit; a returning visitor gets "Continue" to their next lesson, or to their
+    next unsolved problem once they have solved some. The second goes straight to the problems;
+  - below it, a real run of problem 8 playing on the canvas (precomputed, so no SQL engine loads);
+  - "Learn it, then practise it": a Learn card (lesson count and titles) and a Practice card (the 50
+    problems), side by side;
+  - the seven practice sections, each with its progress, linking to its first problem.
 - Responsive (panels stack on narrow screens), keyboard accessible (see the canvas shortcuts above),
   WCAG AA contrast, visible focus.
 

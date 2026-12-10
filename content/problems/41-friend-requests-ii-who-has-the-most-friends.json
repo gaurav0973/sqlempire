@@ -5,13 +5,8 @@
   "leetcodeId": 602,
   "section": "subqueries",
   "difficulty": "medium",
-  "task": "RequestAccepted has one row per accepted friend request, from requester_id to accepter_id. Once\naccepted, both people are friends with each other.\n\nFind the person with the most friends and how many they have, as id and num. Exactly one person\nhas the most.",
+  "task": "`RequestAccepted` has one row per accepted friend request, from `requester_id` to `accepter_id`. Once accepted, both people are friends with each other.\n\nFind the person with the most friends and how many they have, as `id` and `num`. Exactly one person has the most.",
   "returns": ["id", "num"],
-  "concept": {
-    "title": "UNION ALL to count both sides",
-    "body": "A person can appear in either column. Stack the two columns into one list with UNION ALL (keeping\nduplicates), then group that list and count how often each id appears.",
-    "example": "SELECT id, COUNT(*) FROM (SELECT a AS id FROM pairs UNION ALL SELECT b FROM pairs) GROUP BY id;"
-  },
   "tables": [
     {
       "name": "RequestAccepted",
@@ -42,32 +37,12 @@
   "starterQuery": "SELECT *\nFROM RequestAccepted;",
   "hints": [
     "Every request adds a friend to both people. Put both columns into one list.",
-    "SELECT requester_id AS id FROM RequestAccepted UNION ALL SELECT accepter_id FROM RequestAccepted, then GROUP BY id and COUNT(*).",
+    "`SELECT requester_id AS id ... UNION ALL SELECT accepter_id ...`, then `GROUP BY id` and `COUNT(*)`.",
     "SELECT id, COUNT(*) AS num FROM (SELECT requester_id AS id FROM RequestAccepted UNION ALL SELECT accepter_id FROM RequestAccepted) GROUP BY id ORDER BY num DESC LIMIT 1;"
   ],
   "solutions": [
     "SELECT id, COUNT(*) AS num FROM (SELECT requester_id AS id FROM RequestAccepted UNION ALL SELECT accepter_id FROM RequestAccepted) GROUP BY id ORDER BY num DESC LIMIT 1"
   ],
   "orderMatters": false,
-  "concepts": ["UNION ALL", "GROUP BY", "LIMIT"],
-  "lessons": [
-    {
-      "title": "A friendship works in both directions",
-      "body": "Each accepted request links a requester and an accepter, and once accepted both are friends of each other. So one row gives one friend to the requester and one friend to the accepter. A person's friend count is how many times their id appears in either column."
-    },
-    {
-      "title": "UNION ALL builds one column of every person involved",
-      "body": "Take the requester ids in one query and the accepter ids in another and stack them with UNION ALL. The result is one long list in which each person appears once for every friendship they are in. UNION ALL keeps every row, which matters because we count them.",
-      "example": "SELECT requester_id AS id FROM RequestAccepted\nUNION ALL\nSELECT accepter_id FROM RequestAccepted"
-    },
-    {
-      "title": "Count per person",
-      "body": "Use that list as a table in FROM, GROUP BY id and COUNT(*). Each person's bucket holds one row per friendship, so the count is their number of friends."
-    },
-    {
-      "title": "The most friends: sort and LIMIT 1",
-      "body": "ORDER BY num DESC puts the person with the most friends first, and LIMIT 1 keeps only them. The problem guarantees there is exactly one such person, so there is no tie to break.",
-      "example": "SELECT id, COUNT(*) AS num\nFROM (...) GROUP BY id\nORDER BY num DESC LIMIT 1;"
-    }
-  ]
+  "concepts": ["UNION ALL", "subquery in FROM", "GROUP BY", "LIMIT / OFFSET"]
 }

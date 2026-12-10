@@ -5,13 +5,8 @@
   "leetcodeId": 1204,
   "section": "advanced",
   "difficulty": "medium",
-  "task": "Queue lists the people waiting for a bus, with their weight in kilograms and their turn (1 boards\nfirst, and so on). The bus can carry at most 1000 kg, and people board strictly in turn order.\n\nReturn the name of the last person who can board without the total weight going over 1000 kg.\nThe first person always fits.",
+  "task": "`Queue` lists the people waiting for a bus, with their weight in kilograms and their turn (1 boards first, and so on). The bus can carry at most 1000 kg, and people board strictly in turn order.\n\nReturn the name of the last person who can board without the total weight going over 1000 kg. The first person always fits.",
   "returns": ["person_name"],
-  "concept": {
-    "title": "Running totals with SUM() OVER",
-    "body": "SUM(weight) OVER (ORDER BY turn) adds up the weights of everyone up to and including the current\nrow: a running total. Filter to the rows where it is still within the limit, then take the last\none.",
-    "example": "SELECT day, SUM(amount) OVER (ORDER BY day) AS balance FROM ledger;"
-  },
   "tables": [
     {
       "name": "Queue",
@@ -47,8 +42,8 @@
   ],
   "starterQuery": "SELECT *\nFROM Queue;",
   "hints": [
-    "Compute a running total of weight in turn order with SUM(weight) OVER (ORDER BY turn).",
-    "Keep rows where that total is <= 1000, then take the one with the highest turn.",
+    "A running total of weight in turn order: `SUM(weight) OVER (ORDER BY turn)`.",
+    "Keep rows where it is `<= 1000`, then take the highest `turn`.",
     "WITH t AS (SELECT person_name, turn, SUM(weight) OVER (ORDER BY turn) AS total FROM Queue) SELECT person_name FROM t WHERE total <= 1000 ORDER BY turn DESC LIMIT 1;"
   ],
   "solutions": [
@@ -56,25 +51,5 @@
     "SELECT a.person_name FROM Queue a JOIN Queue b ON b.turn <= a.turn GROUP BY a.person_id, a.person_name, a.turn HAVING SUM(b.weight) <= 1000 ORDER BY a.turn DESC LIMIT 1"
   ],
   "orderMatters": false,
-  "concepts": ["window functions", "running total", "LIMIT"],
-  "lessons": [
-    {
-      "title": "A running total",
-      "body": "The bus fills up in turn order, so for each person what matters is the total weight of everyone up to and including them. That is a running total: it grows by one weight per row."
-    },
-    {
-      "title": "SUM as a window function",
-      "body": "SUM(weight) OVER (ORDER BY turn) adds up the weights of all rows from the first up to the current one, in turn order. Unlike a GROUP BY sum, it keeps every row and puts the running total beside it.",
-      "example": "SELECT person_name, turn,\n       SUM(weight) OVER (ORDER BY turn) AS total\nFROM Queue"
-    },
-    {
-      "title": "Keep those who fit",
-      "body": "A person boards if the running total at their turn is at most 1000. Put the window query in a CTE so the outer WHERE can filter on total. Because weights are positive, the totals only go up, so once someone doesn't fit, nobody after them does."
-    },
-    {
-      "title": "The last one: sort and LIMIT 1",
-      "body": "Of the people who fit, the last has the highest turn. ORDER BY turn DESC puts them first, and LIMIT 1 keeps just that one row.",
-      "example": "SELECT person_name\nFROM t\nWHERE total <= 1000\nORDER BY turn DESC\nLIMIT 1;"
-    }
-  ]
+  "concepts": ["CTE", "running total", "LIMIT / OFFSET"]
 }

@@ -36,14 +36,15 @@ migrations.
 
 | Path | Responsibility |
 | --- | --- |
-| `content/` | `problems/*.json`, Zod schema (`schema.ts`), loader with cross-file checks, `generated/demo.json` |
+| `content/` | `problems/*.json`, `learn/*.json` (lessons), `concepts.json` (the glossary), Zod schema (`schema.ts`), loader with cross-file checks, `generated/demo.json` |
 | `engine/` | sql.js bootstrap and MySQL-compat functions (`database.ts`), guard, session (run, check, visualize, mutation), validator, friendly errors, worker and client |
 | `visualizer/` | lexer and clause parser (`clauses.ts`), stage computation (`compute.ts`), the canvas flow model (`flow.ts`), the older stage views, grid and player |
 | `store/` | `ProgressStore`, localStorage/memory implementations, migrations, rules (solved count, next unsolved), Zustand stores, `use-layout.ts` (panel order, widths and folds, persisted under `sqlempire:layout`) |
-| `ui/` | problem panel (with the Concepts tab), tables panel, problem list, editor and its completion source (`sql-completion.ts`), header |
+| `ui/` | problem panel (with the Concepts tab), tables panel, problem list, editor and its completion source (`sql-completion.ts`), `code-text.tsx` (editor-styled text: inline code chips and read-only code blocks), header |
+| `ui/learn/` | lesson list, lesson workspace and lesson panel |
 | `ui/canvas/` | `flow-workspace.tsx` (the page: live preview, panels, shortcuts), `panel-layout.tsx` (resize, fold, swap), `flow-canvas.tsx` (camera, links, animation, full screen, keyboard) |
 | `lib/` | `canvas.ts` lists the problems that open in the canvas workspace (all 50), `site.ts`, `utils.ts` |
-| `app/` | `/` landing, `/problems` list, `/problems/[slug]` workspace, error and not-found pages |
+| `app/` | `/` landing, `/learn` and `/learn/[slug]` lessons, `/problems` list, `/problems/[slug]` workspace, error and not-found pages |
 | `scripts/` | `validate-content.ts` (runs every reference solution), `build-demo.ts` (landing demo), `copy-wasm.mjs` |
 
 ## Key decisions
@@ -71,8 +72,13 @@ migrations.
 - **The editor inserts plain names.** The SQLite dialect quotes mixed-case names with backticks, which the
   highlighter coloured like strings. The completion source (`ui/sql-completion.ts`) supplies unquoted names,
   alias-aware columns and functions instead of the dialect's schema completion.
-- **Lessons are data.** The Concepts tab renders `lessons` from the problem JSON, so teaching content is
-  edited in the same place as the problem. The canvas test requires at least three per problem.
+- **Each idea is explained once.** Problems name the concepts they use; the Concepts tab shows those entries
+  from one glossary (`content/concepts.json`), one or two sentences and an example each. Earlier, every problem
+  carried its own 3 or 4 long lessons plus a concept note, which re-taught LEFT JOIN, NULL, GROUP BY and COUNT
+  many times over (about 54,000 characters in all). Statements leave sorting to the Order row, hints give the
+  steps for one problem, and the glossary explains the SQL, so no piece of information appears twice.
+- **Text looks like the editor.** Backticked code in any left-panel text renders as a chip coloured by the same
+  lexer and palette as the editor; examples render as read-only editor blocks with line numbers.
 - **The landing demo is precomputed** (`scripts/build-demo.ts`) so the landing page ships no WASM.
 
 ## Milestones
@@ -101,15 +107,23 @@ Done:
      and the string functions section. All 50 problems now open in it;
    - three resizable, foldable, swappable panels with a persisted layout;
    - the canvas: links, verdict pills, count-up, zoom and pan, full screen, follow camera, keyboard shortcuts;
-   - a Concepts tab with 3 or 4 first-principles lessons per problem;
+   - a Concepts tab for every problem (now drawn from the glossary, see 10);
    - editor completion fix (plain names, alias-aware columns, Tab to accept);
    - flow-model support for HAVING at group level, UNION lanes, side cards for CTEs and inner queries,
      SELECT without FROM, and DELETE.
 
+9. **Learn:** SELECT, WHERE and JOIN lessons on a live canvas with auto-checked tasks, a lesson list with its
+   own progress, and a reworked homepage with Learn and Practice side by side.
+10. **Content audit:**
+    - one concept glossary replaces the per-problem `concept` note and `lessons`;
+    - statements no longer repeat the order rule, hints and lessons were tightened, lesson pages drop the
+      summary that repeated their first section;
+    - editor-styled text (code chips, code blocks) across the problem and lesson panels.
+
 To do:
 
 - **Review pass on the canvas:** check the light theme and phone width across all 50 problems (neither has been
-  looked at since the canvas was built), and read through the lessons for tone and length.
+  looked at since the canvas was built).
 - **Mobile pass:** check the stacked problem page at phone width (not yet checked in a browser).
 - **E2E tests:** Playwright for open problem → write query → visualize → submit → marked solved. Playwright
   is configured, but there are no specs yet.

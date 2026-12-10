@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import type { Problem, ProblemSummary } from "@/content/schema";
+import type { Concept, Problem, ProblemSummary } from "@/content/schema";
 import { getEngine } from "@/engine/client";
 import { usePlay } from "@/store/use-play";
 import { useProgress } from "@/store/use-progress";
@@ -40,7 +40,15 @@ export interface ProblemNav {
   next?: ProblemSummary;
 }
 
-export function ProblemWorkspace({ problem, nav }: { problem: Problem; nav: ProblemNav }) {
+export function ProblemWorkspace({
+  problem,
+  concepts,
+  nav,
+}: {
+  problem: Problem;
+  concepts: Concept[];
+  nav: ProblemNav;
+}) {
   const hydrated = useProgress((s) => s.hydrated);
   const progress = useProgress((s) => s.state.problems[problem.slug]);
   const speed = useProgress((s) => s.state.settings.speed);
@@ -98,6 +106,7 @@ export function ProblemWorkspace({ problem, nav }: { problem: Problem; nav: Prob
           >
             <ProblemPanel
               problem={problem}
+              concepts={concepts}
               solved={!!progress?.solved}
               hintsRevealed={hintsRevealed}
               onRevealHint={() => revealHint(problem.slug, hintsRevealed + 1)}

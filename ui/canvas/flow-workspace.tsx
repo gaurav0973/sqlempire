@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import type { Problem } from "@/content/schema";
+import type { Concept, Problem } from "@/content/schema";
 import { usePlay } from "@/store/use-play";
 import { useProgress } from "@/store/use-progress";
 import type { FlowInputTable } from "@/visualizer/flow";
@@ -24,7 +24,15 @@ const SqlEditor = dynamic(() => import("../sql-editor").then((m) => m.SqlEditor)
   loading: () => <div className="bg-surface-2 h-full animate-pulse" aria-label="Loading editor" />,
 });
 
-export function FlowWorkspace({ problem, nav }: { problem: Problem; nav: ProblemNav }) {
+export function FlowWorkspace({
+  problem,
+  concepts,
+  nav,
+}: {
+  problem: Problem;
+  concepts: Concept[];
+  nav: ProblemNav;
+}) {
   const hydrated = useProgress((s) => s.hydrated);
   const progress = useProgress((s) => s.state.problems[problem.slug]);
   const revealHint = useProgress((s) => s.revealHint);
@@ -75,7 +83,7 @@ export function FlowWorkspace({ problem, nav }: { problem: Problem; nav: Problem
           problem={problem}
           solved={!!progress?.solved}
           hintsRevealed={hintsRevealed}
-          conceptsTab
+          concepts={concepts}
           onRevealHint={() => revealHint(problem.slug, hintsRevealed + 1)}
         />
       </div>

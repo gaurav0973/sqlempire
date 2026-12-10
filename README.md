@@ -63,15 +63,15 @@ flowchart LR
   Pages --> UI
 ```
 
-| Path          | Responsibility                                                                                                                      |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `content/`    | Problem JSON (one file per problem), Zod schema, loader, generated landing demo                                                     |
-| `engine/`     | sql.js bootstrap, MySQL-compatible functions, statement guard, validator, friendly errors, worker and client with timeouts          |
-| `visualizer/` | Clause parser, stage computation (including UNION and DELETE), the flow model for the canvas (`flow.ts`), and the older step player |
-| `store/`      | `ProgressStore` interface, localStorage/memory implementations, migrations, Zustand stores, panel layout (`use-layout.ts`)          |
-| `ui/`         | App components; `ui/canvas/` is the workspace (panels, canvas, flow workspace); `ui/chai/` holds ChaiUI registry components         |
-| `lib/`        | `canvas.ts` lists the problems that open in the canvas workspace (all 50)                                                           |
-| `app/`        | Routes: `/` (landing), `/problems` (list), `/problems/[slug]` (workspace)                                                           |
+| Path          | Responsibility                                                                                                                          |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `content/`    | Problem JSON (one file per problem), Learn lessons (`learn/`), the concept glossary (`concepts.json`), Zod schema, loader, landing demo |
+| `engine/`     | sql.js bootstrap, MySQL-compatible functions, statement guard, validator, friendly errors, worker and client with timeouts              |
+| `visualizer/` | Clause parser, stage computation (including UNION and DELETE), the flow model for the canvas (`flow.ts`), and the older step player     |
+| `store/`      | `ProgressStore` interface, localStorage/memory implementations, migrations, Zustand stores, panel layout (`use-layout.ts`)              |
+| `ui/`         | App components; `ui/canvas/` is the workspace (panels, canvas, flow workspace); `ui/chai/` holds ChaiUI registry components             |
+| `lib/`        | `canvas.ts` lists the problems that open in the canvas workspace (all 50)                                                               |
+| `app/`        | Routes: `/` (landing), `/learn` and `/learn/[slug]` (lessons), `/problems` (list), `/problems/[slug]` (workspace)                       |
 
 ## Adding or editing a problem
 
@@ -80,21 +80,42 @@ Problems are data. Each one is `content/problems/NN-slug.json`, where `NN` is it
 `content/schema.ts`. The fields that matter most:
 
 - `section`, `difficulty`, `leetcodeId`
-- `task`: the statement, in our own words. Separate paragraphs with a blank line.
+- `task`: the statement, in our own words. Separate paragraphs with a blank line. Don't restate the sort
+  order (the Order row shows `orderNote`) or explain SQL (that is the glossary's job).
 - `returns`: the exact output columns, in order. The build fails if a solution returns different ones.
 - `orderNote` and `orderMatters`: set both when row order is part of the answer.
 - `tables`: columns (`INTEGER`, `REAL`, `TEXT`, `DATE`, with `pk`, `nullable`, `references`) and rows.
   Use LeetCode's table and column names; write your own rows, and include the edge cases the problem is about.
-- `concept`, `hints` (exactly three; the third is the answer), `starterQuery`, `concepts`
-- `lessons`: 3 or 4 short sections for the Concepts tab, each with a `title`, a `body` and an optional SQL
-  `example`. Write them from first principles, in the order a beginner needs them.
+- `hints`: exactly three. The first two are steps for this problem; the third is the full answer, shown as code.
+- `starterQuery`
+- `concepts`: up to six names from `content/concepts.json`, in the order they matter. They fill the
+  Concepts tab. If the problem needs an idea the glossary lacks, add an entry there rather than explaining it
+  in the problem.
 - `solutions`: one or more reference solutions. When there are several, each is checked against the
   others, so writing two different approaches catches mistakes.
 - `kind: "mutation"` plus `checkQuery` for a problem that asks for a DELETE.
 
 Then add the slug to `lib/canvas.ts` and run `npm run content:validate -- --viz` and `npm test`. The canvas
-test (`visualizer/canvas-problems.test.ts`) fails if a problem is not on the canvas, has fewer than three
-lessons, or has a starter query or reference solution the canvas cannot draw.
+test (`visualizer/canvas-problems.test.ts`) fails if a problem is not on the canvas, or has a starter query
+or reference solution the canvas cannot draw. The loader fails the build on a concept name that is not in the
+glossary.
+
+## Concepts and lessons
+
+Every SQL idea is explained once, in `content/concepts.json`: a `name`, a `body` of one or two sentences
+(at most 240 characters), an optional `example`, and an optional `lesson` slug that links to the Learn lesson
+teaching it in full. A problem's Concepts tab shows the entries its `concepts` list names, so the same idea
+reads the same everywhere and is never re-explained. `content/concepts.test.ts` fails on an entry no problem
+uses.
+
+Learn lessons are `content/learn/NN-slug.json`: a `title`, a `summary` for the lesson list, 2 to 8 short
+`intro` sections (body at most 320 characters, optional `example`), sample `tables`, a `starterQuery`, up to
+six `tasks` (each with its own solution) and the `practice` problems to try next.
+
+In all of this text (tasks, hints, glossary, lessons), wrap SQL, table and column names in backticks:
+`` `LEFT JOIN` ``, `` `customer_id` ``, `` `'Y'` ``. The left panel renders them as highlighted code chips,
+coloured like the editor, and shows every `example` (and the third hint) as a read-only editor block with
+line numbers (`ui/code-text.tsx`). A test checks that backticks are balanced.
 
 ## Deploying
 

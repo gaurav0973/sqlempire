@@ -5,6 +5,7 @@ import type { Lesson, LessonSummary, ProblemSummary } from "@/content/schema";
 import type { CheckOutcome } from "@/engine/types";
 import { Badge, ButtonLink, TabPanel, Tabs } from "../primitives";
 import { ArrowUpRight, Check, ChevronLeft, ChevronRight } from "../icons";
+import { CodeBlock, Prose, RichLine } from "../code-text";
 
 type Tab = "learn" | "try";
 
@@ -44,7 +45,6 @@ export function LessonPanel({
             Lesson {lesson.id} of {total}
           </p>
           <h1 className="mt-1 text-xl leading-tight font-medium sm:text-2xl">{lesson.title}</h1>
-          <p className="text-ink-muted mt-1.5 text-sm">{lesson.summary}</p>
         </header>
         <Tabs
           idPrefix="lesson"
@@ -77,20 +77,12 @@ export function LessonPanel({
                   <span className="text-ink-muted mr-1.5 font-mono text-xs">{i + 1}.</span>
                   {s.title}
                 </h2>
-                {s.body.split(/\n\s*\n/).map((para, j) => (
-                  <p key={j} className="text-sm leading-relaxed">
-                    {para.replace(/\n/g, " ")}
-                  </p>
-                ))}
-                {s.example ? (
-                  <pre className="sql border-border overflow-x-auto rounded-md border bg-[var(--editor-bg)] p-2.5 whitespace-pre-wrap">
-                    {s.example}
-                  </pre>
-                ) : null}
+                <Prose text={s.body} className="text-sm leading-relaxed" />
+                {s.example ? <CodeBlock code={s.example} /> : null}
               </article>
             ))}
             <p className="text-ink-muted text-xs">
-              Change the query on the right and the canvas follows. When you are ready, open Try it.
+              Edit the query and the canvas follows. Ready? Open Try it.
             </p>
           </TabPanel>
           <TabPanel
@@ -99,9 +91,7 @@ export function LessonPanel({
             active={tab === "try"}
             className="flex flex-col gap-3 outline-none"
           >
-            <p className="text-ink-muted text-xs">
-              Write the query in the editor, then press Check. Pick any task, in any order.
-            </p>
+            <p className="text-ink-muted text-xs">Pick any task, write the query, press Check.</p>
             <ol className="flex flex-col gap-2">
               {lesson.tasks.map((t, i) => {
                 const done = doneTasks.includes(i);
@@ -122,12 +112,14 @@ export function LessonPanel({
                         {done ? <Check size={11} /> : i + 1}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block leading-relaxed">{t.prompt}</span>
+                        <span className="block leading-relaxed">
+                          <RichLine text={t.prompt} />
+                        </span>
                         {isActive && t.hint ? (
                           <span className="mt-2 block">
                             {hintOpen === i ? (
                               <span className="text-ink-muted block text-xs leading-relaxed">
-                                Hint: {t.hint}
+                                Hint: <RichLine text={t.hint} />
                               </span>
                             ) : (
                               <span

@@ -5,13 +5,8 @@
   "leetcodeId": 550,
   "section": "aggregates",
   "difficulty": "medium",
-  "task": "Activity has one row per player per day they logged in, with the device used and the number of\ngames played.\n\nFind the fraction of players who logged in again on the day right after their first login. Divide\nthe number of such players by the total number of players, round to 2 decimal places, and call\nthe column fraction.",
+  "task": "`Activity` has one row per player per day they logged in, with the device used and the number of games played.\n\nFind the fraction of players who logged in again on the day right after their first login. Divide the number of such players by the total number of players, round to 2 decimal places, and call the column `fraction`.",
   "returns": ["fraction"],
-  "concept": {
-    "title": "Combining an aggregate subquery with a join",
-    "body": "First compute each player's first login date in a subquery (or CTE). Then join it back to the\nactivity on \"the next day\" to see who returned. Counting the matches and dividing by the number\nof players gives the fraction.",
-    "example": "WITH f AS (SELECT id, MIN(day) AS d FROM log GROUP BY id) SELECT COUNT(l.id) * 1.0 / COUNT(*) FROM f LEFT JOIN log l ON l.id = f.id AND l.day = DATE(f.d, '+1 day');"
-  },
   "tables": [
     {
       "name": "Activity",
@@ -48,8 +43,8 @@
   ],
   "starterQuery": "SELECT *\nFROM Activity;",
   "hints": [
-    "Each player's first login is MIN(event_date) per player_id.",
-    "LEFT JOIN Activity to that on player_id and event_date = DATE(first, '+1 day'). Matches are the returning players.",
+    "Each player's first login is `MIN(event_date)` per `player_id`.",
+    "`LEFT JOIN Activity` on `player_id` and `event_date = DATE(first, '+1 day')`. Matches are the returning players.",
     "WITH f AS (SELECT player_id, MIN(event_date) AS first FROM Activity GROUP BY player_id) SELECT ROUND(COUNT(a.player_id) * 1.0 / COUNT(*), 2) AS fraction FROM f LEFT JOIN Activity a ON a.player_id = f.player_id AND a.event_date = DATE(f.first, '+1 day');"
   ],
   "solutions": [
@@ -57,26 +52,5 @@
     "SELECT ROUND(COUNT(*) * 1.0 / (SELECT COUNT(DISTINCT player_id) FROM Activity), 2) AS fraction FROM Activity WHERE (player_id, DATE(event_date, '-1 day')) IN (SELECT player_id, MIN(event_date) FROM Activity GROUP BY player_id)"
   ],
   "orderMatters": false,
-  "concepts": ["CTE", "MIN", "LEFT JOIN", "DATE"],
-  "lessons": [
-    {
-      "title": "First, find each player's first login",
-      "body": "MIN(event_date) grouped by player_id gives the date each player first logged in. Everything else is measured relative to that date, so it is worth computing once and naming. A WITH clause (a CTE) lets you give that small result a name and use it like a table.",
-      "example": "WITH f AS (\n  SELECT player_id, MIN(event_date) AS first\n  FROM Activity GROUP BY player_id\n)"
-    },
-    {
-      "title": "Dates: the day after",
-      "body": "A player 'came back' when there is a login exactly one day after their first. DATE(first, '+1 day') computes that date in SQLite. In MySQL the same idea is DATE_ADD or DATEDIFF."
-    },
-    {
-      "title": "LEFT JOIN keeps players who never came back",
-      "body": "Join each player's first date to Activity on the same player and the next-day date. A player who did come back finds one matching row. A player who did not still has their row, with NULLs on the right, because it is a LEFT JOIN.",
-      "example": "FROM f\nLEFT JOIN Activity a\n  ON a.player_id = f.player_id\n AND a.event_date = DATE(f.first, '+1 day')"
-    },
-    {
-      "title": "COUNT(column) ignores NULL",
-      "body": "COUNT(a.player_id) counts only the rows where the join found a match. COUNT(*) counts every player. The first divided by the second is the fraction who returned the next day. Use 1.0 so the division keeps decimals, and ROUND to 2 places.",
-      "example": "SELECT ROUND(COUNT(a.player_id) * 1.0 / COUNT(*), 2) AS fraction"
-    }
-  ]
+  "concepts": ["CTE", "MIN / MAX", "LEFT JOIN", "DATE", "COUNT", "integer division"]
 }

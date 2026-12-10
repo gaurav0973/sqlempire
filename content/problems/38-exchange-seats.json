@@ -5,14 +5,9 @@
   "leetcodeId": 626,
   "section": "subqueries",
   "difficulty": "medium",
-  "task": "Seat gives each student's seat id; ids start at 1 and have no gaps.\n\nSwap the seats of every two neighbouring students: 1 with 2, 3 with 4, and so on. If the number of\nstudents is odd, the last student stays put. Return id and student, sorted by id.",
+  "task": "`Seat` gives each student's seat id; ids start at 1 and have no gaps.\n\nSwap the seats of every two neighbouring students: 1 with 2, 3 with 4, and so on. If the number of students is odd, the last student stays put. Return `id` and `student`.",
   "returns": ["id", "student"],
   "orderNote": "Sorted by id, ascending.",
-  "concept": {
-    "title": "Rewriting ids with CASE",
-    "body": "Instead of moving names, change the ids: odd ids go up by one, even ids go down by one, except the\nlast odd id when the count is odd. A scalar subquery gives the number of rows to test against.",
-    "example": "SELECT CASE WHEN id % 2 = 1 THEN id + 1 ELSE id - 1 END AS id, name FROM seats ORDER BY id;"
-  },
   "tables": [
     {
       "name": "Seat",
@@ -39,8 +34,8 @@
   ],
   "starterQuery": "SELECT *\nFROM Seat;",
   "hints": [
-    "Rather than swapping names, compute a new id for each student.",
-    "Odd id: id + 1, unless it's the last row (id = (SELECT COUNT(*) FROM Seat)). Even id: id - 1.",
+    "Instead of swapping names, compute a new `id` for each student.",
+    "Odd id: `id + 1`, unless it's the last row (`id = (SELECT COUNT(*) FROM Seat)`). Even id: `id - 1`.",
     "SELECT CASE WHEN id % 2 = 1 AND id = (SELECT COUNT(*) FROM Seat) THEN id WHEN id % 2 = 1 THEN id + 1 ELSE id - 1 END AS id, student FROM Seat ORDER BY id;"
   ],
   "solutions": [
@@ -48,24 +43,5 @@
     "SELECT id, CASE WHEN id % 2 = 1 THEN COALESCE(LEAD(student) OVER (ORDER BY id), student) ELSE LAG(student) OVER (ORDER BY id) END AS student FROM Seat ORDER BY id"
   ],
   "orderMatters": true,
-  "concepts": ["CASE", "scalar subquery", "ORDER BY"],
-  "lessons": [
-    {
-      "title": "Pairs are an odd id and the even id after it",
-      "body": "Seats pair up as (1, 2), (3, 4), (5, 6). In each pair the odd id swaps with the even one. The student in seat 1 moves to seat 2, and the student in seat 2 moves to seat 1."
-    },
-    {
-      "title": "Odd or even with %",
-      "body": "id % 2 is the remainder after dividing by 2: 1 for odd ids and 0 for even ones. An odd seat moves up by one (id + 1) and an even seat moves down by one (id - 1). Instead of moving students, we change the id each student is shown with."
-    },
-    {
-      "title": "The last seat of an odd row",
-      "body": "With an odd number of students, the last student has an odd id but no even neighbour, so they stay where they are. The total number of seats is (SELECT COUNT(*) FROM Seat), a scalar subquery. If an odd id equals that count, keep it."
-    },
-    {
-      "title": "CASE picks the rule, ORDER BY puts the seats in order",
-      "body": "CASE WHEN checks the three situations in order and returns the new id. After the ids are swapped the rows are out of order, so ORDER BY id puts the seats back in sequence. A window version does the same with LEAD and LAG: take the student from the next row (odd ids) or the previous row (even ids).",
-      "example": "SELECT CASE\n         WHEN id % 2 = 1 AND id = (SELECT COUNT(*) FROM Seat) THEN id\n         WHEN id % 2 = 1 THEN id + 1\n         ELSE id - 1\n       END AS id, student\nFROM Seat\nORDER BY id;"
-    }
-  ]
+  "concepts": ["CASE", "%", "scalar subquery", "ORDER BY"]
 }

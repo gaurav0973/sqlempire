@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
-import { leetcodeUrl, SECTIONS, type Problem } from "@/content/schema";
+import Link from "next/link";
+import { leetcodeUrl, SECTIONS, type Concept, type Problem } from "@/content/schema";
+import { CodeBlock, InlineCode, Prose } from "../code-text";
 import { Level } from "../chai/ui/level";
 import { Badge, Button, TabPanel, Tabs } from "../primitives";
 import { ArrowUpRight, Bulb, Check, Lock } from "../icons";
@@ -15,16 +17,14 @@ export function ProblemPanel({
   solved,
   hintsRevealed,
   onRevealHint,
-  conceptsTab = false,
+  concepts,
 }: {
   problem: Problem;
+  /** The glossary entries this problem uses, shown in the Concepts tab. */
+  concepts: Concept[];
   solved: boolean;
   hintsRevealed: number;
   onRevealHint: () => void;
-  /**
-   * Teach the problem's concepts in their own tab after Hints, instead of a short card under the task.
-   */
-  conceptsTab?: boolean;
 }) {
   const [tab, setTab] = useState<Tab>("problem");
   const section = SECTIONS.find((s) => s.id === problem.section)!;
@@ -71,7 +71,11 @@ export function ProblemPanel({
             label: "Hints",
             badge: <span className="text-ink-muted text-[10px]">{hintsRevealed}/3</span>,
           },
-          ...(conceptsTab ? [{ id: "concepts" as const, label: "Concepts" }] : []),
+          {
+            id: "concepts",
+            label: "Concepts",
+            badge: <span className="text-ink-muted text-[10px]">{concepts.length}</span>,
+          },
         ]}
       />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
@@ -82,20 +86,13 @@ export function ProblemPanel({
           className="flex flex-col gap-5 outline-none"
         >
           <div className="prose-task text-sm leading-relaxed" data-testid="task">
-            {problem.task.split(/\n\s*\n/).map((para, i) => (
-              <p key={i}>{para.replace(/\n/g, " ")}</p>
-            ))}
+            <Prose text={problem.task} />
           </div>
           <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-2 text-sm">
             <dt className="text-ink-muted text-xs">Return</dt>
             <dd className="flex flex-wrap gap-1.5">
               {problem.returns.map((c) => (
-                <code
-                  key={c}
-                  className="border-border bg-surface-2 rounded border px-1.5 py-0.5 font-mono text-xs"
-                >
-                  {c}
-                </code>
+                <InlineCode key={c}>{c}</InlineCode>
               ))}
             </dd>
             <dt className="text-ink-muted text-xs">Order</dt>
@@ -114,7 +111,6 @@ export function ProblemPanel({
               ))}
             </dd>
           </dl>
-          {conceptsTab ? null : <ConceptCard problem={problem} />}
           {problem.kind === "mutation" ? (
             <p className="text-ink-muted text-xs">
               This problem changes the table with DELETE. Each run starts again from the original
@@ -136,9 +132,7 @@ export function ProblemPanel({
           active={tab === "hints"}
           className="flex flex-col gap-2 outline-none"
         >
-          <p className="text-ink-muted text-xs">
-            Each hint is more specific than the last. The third one is the answer.
-          </p>
+          <p className="text-ink-muted text-xs">Each hint says more. The third is the answer.</p>
           {problem.hints.map((h, i) => (
             <div
               key={i}
@@ -146,7 +140,11 @@ export function ProblemPanel({
             >
               <p className="text-ink-muted mb-1 text-xs font-medium">Hint {i + 1}</p>
               {i < hintsRevealed ? (
-                <p className={i === 2 ? "sql whitespace-pre-wrap" : ""}>{h}</p>
+                i === 2 ? (
+                  <CodeBlock code={h} />
+                ) : (
+                  <Prose text={h} className="leading-relaxed" />
+                )
               ) : i === hintsRevealed ? (
                 <Button
                   size="sm"
@@ -164,62 +162,40 @@ export function ProblemPanel({
             </div>
           ))}
         </TabPanel>
-        {conceptsTab ? (
-          <TabPanel
-            idPrefix="brief"
-            id="concepts"
-            active={tab === "concepts"}
-            className="flex flex-col gap-4 outline-none"
-          >
-            {problem.lessons?.length ? (
-              <>
-                <p className="text-ink-muted text-xs">
-                  Everything this problem uses, built up from the basics. Read in order, or jump to
-                  the one you need.
-                </p>
-                {problem.lessons.map((l, i) => (
-                  <article key={l.title} className="flex flex-col gap-2" data-testid="lesson">
-                    <h3 className="text-sm font-medium">
-                      <span className="text-ink-muted mr-1.5 font-mono text-xs">{i + 1}.</span>
-                      {l.title}
-                    </h3>
-                    {l.body.split(/\n\s*\n/).map((para, j) => (
-                      <p key={j} className="text-sm leading-relaxed">
-                        {para.replace(/\n/g, " ")}
-                      </p>
-                    ))}
-                    {l.example ? (
-                      <pre className="sql border-border overflow-x-auto rounded-md border bg-[var(--editor-bg)] p-2.5 whitespace-pre-wrap">
-                        {l.example}
-                      </pre>
-                    ) : null}
-                  </article>
-                ))}
-              </>
-            ) : (
-              <ConceptCard problem={problem} />
-            )}
-          </TabPanel>
-        ) : null}
+        <TabPanel
+          idPrefix="brief"
+          id="concepts"
+          active={tab === "concepts"}
+          className="flex flex-col gap-5 outline-none"
+        >
+          {concepts.map((c) => (
+            <ConceptNote key={c.name} concept={c} />
+          ))}
+        </TabPanel>
       </div>
     </div>
   );
 }
 
-function ConceptCard({ problem }: { problem: Problem }) {
+/** Names that are SQL (LEFT JOIN, %, strftime) read as code; ideas (self join) read as words. */
+const isCode = (name: string) => !/[a-z]/.test(name) || !name.includes(" ");
+
+function ConceptNote({ concept: c }: { concept: Concept }) {
   return (
-    <section className="border-card-edge rounded-xl border p-3.5" aria-labelledby="concept-title">
-      <h2 id="concept-title" className="text-sm font-medium">
-        <span className="highlight">{problem.concept.title}</span>
-      </h2>
-      <p className="text-ink-muted mt-1.5 text-sm leading-relaxed">
-        {problem.concept.body.replace(/\n/g, " ")}
-      </p>
-      {problem.concept.example ? (
-        <pre className="sql border-border mt-2.5 overflow-x-auto rounded-md border bg-[var(--editor-bg)] p-2.5 whitespace-pre-wrap">
-          {problem.concept.example}
-        </pre>
-      ) : null}
-    </section>
+    <article className="flex flex-col gap-2" data-testid="concept">
+      <h3 className="flex items-baseline justify-between gap-3 text-sm font-medium">
+        {isCode(c.name) ? <InlineCode>{c.name}</InlineCode> : <span>{c.name}</span>}
+        {c.lesson ? (
+          <Link
+            href={`/learn/${c.lesson}`}
+            className="text-ink-muted hover:text-brand inline-flex shrink-0 items-center gap-0.5 text-xs font-normal transition-colors"
+          >
+            Lesson <ArrowUpRight size={12} />
+          </Link>
+        ) : null}
+      </h3>
+      <Prose text={c.body} className="text-sm leading-relaxed" />
+      {c.example ? <CodeBlock code={c.example} /> : null}
+    </article>
   );
 }

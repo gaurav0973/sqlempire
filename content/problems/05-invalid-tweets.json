@@ -5,13 +5,8 @@
   "leetcodeId": 1683,
   "section": "select",
   "difficulty": "easy",
-  "task": "Tweets stores the text of each tweet in content.\n\nA tweet is invalid when its content is longer than 15 characters. Return the ids of the invalid\ntweets.",
+  "task": "`Tweets` stores the text of each tweet in `content`.\n\nA tweet is invalid when its `content` is longer than 15 characters. Return the ids of the invalid tweets.",
   "returns": ["tweet_id"],
-  "concept": {
-    "title": "Functions inside WHERE",
-    "body": "You can call a function on a column and filter on the result. LENGTH(text) counts the characters\nin a string. (In MySQL you would also see CHAR_LENGTH, which works here too.)",
-    "example": "SELECT title FROM posts WHERE LENGTH(title) > 40;"
-  },
   "tables": [
     {
       "name": "Tweets",
@@ -38,26 +33,11 @@
   ],
   "starterQuery": "SELECT *\nFROM Tweets;",
   "hints": [
-    "You need the number of characters in content.",
-    "LENGTH(content) gives that number. \"Longer than 15\" means > 15, not >= 15.",
+    "You need the number of characters in `content`.",
+    "`LENGTH(content)` gives it. \"Longer than 15\" is `> 15`, not `>= 15`.",
     "SELECT tweet_id FROM Tweets WHERE LENGTH(content) > 15;"
   ],
   "solutions": ["SELECT tweet_id FROM Tweets WHERE LENGTH(content) > 15"],
   "orderMatters": false,
-  "concepts": ["LENGTH", "WHERE"],
-  "lessons": [
-    {
-      "title": "A function turns a value into another value",
-      "body": "A function takes a value, does something to it and gives back a new value. LENGTH takes a piece of text and returns how many characters it has: LENGTH('hello') is 5. Spaces and punctuation count.\n\nIn MySQL you may have seen CHAR_LENGTH. It does the same job and works here too."
-    },
-    {
-      "title": "Functions run once per row",
-      "body": "Put a column inside a function and SQL applies it to every row separately. LENGTH(content) is 11 for one tweet and 33 for another. That number is computed on the fly and is not stored anywhere in the table.\n\nBecause it is just a value, you can compare it like any other number."
-    },
-    {
-      "title": "Using a function in WHERE",
-      "body": "A tweet is invalid when its content is longer than 15 characters, so the condition is LENGTH(content) > 15. Strictly greater: a tweet of exactly 15 characters is fine and must be kept out of the result.\n\nCheck the canvas: the row with exactly 15 characters does not pass the WHERE step.",
-      "example": "SELECT tweet_id\nFROM Tweets\nWHERE LENGTH(content) > 15;"
-    }
-  ]
+  "concepts": ["LENGTH"]
 }

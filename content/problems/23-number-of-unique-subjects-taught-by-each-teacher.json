@@ -5,13 +5,8 @@
   "leetcodeId": 2356,
   "section": "grouping",
   "difficulty": "easy",
-  "task": "Teacher says that teacher_id teaches subject_id in department dept_id. The same subject can be\ntaught by one teacher in several departments.\n\nFor each teacher, count the number of different subjects they teach, as cnt.",
+  "task": "`Teacher` says that `teacher_id` teaches `subject_id` in department `dept_id`. The same subject can be taught by one teacher in several departments.\n\nFor each teacher, count the number of different subjects they teach, as `cnt`.",
   "returns": ["teacher_id", "cnt"],
-  "concept": {
-    "title": "COUNT(DISTINCT ...)",
-    "body": "COUNT(*) counts rows; COUNT(DISTINCT col) counts the different values of col. Inside a GROUP BY it\ndoes that separately for each group.",
-    "example": "SELECT shop, COUNT(DISTINCT product) FROM sales GROUP BY shop;"
-  },
   "tables": [
     {
       "name": "Teacher",
@@ -44,28 +39,13 @@
   ],
   "starterQuery": "SELECT *\nFROM Teacher;",
   "hints": [
-    "One group per teacher: GROUP BY teacher_id.",
-    "Teacher 1 teaches subject 2 twice (in two departments). COUNT(DISTINCT subject_id) counts it once.",
+    "One group per teacher: `GROUP BY teacher_id`.",
+    "Teacher 1 teaches subject 2 in two departments. `COUNT(DISTINCT subject_id)` counts it once.",
     "SELECT teacher_id, COUNT(DISTINCT subject_id) AS cnt FROM Teacher GROUP BY teacher_id;"
   ],
   "solutions": [
     "SELECT teacher_id, COUNT(DISTINCT subject_id) AS cnt FROM Teacher GROUP BY teacher_id"
   ],
   "orderMatters": false,
-  "concepts": ["GROUP BY", "COUNT DISTINCT"],
-  "lessons": [
-    {
-      "title": "GROUP BY makes one bucket per value",
-      "body": "GROUP BY teacher_id sorts the rows into buckets, one for each distinct teacher. Every aggregate function then runs inside each bucket separately, so the result has one row per teacher instead of one row for the whole table."
-    },
-    {
-      "title": "COUNT counts rows, not different things",
-      "body": "A teacher can teach the same subject in several departments, which gives several rows with the same subject_id. COUNT(subject_id) would count each row, so the same subject would be counted again for every department."
-    },
-    {
-      "title": "COUNT(DISTINCT ...) counts different values",
-      "body": "DISTINCT inside the function removes repeats within the bucket before counting. COUNT(DISTINCT subject_id) is the number of different subjects, which is what the question asks for.\n\nCompare the two on the canvas: the bucket for a teacher with the same subject in two departments counts it once.",
-      "example": "SELECT teacher_id,\n       COUNT(DISTINCT subject_id) AS cnt\nFROM Teacher\nGROUP BY teacher_id;"
-    }
-  ]
+  "concepts": ["GROUP BY", "COUNT DISTINCT"]
 }

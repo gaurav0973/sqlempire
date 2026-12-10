@@ -18,7 +18,7 @@ describe("canvas problems", () => {
     it(`${slug}: solutions and starter draw a chain`, async () => {
       const p = getProblem(slug)!;
       expect(p, "problem exists").toBeTruthy();
-      expect(p.lessons?.length ?? 0, "has Concepts lessons").toBeGreaterThanOrEqual(3);
+      expect(p.concepts.length, "has concepts").toBeGreaterThanOrEqual(1);
       const inputs = p.tables.map((t) => ({
         name: t.name,
         columns: t.columns.map((c) => c.name),

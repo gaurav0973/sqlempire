@@ -5,13 +5,8 @@
   "leetcodeId": 570,
   "section": "joins",
   "difficulty": "medium",
-  "task": "Employee lists every employee with their department and, in managerId, the id of their manager\n(NULL for someone with no manager).\n\nFind the names of managers who have at least five direct reports.",
+  "task": "`Employee` lists every employee with their department and, in `managerId`, the id of their manager (`NULL` for someone with no manager).\n\nFind the names of managers who have at least five direct reports.",
   "returns": ["name"],
-  "concept": {
-    "title": "Counting per group with HAVING",
-    "body": "GROUP BY managerId puts each manager's reports in one bucket. HAVING filters buckets after\ncounting (WHERE can't see counts). Join back to the table to get the manager's name.",
-    "example": "SELECT team_id FROM players GROUP BY team_id HAVING COUNT(*) >= 11;"
-  },
   "tables": [
     {
       "name": "Employee",
@@ -52,8 +47,8 @@
   ],
   "starterQuery": "SELECT *\nFROM Employee;",
   "hints": [
-    "Count how many rows point at each managerId.",
-    "GROUP BY managerId HAVING COUNT(*) >= 5 gives the manager ids; join to Employee for the names.",
+    "Count how many rows point at each `managerId`.",
+    "`GROUP BY` the manager with `HAVING COUNT(*) >= 5`; a self join gives the names.",
     "SELECT m.name FROM Employee m JOIN Employee e ON e.managerId = m.id GROUP BY m.id, m.name HAVING COUNT(*) >= 5;"
   ],
   "solutions": [
@@ -61,25 +56,5 @@
     "SELECT name FROM Employee WHERE id IN (SELECT managerId FROM Employee GROUP BY managerId HAVING COUNT(*) >= 5)"
   ],
   "orderMatters": false,
-  "concepts": ["self join", "GROUP BY", "HAVING"],
-  "lessons": [
-    {
-      "title": "A column that points at the same table",
-      "body": "Employee has a managerId column holding the id of another employee in the same table. So the table describes a hierarchy by pointing at itself. A manager is simply an employee whose id appears in someone's managerId."
-    },
-    {
-      "title": "Self join: match each report to their manager",
-      "body": "Join Employee to itself: m plays the manager and e plays the report, matched where e.managerId = m.id. Each report becomes one wide row that also holds their manager's details.\n\nA manager with five reports appears in five of those rows.",
-      "example": "FROM Employee m\nJOIN Employee e ON e.managerId = m.id"
-    },
-    {
-      "title": "GROUP BY and COUNT: reports per manager",
-      "body": "Group the joined rows by manager (m.id, m.name). Each group is one manager together with all their reports, and COUNT(*) is the number of reports. The canvas shows the groups as coloured bands."
-    },
-    {
-      "title": "HAVING filters groups, WHERE filters rows",
-      "body": "WHERE runs before grouping, so it cannot see COUNT(*). To keep only managers with five or more reports, use HAVING, which runs after the groups exist.",
-      "example": "SELECT m.name\nFROM Employee m\nJOIN Employee e ON e.managerId = m.id\nGROUP BY m.id, m.name\nHAVING COUNT(*) >= 5;"
-    }
-  ]
+  "concepts": ["self join", "GROUP BY", "HAVING"]
 }

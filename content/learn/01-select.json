@@ -3,25 +3,24 @@
   "slug": "select",
   "title": "SELECT: choosing what to see",
   "summary": "Pick a table with FROM and the columns you want with SELECT.",
-  "covers": ["SELECT", "FROM", "AS"],
   "intro": [
     {
-      "title": "A table is a list of rows",
-      "body": "Data in SQL lives in tables. A table has columns, which are the facts you store (each with a name), and rows, which are the things you store them about. The Pets table has one row per pet, and four columns: pet_id, name, species and age.\n\nLook at the Pets card on the canvas. That is the whole table, and every query on this page starts from it."
+      "title": "Tables, rows and columns",
+      "body": "A table stores one kind of thing: each row is one thing, each column one fact about it. `Pets` has one row per pet and four columns; its card is on the canvas."
     },
     {
-      "title": "FROM says where, SELECT says what",
-      "body": "A query needs two things: which table to look at, and which columns to show. FROM names the table. SELECT lists the columns.\n\nYou write SELECT first, but SQL works out FROM first, because it needs the table before it can pick columns from it. The canvas follows that order: the table on the left, then a SELECT table to its right holding only the columns you asked for. Every row of Pets is still there, with fewer columns.",
+      "title": "FROM, then SELECT",
+      "body": "`FROM` names the table, `SELECT` the columns to show. SQL runs `FROM` first, so the canvas draws the table, then a `SELECT` step with only your columns and every row.",
       "example": "SELECT name\nFROM Pets;"
     },
     {
       "title": "Several columns, or all of them",
-      "body": "Separate columns with commas. The result shows them in the order you write them, whatever the order in the table. A star, *, means every column.",
-      "example": "SELECT species, name\nFROM Pets;\n\nSELECT *\nFROM Pets;"
+      "body": "Separate columns with commas; they come out in the order you write them. `*` means every column.",
+      "example": "SELECT species, name\nFROM Pets;"
     },
     {
-      "title": "AS gives a column another name",
-      "body": "AS renames a column in the result. The table is not changed, only the label on the output. This becomes useful later, when a column is calculated and has no good name of its own.",
+      "title": "AS renames a column",
+      "body": "`AS` changes a column's name in the result only. The table keeps its own names.",
       "example": "SELECT name AS pet_name, age\nFROM Pets;"
     }
   ],
@@ -63,26 +62,26 @@
   "starterQuery": "SELECT *\nFROM Pets;",
   "tasks": [
     {
-      "prompt": "Show only the name and the species of every pet.",
-      "hint": "List the two columns after SELECT, separated by a comma.",
+      "prompt": "Show only the `name` and `species` of every pet.",
+      "hint": "List the two columns after `SELECT`, separated by a comma.",
       "solution": "SELECT name, species FROM Pets",
       "checkColumnNames": true
     },
     {
-      "prompt": "Show the species first and then the name.",
-      "hint": "The result follows the order you write the columns in.",
+      "prompt": "Show `species` first, then `name`.",
+      "hint": "Columns come out in the order you write them.",
       "solution": "SELECT species, name FROM Pets",
       "checkColumnNames": true
     },
     {
       "prompt": "Show every column of every pet.",
-      "hint": "One character stands for all the columns.",
+      "hint": "One character stands for all columns.",
       "solution": "SELECT * FROM Pets",
       "checkColumnNames": true
     },
     {
-      "prompt": "Show each pet's name, labelled pet_name, and its age.",
-      "hint": "Put AS pet_name right after name.",
+      "prompt": "Show each pet's `name`, labelled `pet_name`, and its `age`.",
+      "hint": "Put `AS pet_name` right after `name`.",
       "solution": "SELECT name AS pet_name, age FROM Pets",
       "checkColumnNames": true
     }

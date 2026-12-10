@@ -5,13 +5,8 @@
   "leetcodeId": 595,
   "section": "select",
   "difficulty": "easy",
-  "task": "World has one row per country with its continent, area (km²), population and GDP.\n\nA country counts as big if its area is at least 3,000,000 km² or its population is at least\n25,000,000. Return the name, population and area of every big country.",
+  "task": "`World` has one row per country with its continent, area (km²), population and GDP.\n\nA country counts as big if its area is at least 3,000,000 km² or its population is at least 25,000,000. Return the name, population and area of every big country.",
   "returns": ["name", "population", "area"],
-  "concept": {
-    "title": "Either condition: OR",
-    "body": "OR keeps a row when at least one of its conditions is true. Use >= for \"at least\". The SELECT list\ndecides which columns come out, and in what order.",
-    "example": "SELECT name, price FROM items WHERE price >= 100 OR stock = 0;"
-  },
   "tables": [
     {
       "name": "World",
@@ -53,29 +48,13 @@
   ],
   "starterQuery": "SELECT *\nFROM World;",
   "hints": [
-    "A country qualifies if either rule holds, so combine the two tests with OR.",
-    "Use >= for \"at least\": area >= 3000000, population >= 25000000.",
+    "Either rule is enough, so combine the two tests with `OR`.",
+    "\"At least\" is `>=`: `area >= 3000000`, `population >= 25000000`.",
     "SELECT name, population, area FROM World WHERE area >= 3000000 OR population >= 25000000;"
   ],
   "solutions": [
     "SELECT name, population, area FROM World WHERE area >= 3000000 OR population >= 25000000"
   ],
   "orderMatters": false,
-  "concepts": ["WHERE", "OR", ">="],
-  "lessons": [
-    {
-      "title": "Comparing numbers",
-      "body": "Numbers compare with < , > , <= and >=. 'At least' means greater than or equal, so area >= 3000000 keeps a country whose area is exactly 3,000,000 as well as larger ones.\n\nWrite numbers without commas or units: 3000000, not 3,000,000 or 3 million."
-    },
-    {
-      "title": "OR: one yes is enough",
-      "body": "A country is big if its area is large or its population is large. OR keeps a row when at least one of the conditions is true, so a country that passes both is kept once, not twice.\n\nCompare AND, which needs every condition to be true. Switching one word changes which rows survive.",
-      "example": "SELECT name\nFROM World\nWHERE area >= 3000000 OR population >= 25000000;"
-    },
-    {
-      "title": "SELECT chooses the columns and their order",
-      "body": "The question asks for name, population and area, in that order. The SELECT list is exactly that list: the output columns appear in the order you write them, whatever the order in the table.\n\nThe WHERE table on the canvas still has every column. SELECT is the last step and trims it down.",
-      "example": "SELECT name, population, area\nFROM World\nWHERE area >= 3000000 OR population >= 25000000;"
-    }
-  ]
+  "concepts": ["WHERE", "AND / OR"]
 }

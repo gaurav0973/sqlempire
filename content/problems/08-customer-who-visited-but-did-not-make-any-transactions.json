@@ -5,13 +5,8 @@
   "leetcodeId": 1581,
   "section": "joins",
   "difficulty": "easy",
-  "task": "Visits has one row per visit to a mall. Transactions has one row per purchase made during a\nvisit. Some visits have several transactions and some have none.\n\nFor each customer who made at least one visit without buying anything, return their customer_id\nand the number of such visits as count_no_trans.",
+  "task": "`Visits` has one row per visit to a mall. `Transactions` has one row per purchase made during a visit. Some visits have several transactions and some have none.\n\nFor each customer who made at least one visit without buying anything, return their `customer_id` and the number of such visits as `count_no_trans`.",
   "returns": ["customer_id", "count_no_trans"],
-  "concept": {
-    "title": "Finding rows with no match",
-    "body": "LEFT JOIN, then keep the rows where the right side is NULL. Those are the left rows that matched\nnothing. Then group them and count.",
-    "example": "SELECT p.id FROM people p LEFT JOIN orders o ON o.person_id = p.id WHERE o.id IS NULL;"
-  },
   "tables": [
     {
       "name": "Visits",
@@ -71,8 +66,8 @@
   ],
   "starterQuery": "SELECT *\nFROM Visits;",
   "hints": [
-    "LEFT JOIN Transactions to Visits on visit_id. Visits with no purchase get NULL on the right.",
-    "Keep only those rows with WHERE t.transaction_id IS NULL, then GROUP BY customer_id and COUNT(*).",
+    "`LEFT JOIN Transactions` to `Visits` on `visit_id`: visits with no purchase get `NULL` on the right.",
+    "Keep those with `WHERE t.transaction_id IS NULL`, then `GROUP BY customer_id` and `COUNT(*)`.",
     "SELECT v.customer_id, COUNT(*) AS count_no_trans FROM Visits v LEFT JOIN Transactions t ON t.visit_id = v.visit_id WHERE t.transaction_id IS NULL GROUP BY v.customer_id;"
   ],
   "solutions": [
@@ -80,42 +75,5 @@
     "SELECT customer_id, COUNT(*) AS count_no_trans FROM Visits WHERE visit_id NOT IN (SELECT visit_id FROM Transactions) GROUP BY customer_id"
   ],
   "orderMatters": false,
-  "concepts": ["LEFT JOIN", "IS NULL", "GROUP BY", "COUNT"],
-  "lessons": [
-    {
-      "title": "A table is a list of rows with the same columns",
-      "body": "A table is the simplest way to store facts: every row is one thing that happened, and every column is one detail about it. Visits has a row for each time someone walked into the mall, with a visit_id (which visit) and a customer_id (who).\n\nPurchases are a different kind of fact, so they live in a different table. Transactions has a row for each purchase, with the visit_id it happened during. That shared visit_id is the thread that ties the two tables together: it is how the database knows a purchase belongs to a visit.",
-      "example": "SELECT * FROM Visits;"
-    },
-    {
-      "title": "Join: line up rows from two tables",
-      "body": "Facts spread over two tables are no use until you can look at them side by side. A JOIN does that: for every row on one side it finds the rows on the other side where a condition is true, here that the visit_id is the same, and glues each pair into one wider row.\n\nOne visit can have several purchases. Visit 5 has three, so it is glued to three different transactions and appears three times in the joined result. A visit with one purchase appears once.",
-      "example": "SELECT *\nFROM Visits v\nJOIN Transactions t ON t.visit_id = v.visit_id;"
-    },
-    {
-      "title": "LEFT JOIN: keep every row from the left, matched or not",
-      "body": "A plain JOIN throws away any visit that has no purchase, because there is nothing to glue it to. That is exactly the group we are looking for, so a plain JOIN would hide the answer.\n\nLEFT JOIN changes one rule: every row from the left table (the one written before the word JOIN) is kept. If it found a partner, they are glued together as before. If it found none, the row stays and the columns that should have come from the other table are filled with NULL. Visits 4, 6, 7, 8 and 9 have no purchases, so they come through with NULL in every Transactions column.",
-      "example": "SELECT v.visit_id, t.transaction_id\nFROM Visits v\nLEFT JOIN Transactions t ON t.visit_id = v.visit_id;"
-    },
-    {
-      "title": "NULL means \"nothing is here\"",
-      "body": "NULL is not zero and it is not an empty piece of text. It marks the absence of a value: the database has no answer for that cell. Because it is not a value, it is not equal to anything, not even to another NULL, so t.transaction_id = NULL is never true and finds nothing.\n\nTo ask whether a cell is empty you use the special form IS NULL (and IS NOT NULL for the opposite). For a LEFT JOIN this is a neat trick: a real transaction always has an id, so a NULL transaction_id can only mean the visit found no partner.",
-      "example": "WHERE t.transaction_id IS NULL"
-    },
-    {
-      "title": "WHERE filters the rows the join produced",
-      "body": "SQL does not run your query top to bottom. It builds the rows first (FROM and JOIN), then removes rows that fail the WHERE test, then groups, and only at the end picks the columns in SELECT. That order is why WHERE can look at t.transaction_id: by then the join has already produced it.\n\nSo the recipe is: LEFT JOIN to keep every visit, then WHERE ... IS NULL to keep only the visits that found no purchase. Watch the canvas as you type each part: the rows that fail the test are struck through, and only the survivors move on.",
-      "example": "FROM Visits v\nLEFT JOIN Transactions t ON t.visit_id = v.visit_id\nWHERE t.transaction_id IS NULL"
-    },
-    {
-      "title": "GROUP BY and COUNT(*): many rows become one per group",
-      "body": "Now we have one row for every empty visit, but the question asks for one row per customer. GROUP BY customer_id sorts the rows into buckets, one bucket for each distinct customer, and from then on each bucket is treated as a single row.\n\nCOUNT(*) is an aggregate: it answers a question about a whole bucket, here how many rows are in it. Customer 54 has two empty visits, so its bucket holds two rows and the count is 2. AS count_no_trans just gives that column the name the problem asks for.",
-      "example": "SELECT v.customer_id, COUNT(*) AS count_no_trans\nFROM ...\nGROUP BY v.customer_id"
-    },
-    {
-      "title": "Aliases: short names for tables",
-      "body": "Writing Visits.visit_id and Transactions.visit_id gets long, and both tables have a column called visit_id, so SQL needs to be told which one you mean. An alias is a nickname given right after the table name: FROM Visits v means \"call this table v from now on\". Then v.visit_id is unambiguous and short.",
-      "example": "FROM Visits v\nLEFT JOIN Transactions t ON t.visit_id = v.visit_id"
-    }
-  ]
+  "concepts": ["LEFT JOIN", "IS NULL", "GROUP BY", "COUNT"]
 }

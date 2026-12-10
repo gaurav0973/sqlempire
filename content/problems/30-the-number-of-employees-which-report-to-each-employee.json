@@ -5,14 +5,9 @@
   "leetcodeId": 1731,
   "section": "advanced",
   "difficulty": "easy",
-  "task": "Employees lists every employee with their age and, in reports_to, the id of their manager (NULL if\nnone). A manager is anyone with at least one employee reporting directly to them.\n\nFor each manager, report their employee_id and name, the number of direct reports as\nreports_count, and the average age of those reports rounded to the nearest whole number as\naverage_age. Sort by employee_id.",
+  "task": "`Employees` lists every employee with their age and, in `reports_to`, the id of their manager (`NULL` if none). A manager is anyone with at least one employee reporting directly to them.\n\nFor each manager, report their `employee_id` and name, the number of direct reports as `reports_count`, and the average age of those reports rounded to the nearest whole number as `average_age`.",
   "returns": ["employee_id", "name", "reports_count", "average_age"],
   "orderNote": "Sorted by employee_id, ascending.",
-  "concept": {
-    "title": "Self join with aggregates",
-    "body": "Join the table to itself: one alias for the manager, one for the report, linked by\nreport.reports_to = manager.employee_id. Then GROUP BY the manager and aggregate the reports.\nROUND(x) with no second argument rounds to a whole number (SQLite returns it as a decimal such as\n37.0, which counts as 37).",
-    "example": "SELECT m.name, COUNT(*) FROM staff m JOIN staff e ON e.boss = m.id GROUP BY m.id, m.name;"
-  },
   "tables": [
     {
       "name": "Employees",
@@ -49,33 +44,13 @@
   ],
   "starterQuery": "SELECT *\nFROM Employees;",
   "hints": [
-    "Join Employees to itself: m for the manager, e for the employee, ON e.reports_to = m.employee_id.",
-    "GROUP BY m.employee_id, m.name, then COUNT(*) and ROUND(AVG(e.age)).",
+    "Join `Employees` to itself: `m` for the manager, `e` for the report, `ON e.reports_to = m.employee_id`.",
+    "`GROUP BY m.employee_id, m.name`, then `COUNT(*)` and `ROUND(AVG(e.age))`.",
     "SELECT m.employee_id, m.name, COUNT(*) AS reports_count, ROUND(AVG(e.age)) AS average_age FROM Employees m JOIN Employees e ON e.reports_to = m.employee_id GROUP BY m.employee_id, m.name ORDER BY m.employee_id;"
   ],
   "solutions": [
     "SELECT m.employee_id, m.name, COUNT(*) AS reports_count, ROUND(AVG(e.age)) AS average_age FROM Employees m JOIN Employees e ON e.reports_to = m.employee_id GROUP BY m.employee_id, m.name ORDER BY m.employee_id"
   ],
   "orderMatters": true,
-  "concepts": ["self join", "GROUP BY", "ROUND"],
-  "lessons": [
-    {
-      "title": "A manager is just an employee that others point at",
-      "body": "reports_to holds the employee_id of someone's manager, so the table points at itself. A manager is any employee whose id appears in somebody's reports_to. There is no separate managers table to look in."
-    },
-    {
-      "title": "Self join: each report beside their manager",
-      "body": "Join Employees to itself, with m for the manager and e for the report, matched where e.reports_to = m.employee_id. Each report becomes one wide row that also carries the manager's id and name. Employees nobody reports to never appear as m, so only real managers survive the join.",
-      "example": "FROM Employees m\nJOIN Employees e ON e.reports_to = m.employee_id"
-    },
-    {
-      "title": "Group by manager, then aggregate the reports",
-      "body": "GROUP BY the manager's id and name puts each manager's reports into one bucket. COUNT(*) is the number of reports and AVG(e.age) is their average age. The age to average is the report's, e.age, not the manager's."
-    },
-    {
-      "title": "ROUND and ORDER BY finish it",
-      "body": "ROUND(x) with no second argument rounds to the nearest whole number. ORDER BY m.employee_id sorts the final rows by manager id.",
-      "example": "SELECT m.employee_id, m.name,\n       COUNT(*) AS reports_count,\n       ROUND(AVG(e.age)) AS average_age\nFROM Employees m\nJOIN Employees e ON e.reports_to = m.employee_id\nGROUP BY m.employee_id, m.name\nORDER BY m.employee_id;"
-    }
-  ]
+  "concepts": ["self join", "GROUP BY", "ROUND", "ORDER BY"]
 }

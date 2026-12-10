@@ -5,14 +5,9 @@
   "leetcodeId": 1321,
   "section": "subqueries",
   "difficulty": "medium",
-  "task": "Customer has one row per customer visit to a restaurant: the day visited_on and the amount paid.\nThere is at least one visit every day.\n\nFor each day starting from the seventh day, compute the total amount paid over a 7-day window (the\nday itself and the six before it) as amount, and that total divided by 7, rounded to 2 decimal\nplaces, as average_amount. Sort by visited_on.",
+  "task": "`Customer` has one row per customer visit to a restaurant: the day `visited_on` and the `amount` paid. There is at least one visit every day.\n\nFor each day starting from the seventh day, compute the total `amount` paid over a 7-day window (the day itself and the six before it) as `amount`, and that total divided by 7, rounded to 2 decimal places, as `average_amount`.",
   "returns": ["visited_on", "amount", "average_amount"],
   "orderNote": "Sorted by visited_on, ascending.",
-  "concept": {
-    "title": "Moving windows",
-    "body": "First total each day (several customers can visit on one day). Then SUM(...) OVER (ORDER BY day\nROWS BETWEEN 6 PRECEDING AND CURRENT ROW) adds up a sliding window of seven days. Skip the first\nsix days, which don't have a full window yet.",
-    "example": "SELECT day, SUM(total) OVER (ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) FROM daily;"
-  },
   "tables": [
     {
       "name": "Customer",
@@ -52,8 +47,8 @@
   ],
   "starterQuery": "SELECT *\nFROM Customer;",
   "hints": [
-    "First total the amount per day with GROUP BY visited_on, in a CTE.",
-    "Over that, SUM(amount) OVER (ORDER BY visited_on ROWS BETWEEN 6 PRECEDING AND CURRENT ROW). Then skip days before the first day + 6.",
+    "First total the amount per day with `GROUP BY visited_on`, in a CTE.",
+    "Then `SUM(amount) OVER (ORDER BY visited_on ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)`, and skip days before the first day + 6.",
     "WITH d AS (SELECT visited_on, SUM(amount) AS amount FROM Customer GROUP BY visited_on), w AS (SELECT visited_on, SUM(amount) OVER (ORDER BY visited_on ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS amount FROM d) SELECT visited_on, amount, ROUND(amount / 7.0, 2) AS average_amount FROM w WHERE visited_on >= DATE((SELECT MIN(visited_on) FROM Customer), '+6 days') ORDER BY visited_on;"
   ],
   "solutions": [
@@ -61,24 +56,5 @@
     "SELECT a.visited_on, SUM(b.amount) AS amount, ROUND(SUM(b.amount) / 7.0, 2) AS average_amount FROM (SELECT DISTINCT visited_on FROM Customer) a JOIN Customer b ON b.visited_on BETWEEN DATE(a.visited_on, '-6 days') AND a.visited_on WHERE a.visited_on >= DATE((SELECT MIN(visited_on) FROM Customer), '+6 days') GROUP BY a.visited_on ORDER BY a.visited_on"
   ],
   "orderMatters": true,
-  "concepts": ["CTE", "window frame", "SUM OVER"],
-  "lessons": [
-    {
-      "title": "Daily totals first",
-      "body": "Several customers can visit on one day, so the rows are per visit, not per day. Group by visited_on and SUM(amount) to get one total per day. Everything after that works on days, not visits."
-    },
-    {
-      "title": "A sliding window of seven days",
-      "body": "For each day we need the total of that day and the six before it. As the day moves forward, the window slides with it. SUM(amount) OVER (ORDER BY visited_on ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) adds up the current row and the six rows before it, per row.",
-      "example": "SUM(amount) OVER (\n  ORDER BY visited_on\n  ROWS BETWEEN 6 PRECEDING AND CURRENT ROW\n) AS amount"
-    },
-    {
-      "title": "Skip the days without a full window",
-      "body": "The first six days do not have six days before them, so their window is incomplete. The first complete window ends on the seventh day, which is the first date plus 6 days. A WHERE on that date removes the early rows. A scalar subquery, (SELECT MIN(visited_on) FROM Customer), supplies the first date."
-    },
-    {
-      "title": "The average and the sort",
-      "body": "The average over seven days is the total divided by 7. Use 7.0 so SQLite keeps the decimals, and ROUND(x, 2) trims to two places. ORDER BY visited_on puts the days in order. A join version asks the same question the other way: for each day, add up the visits in the 7 days that end on it."
-    }
-  ]
+  "concepts": ["CTE", "window frame", "DATE"]
 }

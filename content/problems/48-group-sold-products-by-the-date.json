@@ -5,14 +5,9 @@
   "leetcodeId": 1484,
   "section": "strings",
   "difficulty": "easy",
-  "task": "Activities has one row per product sold on a sell_date; the same product can be sold more than once\non a day.\n\nFor each date, report the number of different products sold as num_sold, and their names as a\nsingle comma-separated string in alphabetical order as products. Sort by sell_date.",
+  "task": "`Activities` has one row per product sold on a `sell_date`; the same product can be sold more than once on a day.\n\nFor each date, report the number of different products sold as `num_sold`, and their names as a single comma-separated string in alphabetical order as `products`.",
   "returns": ["sell_date", "num_sold", "products"],
   "orderNote": "Sorted by sell_date, ascending.",
-  "concept": {
-    "title": "GROUP_CONCAT joins a group into one string",
-    "body": "GROUP_CONCAT(DISTINCT col ORDER BY col) glues each group's values into one comma-separated string,\nwithout repeats and in order. (MySQL writes SEPARATOR ',' to choose the separator; SQLite uses a\ncomma by default.)",
-    "example": "SELECT team, GROUP_CONCAT(DISTINCT player ORDER BY player) FROM roster GROUP BY team;"
-  },
   "tables": [
     {
       "name": "Activities",
@@ -40,28 +35,13 @@
   ],
   "starterQuery": "SELECT *\nFROM Activities;",
   "hints": [
-    "One row per date: GROUP BY sell_date. COUNT(DISTINCT product) gives num_sold.",
-    "GROUP_CONCAT(DISTINCT product ORDER BY product) builds the sorted list.",
+    "One row per date: `GROUP BY sell_date`, with `COUNT(DISTINCT product)`.",
+    "`GROUP_CONCAT(DISTINCT product ORDER BY product)` builds the sorted list.",
     "SELECT sell_date, COUNT(DISTINCT product) AS num_sold, GROUP_CONCAT(DISTINCT product ORDER BY product) AS products FROM Activities GROUP BY sell_date ORDER BY sell_date;"
   ],
   "solutions": [
     "SELECT sell_date, COUNT(DISTINCT product) AS num_sold, GROUP_CONCAT(DISTINCT product ORDER BY product) AS products FROM Activities GROUP BY sell_date ORDER BY sell_date"
   ],
   "orderMatters": true,
-  "concepts": ["GROUP_CONCAT", "COUNT DISTINCT"],
-  "lessons": [
-    {
-      "title": "One row per day",
-      "body": "Group by sell_date to get one bucket per date. Inside each bucket we need two summaries: how many different products were sold and a list of their names."
-    },
-    {
-      "title": "COUNT(DISTINCT ...) for the number",
-      "body": "A product can be sold several times a day, giving repeated rows. COUNT(DISTINCT product) counts each product once, which is the num_sold the problem wants."
-    },
-    {
-      "title": "GROUP_CONCAT builds a text list",
-      "body": "GROUP_CONCAT(product) joins the values of a bucket into one comma-separated string. Add DISTINCT so repeats appear once, and ORDER BY inside it to sort the names alphabetically. (MySQL's version is written GROUP_CONCAT(DISTINCT product ORDER BY product SEPARATOR ',').)",
-      "example": "SELECT sell_date,\n       COUNT(DISTINCT product) AS num_sold,\n       GROUP_CONCAT(DISTINCT product ORDER BY product) AS products\nFROM Activities\nGROUP BY sell_date\nORDER BY sell_date;"
-    }
-  ]
+  "concepts": ["GROUP BY", "COUNT DISTINCT", "GROUP_CONCAT"]
 }

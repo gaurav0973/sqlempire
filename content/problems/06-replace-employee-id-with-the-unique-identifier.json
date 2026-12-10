@@ -5,13 +5,8 @@
   "leetcodeId": 1378,
   "section": "joins",
   "difficulty": "easy",
-  "task": "Employees holds each employee's id and name. EmployeeUNI maps some employee ids to a company-wide\nunique_id. Not every employee has one.\n\nShow the unique_id and name of every employee. If an employee has no unique_id, show NULL for it.",
+  "task": "`Employees` holds each employee's id and name. `EmployeeUNI` maps some employee ids to a company-wide `unique_id`. Not every employee has one.\n\nShow the `unique_id` and name of every employee. If an employee has no `unique_id`, show `NULL` for it.",
   "returns": ["unique_id", "name"],
-  "concept": {
-    "title": "LEFT JOIN keeps every row on the left",
-    "body": "A JOIN pairs rows from two tables that satisfy the ON condition. An INNER JOIN drops rows with no\npartner. A LEFT JOIN keeps every row of the left table, and fills the right side with NULL when\nthere is no match.",
-    "example": "SELECT p.name, o.total FROM people p LEFT JOIN orders o ON o.person_id = p.id;"
-  },
   "tables": [
     {
       "name": "Employees",
@@ -61,33 +56,13 @@
   ],
   "starterQuery": "SELECT *\nFROM Employees;",
   "hints": [
-    "The names live in Employees and the unique ids in EmployeeUNI, matched on id.",
-    "An inner JOIN would drop Alice and Bob. Which join keeps every employee?",
+    "Names are in `Employees`, unique ids in `EmployeeUNI`, matched on `id`.",
+    "A plain `JOIN` would drop Alice and Bob. Which join keeps every employee?",
     "SELECT u.unique_id, e.name FROM Employees e LEFT JOIN EmployeeUNI u ON u.id = e.id;"
   ],
   "solutions": [
     "SELECT u.unique_id, e.name FROM Employees e LEFT JOIN EmployeeUNI u ON u.id = e.id"
   ],
   "orderMatters": false,
-  "concepts": ["LEFT JOIN", "ON", "table aliases"],
-  "lessons": [
-    {
-      "title": "Two tables, one shared key",
-      "body": "Employees knows each person's name. EmployeeUNI knows some people's unique_id. Neither table has the whole answer, but both have an id column that identifies the same person. That shared column is the key that ties the two tables together."
-    },
-    {
-      "title": "JOIN pairs up matching rows",
-      "body": "A plain JOIN takes each row on the left, finds the rows on the right where the ON condition is true (u.id = e.id), and glues each pair into one wide row. A row with no partner on the other side is thrown away.\n\nThat is the problem here: an employee without a unique_id would vanish from the result, but the question wants them listed.",
-      "example": "SELECT e.name, u.unique_id\nFROM Employees e\nJOIN EmployeeUNI u ON u.id = e.id;"
-    },
-    {
-      "title": "LEFT JOIN keeps every row on the left",
-      "body": "LEFT JOIN works the same way but never loses a left row. If nothing on the right matches, the row is kept and the right-hand columns are filled with NULL.\n\nSo every employee appears once. Those with a unique_id show it, and those without show NULL, which is exactly what the question asks for.",
-      "example": "SELECT u.unique_id, e.name\nFROM Employees e\nLEFT JOIN EmployeeUNI u ON u.id = e.id;"
-    },
-    {
-      "title": "Aliases keep it readable",
-      "body": "Both tables have a column called id, so the bare name would be ambiguous. Give each table a short alias (Employees e, EmployeeUNI u) and write e.id or u.id to say which one you mean.\n\nThe alias exists only for this query. The canvas titles each table by its alias so you can follow which side is which."
-    }
-  ]
+  "concepts": ["LEFT JOIN"]
 }

@@ -1,0 +1,248 @@
+[
+  {
+    "name": "SELECT",
+    "body": "`FROM` names the table, `SELECT` lists the columns to show, in the order you write them. `*` means every column.",
+    "example": "SELECT name, species FROM Pets;",
+    "lesson": "select"
+  },
+  {
+    "name": "AS",
+    "body": "Renames a column in the result only. Use it to match the column name a problem asks for.",
+    "example": "SELECT author_id AS id FROM Views;",
+    "lesson": "select"
+  },
+  {
+    "name": "WHERE",
+    "body": "Keeps the rows where the condition is true. Compare with `=`, `<>`, `<`, `>`, `<=`, `>=`; text goes in single quotes and is case-sensitive.",
+    "example": "SELECT name FROM Pets WHERE age > 3;",
+    "lesson": "where"
+  },
+  {
+    "name": "AND / OR",
+    "body": "`AND` needs both conditions true, `OR` needs one. `AND` binds tighter, so add parentheses when you mix them.",
+    "example": "WHERE species = 'dog' AND (age < 2 OR age > 8)",
+    "lesson": "where"
+  },
+  {
+    "name": "IS NULL",
+    "body": "`NULL` means no value. Any comparison with it is unknown, and `WHERE` drops unknown rows, so `x <> 2` skips them. Test for it with `IS NULL` / `IS NOT NULL`.",
+    "example": "WHERE referee_id <> 2 OR referee_id IS NULL"
+  },
+  {
+    "name": "%",
+    "body": "Remainder after division. `n % 2 = 1` means odd, `n % 2 = 0` means even.",
+    "example": "WHERE id % 2 = 1"
+  },
+  {
+    "name": "BETWEEN",
+    "body": "`x BETWEEN a AND b` is `x >= a AND x <= b`. Both ends are included; works for numbers and dates.",
+    "example": "WHERE day BETWEEN '2020-02-01' AND '2020-02-29'"
+  },
+  {
+    "name": "LENGTH",
+    "body": "Number of characters in a text value. Functions like this run once per row.",
+    "example": "WHERE LENGTH(content) > 15"
+  },
+  {
+    "name": "DISTINCT",
+    "body": "Removes duplicate rows from the result. It applies to the whole row, not just the first column.",
+    "example": "SELECT DISTINCT author_id FROM Views;"
+  },
+  {
+    "name": "ORDER BY",
+    "body": "Sorts the result, ascending by default; `DESC` reverses. Later columns break ties. It runs last, so it can use `SELECT` aliases.",
+    "example": "ORDER BY percentage DESC, contest_id"
+  },
+  {
+    "name": "LIMIT / OFFSET",
+    "body": "`LIMIT n` keeps the first n rows; `OFFSET k` skips k first. Sort with `ORDER BY` before, or which rows you get is arbitrary.",
+    "example": "ORDER BY salary DESC LIMIT 1 OFFSET 1"
+  },
+  {
+    "name": "JOIN",
+    "body": "Pairs each row with the rows of another table where `ON` is true; rows without a match are dropped. Short aliases (`p`, `o`) say which table a column comes from.",
+    "example": "FROM Sales s\nJOIN Product p ON p.product_id = s.product_id",
+    "lesson": "join"
+  },
+  {
+    "name": "LEFT JOIN",
+    "body": "Like `JOIN`, but every left row stays; with no match, the right columns are `NULL`. `WHERE right.key IS NULL` then finds the rows that had no match.",
+    "example": "FROM Visits v\nLEFT JOIN Transactions t ON t.visit_id = v.visit_id\nWHERE t.transaction_id IS NULL",
+    "lesson": "join"
+  },
+  {
+    "name": "self join",
+    "body": "Join a table to itself under two aliases, to put two rows of the same table side by side.",
+    "example": "FROM Employee e\nJOIN Employee m ON m.id = e.managerId"
+  },
+  {
+    "name": "CROSS JOIN",
+    "body": "Pairs every row with every row: 3 students × 4 subjects = 12 rows. No `ON`.",
+    "example": "FROM Students s CROSS JOIN Subjects sub"
+  },
+  {
+    "name": "GROUP BY",
+    "body": "Collapses the rows into one per distinct value. `SELECT` may then show only the grouped columns and aggregates.",
+    "example": "SELECT customer_id, COUNT(*)\nFROM Visits\nGROUP BY customer_id;"
+  },
+  {
+    "name": "COUNT",
+    "body": "`COUNT(*)` counts rows. `COUNT(col)` skips `NULL`s, so after a `LEFT JOIN` it counts only real matches.",
+    "example": "COUNT(e.subject_name) -- 0 for no exams"
+  },
+  {
+    "name": "COUNT DISTINCT",
+    "body": "Counts different values, ignoring repeats and `NULL`.",
+    "example": "COUNT(DISTINCT subject_id)"
+  },
+  {
+    "name": "SUM / AVG",
+    "body": "Total and mean of a column, per group or over the whole table. Both skip `NULL`s and can take an expression.",
+    "example": "AVG(e.timestamp - s.timestamp)"
+  },
+  {
+    "name": "MIN / MAX",
+    "body": "Smallest and largest value, numbers, text or dates. Over no rows they return `NULL`, not zero rows.",
+    "example": "SELECT customer_id, MIN(order_date)\nFROM Delivery GROUP BY customer_id;"
+  },
+  {
+    "name": "HAVING",
+    "body": "Filters groups after `GROUP BY`, so it can test aggregates. `WHERE` filters rows before grouping and cannot.",
+    "example": "GROUP BY class HAVING COUNT(*) >= 5"
+  },
+  {
+    "name": "conditional aggregation",
+    "body": "A condition is `1` (true) or `0` (false). `SUM(cond)` counts the rows where it holds; `AVG(cond)` gives their share.",
+    "example": "AVG(rating < 3) * 100 -- percent poor"
+  },
+  {
+    "name": "ROUND",
+    "body": "`ROUND(x, n)` rounds to n decimal places; without n, to a whole number.",
+    "example": "ROUND(AVG(age))"
+  },
+  {
+    "name": "integer division",
+    "body": "In SQLite, integer / integer drops the fraction: `7 / 2` is `3`. Multiply by `1.0` (or `100.0`) first.",
+    "example": "COUNT(*) * 100.0 / total"
+  },
+  {
+    "name": "IFNULL / COALESCE",
+    "body": "Replace `NULL` with a fallback. `COALESCE` takes any number of values and returns the first non-`NULL`.",
+    "example": "IFNULL(AVG(c.action = 'confirmed'), 0)"
+  },
+  {
+    "name": "CASE",
+    "body": "Picks a value per row: the first `WHEN` that is true wins, `ELSE` covers the rest.",
+    "example": "CASE WHEN x + y > z THEN 'Yes' ELSE 'No' END"
+  },
+  {
+    "name": "DATE",
+    "body": "Dates are text like `'2015-01-01'`. `DATE(d, '+1 day')` shifts one; plain `d + 1` does not.",
+    "example": "ON y.recordDate = DATE(w.recordDate, '-1 day')"
+  },
+  {
+    "name": "strftime",
+    "body": "Formats a date. `'%Y-%m'` gives `'2018-12'`, handy to group by month.",
+    "example": "strftime('%Y-%m', trans_date) AS month"
+  },
+  {
+    "name": "scalar subquery",
+    "body": "A query in parentheses that returns one value can be used like a number. With no rows it gives `NULL`.",
+    "example": "COUNT(*) * 100.0 / (SELECT COUNT(*) FROM Users)"
+  },
+  {
+    "name": "IN",
+    "body": "Keeps rows whose value appears in a list or a subquery. A pair of columns can be matched at once.",
+    "example": "WHERE (product_id, year) IN (\n  SELECT product_id, MIN(year) FROM Sales GROUP BY product_id)"
+  },
+  {
+    "name": "NOT IN",
+    "body": "Keeps rows whose value is not in the list. A `NULL` on the left is never kept.",
+    "example": "WHERE manager_id NOT IN (SELECT employee_id FROM Employees)"
+  },
+  {
+    "name": "subquery in FROM",
+    "body": "A query in parentheses in `FROM` acts as a temporary table you can query again.",
+    "example": "SELECT MAX(num) FROM (SELECT num FROM ... HAVING COUNT(*) = 1)"
+  },
+  {
+    "name": "correlated subquery",
+    "body": "A subquery that uses a column of the outer row, so it runs once per row.",
+    "example": "(SELECT new_price FROM Products x\n WHERE x.product_id = p.product_id ...)"
+  },
+  {
+    "name": "CTE",
+    "body": "`WITH name AS (...)` names a query step, which the main query reads like a table. Steps can be chained with commas.",
+    "example": "WITH f AS (SELECT ...)\nSELECT ... FROM f;"
+  },
+  {
+    "name": "UNION ALL",
+    "body": "Stacks the rows of two queries with the same number of columns. Column names come from the first. `UNION` also removes duplicates.",
+    "example": "SELECT requester_id AS id FROM R\nUNION ALL\nSELECT accepter_id FROM R"
+  },
+  {
+    "name": "window functions",
+    "body": "`f(...) OVER (...)` computes over related rows but keeps every row, unlike `GROUP BY`. Filter on the result in an outer query or CTE.",
+    "example": "COUNT(*) OVER () AS total"
+  },
+  {
+    "name": "LAG / LEAD",
+    "body": "The value from the previous / next row, in the window's order. `NULL` at the edges.",
+    "example": "LAG(num) OVER (ORDER BY id) AS prev"
+  },
+  {
+    "name": "running total",
+    "body": "`SUM(...) OVER (ORDER BY ...)` adds up every row so far, in that order.",
+    "example": "SUM(weight) OVER (ORDER BY turn) AS total"
+  },
+  {
+    "name": "window frame",
+    "body": "`ROWS BETWEEN n PRECEDING AND CURRENT ROW` limits the window to the last n + 1 rows: a sliding window.",
+    "example": "SUM(amount) OVER (\n  ORDER BY visited_on\n  ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)"
+  },
+  {
+    "name": "PARTITION BY",
+    "body": "Splits the window into groups; the function restarts in each one.",
+    "example": "COUNT(*) OVER (PARTITION BY lat, lon)"
+  },
+  {
+    "name": "DENSE_RANK",
+    "body": "Ranks rows 1, 2, 3 in the window's order; ties share a rank with no gap after (`RANK` would skip).",
+    "example": "DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC)"
+  },
+  {
+    "name": "SUBSTR",
+    "body": "`SUBSTR(s, start, len)` cuts a piece of text; positions start at 1. Leave out len to take the rest.",
+    "example": "SUBSTR(name, 1, 1) -- first letter"
+  },
+  {
+    "name": "UPPER / LOWER",
+    "body": "Change text to upper or lower case.",
+    "example": "UPPER('aLiCe') -- 'ALICE'"
+  },
+  {
+    "name": "||",
+    "body": "Joins two texts into one. MySQL's `CONCAT(a, b)` also works here.",
+    "example": "'Al' || 'ice' -- 'Alice'"
+  },
+  {
+    "name": "LIKE",
+    "body": "Matches a text pattern: `%` is any run of characters, `_` exactly one.",
+    "example": "WHERE conditions LIKE '% DIAB1%'"
+  },
+  {
+    "name": "REGEXP",
+    "body": "Matches a regular expression. `^` and `$` anchor the start and end, `[a-z]` is one character from a set, `*` repeats, `\\.` is a literal dot.",
+    "example": "WHERE mail REGEXP '^[a-zA-Z][a-zA-Z0-9_.-]*@leetcode\\.com$'"
+  },
+  {
+    "name": "GROUP_CONCAT",
+    "body": "Joins a group's values into one comma-separated text. `DISTINCT` and `ORDER BY` go inside the brackets.",
+    "example": "GROUP_CONCAT(DISTINCT product ORDER BY product)"
+  },
+  {
+    "name": "DELETE",
+    "body": "`DELETE FROM t WHERE ...` removes the matching rows from the table itself. Without `WHERE` it removes all of them.",
+    "example": "DELETE FROM Person WHERE id NOT IN (...)"
+  }
+]

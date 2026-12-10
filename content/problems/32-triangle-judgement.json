@@ -5,13 +5,8 @@
   "leetcodeId": 610,
   "section": "advanced",
   "difficulty": "easy",
-  "task": "Each row of Triangle holds three segment lengths x, y and z.\n\nFor every row, report x, y, z and a column triangle that says 'Yes' if the three segments can form\na triangle and 'No' otherwise. They can when every pair of sides adds up to more than the third.",
+  "task": "Each row of `Triangle` holds three segment lengths `x`, `y` and `z`.\n\nFor every row, report `x`, `y`, `z` and a column `triangle` that says `'Yes'` if the three segments can form a triangle and `'No'` otherwise. They can when every pair of sides adds up to more than the third.",
   "returns": ["x", "y", "z", "triangle"],
-  "concept": {
-    "title": "CASE WHEN for computed labels",
-    "body": "CASE WHEN condition THEN a ELSE b END returns a when the condition is true and b otherwise. It\nworks like an if/else for every row, inside the SELECT list.",
-    "example": "SELECT name, CASE WHEN age >= 18 THEN 'adult' ELSE 'minor' END AS status FROM people;"
-  },
   "tables": [
     {
       "name": "Triangle",
@@ -41,32 +36,13 @@
   ],
   "starterQuery": "SELECT *\nFROM Triangle;",
   "hints": [
-    "Three checks must all pass: x + y > z, x + z > y and y + z > x.",
-    "Put them in CASE WHEN ... AND ... AND ... THEN 'Yes' ELSE 'No' END.",
+    "Three checks must all pass: `x + y > z`, `x + z > y`, `y + z > x`.",
+    "Put them in `CASE WHEN ... AND ... AND ... THEN 'Yes' ELSE 'No' END`.",
     "SELECT x, y, z, CASE WHEN x + y > z AND x + z > y AND y + z > x THEN 'Yes' ELSE 'No' END AS triangle FROM Triangle;"
   ],
   "solutions": [
     "SELECT x, y, z, CASE WHEN x + y > z AND x + z > y AND y + z > x THEN 'Yes' ELSE 'No' END AS triangle FROM Triangle"
   ],
   "orderMatters": false,
-  "concepts": ["CASE"],
-  "lessons": [
-    {
-      "title": "A rule that three numbers must satisfy",
-      "body": "Three lengths can form a triangle when every pair of sides adds up to more than the third: x + y > z, x + z > y and y + z > x. All three have to hold, so they are joined with AND."
-    },
-    {
-      "title": "Arithmetic works on columns",
-      "body": "SQL can add, subtract and compare columns of the same row. x + y > z is evaluated separately for each row, using that row's own x, y and z."
-    },
-    {
-      "title": "CASE turns a test into a label",
-      "body": "CASE WHEN condition THEN value ELSE other END chooses a value per row, like an if statement. Here it returns 'Yes' when the triangle test is true and 'No' otherwise. Name the result with AS triangle.",
-      "example": "SELECT x, y, z,\n       CASE WHEN x + y > z AND x + z > y AND y + z > x\n            THEN 'Yes' ELSE 'No' END AS triangle\nFROM Triangle;"
-    },
-    {
-      "title": "No rows are removed",
-      "body": "This query adds a column, it does not filter. Every row of Triangle comes out, with one extra column. Compare that with WHERE, which would drop the rows that fail."
-    }
-  ]
+  "concepts": ["CASE"]
 }

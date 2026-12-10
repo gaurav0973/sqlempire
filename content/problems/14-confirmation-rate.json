@@ -5,13 +5,8 @@
   "leetcodeId": 1934,
   "section": "joins",
   "difficulty": "medium",
-  "task": "Signups lists every user. Confirmations has one row per confirmation message a user requested,\nwith action 'confirmed' or 'timeout'.\n\nA user's confirmation rate is the number of 'confirmed' messages divided by the number of\nmessages requested. Users who never requested one have a rate of 0. Report each user's rate,\nrounded to 2 decimal places, as confirmation_rate.",
+  "task": "`Signups` lists every user. `Confirmations` has one row per confirmation message a user requested, with `action` `'confirmed'` or `'timeout'`.\n\nA user's confirmation rate is the number of `'confirmed'` messages divided by the number of messages requested. Users who never requested one have a rate of 0. Report each user's rate, rounded to 2 decimal places, as `confirmation_rate`.",
   "returns": ["user_id", "confirmation_rate"],
-  "concept": {
-    "title": "Averages of conditions",
-    "body": "A condition like action = 'confirmed' is 1 when true and 0 when false, so AVG of it is the share of\ntrue rows. After a LEFT JOIN, users without messages get NULL; IFNULL turns that into 0.",
-    "example": "SELECT team, ROUND(IFNULL(AVG(result = 'win'), 0), 2) FROM teams LEFT JOIN games USING (team) GROUP BY team;"
-  },
   "tables": [
     {
       "name": "Signups",
@@ -68,8 +63,8 @@
   ],
   "starterQuery": "SELECT *\nFROM Signups;",
   "hints": [
-    "Every user must appear, so LEFT JOIN Confirmations onto Signups.",
-    "AVG(c.action = 'confirmed') is the share of confirmed messages. For users with none it's NULL: wrap it in IFNULL(..., 0).",
+    "Every user must appear, so `LEFT JOIN Confirmations` onto `Signups`.",
+    "`AVG(c.action = 'confirmed')` is the confirmed share. For users with no messages it's `NULL`: wrap it in `IFNULL(..., 0)`.",
     "SELECT s.user_id, ROUND(IFNULL(AVG(c.action = 'confirmed'), 0), 2) AS confirmation_rate FROM Signups s LEFT JOIN Confirmations c ON c.user_id = s.user_id GROUP BY s.user_id;"
   ],
   "solutions": [
@@ -77,26 +72,5 @@
     "SELECT s.user_id, ROUND(SUM(CASE WHEN c.action = 'confirmed' THEN 1.0 ELSE 0 END) / COUNT(*), 2) AS confirmation_rate FROM Signups s LEFT JOIN Confirmations c ON c.user_id = s.user_id GROUP BY s.user_id"
   ],
   "orderMatters": false,
-  "concepts": ["LEFT JOIN", "AVG", "IFNULL", "ROUND"],
-  "lessons": [
-    {
-      "title": "A rate is a part over a whole",
-      "body": "A user's confirmation rate is the number of 'confirmed' messages divided by the number of messages they requested. For each user that means two counts over the same set of rows: the rows where the action is 'confirmed', and all of the rows."
-    },
-    {
-      "title": "LEFT JOIN so users with no messages stay",
-      "body": "Signups lists every user, but Confirmations only has rows for users who requested a message. Join Signups to Confirmations with a LEFT JOIN on user_id: a user with no messages is kept, with NULL on the Confirmations side. A plain JOIN would drop them, and the problem says they must show a rate of 0.",
-      "example": "FROM Signups s\nLEFT JOIN Confirmations c ON c.user_id = s.user_id"
-    },
-    {
-      "title": "A true or false test is a 1 or a 0",
-      "body": "In SQLite c.action = 'confirmed' is 1 when true and 0 when false. The average of those values is exactly the share of confirmed messages: AVG(c.action = 'confirmed'). The CASE form, SUM(CASE WHEN c.action = 'confirmed' THEN 1.0 ELSE 0 END), does the same and also works in MySQL.",
-      "example": "AVG(c.action = 'confirmed')"
-    },
-    {
-      "title": "Group per user, then handle NULL",
-      "body": "GROUP BY s.user_id gives one bucket per user, and the average runs inside each. For a user with no messages, every c.action is NULL, so AVG over only NULLs is NULL. IFNULL(x, 0) turns that into 0, and ROUND(x, 2) keeps two decimals.",
-      "example": "SELECT s.user_id,\n       ROUND(IFNULL(AVG(c.action = 'confirmed'), 0), 2) AS confirmation_rate\nFROM Signups s\nLEFT JOIN Confirmations c ON c.user_id = s.user_id\nGROUP BY s.user_id;"
-    }
-  ]
+  "concepts": ["LEFT JOIN", "conditional aggregation", "IFNULL / COALESCE", "ROUND"]
 }

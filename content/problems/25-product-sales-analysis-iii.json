@@ -5,13 +5,8 @@
   "leetcodeId": 1070,
   "section": "grouping",
   "difficulty": "medium",
-  "task": "Sales records sales of products by year, with the quantity and price of each sale. A product can\nhave several sales in the same year.\n\nFor every product, find the first year it was sold, and return every sale of that product made in\nthat year: the product_id, that year as first_year, the quantity and the price.",
+  "task": "`Sales` records sales of products by year, with the quantity and price of each sale. A product can have several sales in the same year.\n\nFor every product, find the first year it was sold, and return every sale of that product made in that year: the `product_id`, that year as `first_year`, the quantity and the price.",
   "returns": ["product_id", "first_year", "quantity", "price"],
-  "concept": {
-    "title": "Matching a row against its group's minimum",
-    "body": "A subquery grouped by product finds each product's first year. Keeping the sales whose\n(product_id, year) pair is IN that list returns every sale from the first year, not just one.",
-    "example": "SELECT * FROM scores WHERE (player, round) IN (SELECT player, MIN(round) FROM scores GROUP BY player);"
-  },
   "tables": [
     {
       "name": "Sales",
@@ -74,8 +69,8 @@
   ],
   "starterQuery": "SELECT *\nFROM Sales;",
   "hints": [
-    "Find each product's first year: SELECT product_id, MIN(year) FROM Sales GROUP BY product_id.",
-    "Keep all sales whose (product_id, year) is in that list. Product 200 has two sales in 2011, and both count.",
+    "Each product's first year: `SELECT product_id, MIN(year) FROM Sales GROUP BY product_id`.",
+    "Keep every sale whose `(product_id, year)` is in that list. Product 200 has two sales in 2011; both count.",
     "SELECT product_id, year AS first_year, quantity, price FROM Sales WHERE (product_id, year) IN (SELECT product_id, MIN(year) FROM Sales GROUP BY product_id);"
   ],
   "solutions": [
@@ -83,25 +78,5 @@
     "SELECT s.product_id, s.year AS first_year, s.quantity, s.price FROM Sales s JOIN (SELECT product_id, MIN(year) AS y FROM Sales GROUP BY product_id) f ON f.product_id = s.product_id AND f.y = s.year"
   ],
   "orderMatters": false,
-  "concepts": ["subquery", "MIN", "IN"],
-  "lessons": [
-    {
-      "title": "Find the first year per product",
-      "body": "MIN(year) grouped by product_id gives the earliest year each product was sold. On its own that query returns one row per product, holding the product and its first year. It does not return the quantities or prices, which live on the individual sales."
-    },
-    {
-      "title": "A subquery is a query used as a value or a list",
-      "body": "A query in parentheses can be used inside another query. This one returns pairs of (product_id, first year). The outer query can then ask: which sales have a (product_id, year) pair that appears in that list?",
-      "example": "(SELECT product_id, MIN(year)\n FROM Sales\n GROUP BY product_id)"
-    },
-    {
-      "title": "IN keeps the sales that match the list",
-      "body": "WHERE (product_id, year) IN (subquery) keeps a sale only when its product and year form one of the first-year pairs. All sales of that product in that year are kept, because every one of them matches the pair. Other years of the same product are dropped.",
-      "example": "SELECT product_id, year AS first_year, quantity, price\nFROM Sales\nWHERE (product_id, year) IN (\n  SELECT product_id, MIN(year) FROM Sales GROUP BY product_id\n);"
-    },
-    {
-      "title": "Same idea with a join",
-      "body": "You can get the same rows by joining Sales to the first-year table on product and year. A join and an IN subquery are two ways of asking the same question. The canvas draws the subquery on its own card, so you can see the list it produces before the filter uses it."
-    }
-  ]
+  "concepts": ["MIN / MAX", "IN"]
 }

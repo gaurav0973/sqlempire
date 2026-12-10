@@ -5,13 +5,8 @@
   "leetcodeId": 1907,
   "section": "advanced",
   "difficulty": "medium",
-  "task": "Accounts holds the monthly income of each bank account.\n\nCount the accounts in each salary category:\n'Low Salary' for income below 20000;\n'Average Salary' for income from 20000 to 50000, inclusive;\n'High Salary' for income above 50000.\nAll three categories must appear, even when a category has no accounts (show 0).",
+  "task": "`Accounts` holds the monthly income of each bank account.\n\nCount the accounts in each salary category: `'Low Salary'` for income below 20000; `'Average Salary'` for income from 20000 to 50000, inclusive; `'High Salary'` for income above 50000. All three categories must appear, even when a category has no accounts (show 0).",
   "returns": ["category", "accounts_count"],
-  "concept": {
-    "title": "UNION ALL to build fixed rows",
-    "body": "GROUP BY only produces groups that have rows, so an empty category would disappear. Instead, write\none small query per category and stack them with UNION ALL. Each part counts its own accounts,\nand a count of no rows is 0.",
-    "example": "SELECT 'cheap' AS band, COUNT(*) FROM items WHERE price < 10 UNION ALL SELECT 'dear', COUNT(*) FROM items WHERE price >= 10;"
-  },
   "tables": [
     {
       "name": "Accounts",
@@ -39,8 +34,8 @@
   ],
   "starterQuery": "SELECT *\nFROM Accounts;",
   "hints": [
-    "If you GROUP BY a CASE expression, a category with no accounts won't show up.",
-    "Write three SELECTs, each with a fixed label and a COUNT, and combine them with UNION ALL.",
+    "If you `GROUP BY` a `CASE`, a category with no accounts won't appear.",
+    "Write three `SELECT`s, each with a fixed label and a `COUNT(*)`, joined with `UNION ALL`.",
     "SELECT 'Low Salary' AS category, COUNT(*) AS accounts_count FROM Accounts WHERE income < 20000 UNION ALL SELECT 'Average Salary', COUNT(*) FROM Accounts WHERE income BETWEEN 20000 AND 50000 UNION ALL SELECT 'High Salary', COUNT(*) FROM Accounts WHERE income > 50000;"
   ],
   "solutions": [
@@ -48,25 +43,5 @@
     "SELECT 'Low Salary' AS category, SUM(income < 20000) AS accounts_count FROM Accounts UNION ALL SELECT 'Average Salary', SUM(income BETWEEN 20000 AND 50000) FROM Accounts UNION ALL SELECT 'High Salary', SUM(income > 50000) FROM Accounts"
   ],
   "orderMatters": false,
-  "concepts": ["UNION ALL", "COUNT", "BETWEEN"],
-  "lessons": [
-    {
-      "title": "Three questions, one answer table",
-      "body": "The result is a small table with three fixed rows, one per category. Each row answers its own question: how many accounts earn less than 20000, between 20000 and 50000, or more than 50000. The category names are not in the data, so you write them as text yourself."
-    },
-    {
-      "title": "Each category is a COUNT with a WHERE",
-      "body": "One query per category: COUNT(*) over the accounts that fit the range. BETWEEN 20000 AND 50000 includes both ends, as the problem requires. The text 'Low Salary' in the SELECT list is a constant and appears on every row of that query.",
-      "example": "SELECT 'Low Salary' AS category, COUNT(*) AS accounts_count\nFROM Accounts\nWHERE income < 20000"
-    },
-    {
-      "title": "UNION ALL stacks the three results",
-      "body": "UNION ALL puts the rows of one query under another. Every query must return the same columns in the same order. Plain UNION would also remove duplicate rows, and that costs time and could merge rows we want to keep, so UNION ALL is the right choice here."
-    },
-    {
-      "title": "An empty category still shows 0",
-      "body": "COUNT over no rows returns 0, not nothing, because an aggregate without GROUP BY always gives one row. So a category with no accounts still appears, with 0, exactly as the problem demands.",
-      "example": "... UNION ALL\nSELECT 'High Salary', COUNT(*) FROM Accounts WHERE income > 50000;"
-    }
-  ]
+  "concepts": ["UNION ALL", "COUNT", "BETWEEN"]
 }

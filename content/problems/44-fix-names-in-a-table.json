@@ -5,14 +5,9 @@
   "leetcodeId": 1667,
   "section": "strings",
   "difficulty": "easy",
-  "task": "Users has names typed with random capitalisation.\n\nFix every name so that only its first letter is uppercase and the rest are lowercase. Return\nuser_id and the fixed name, sorted by user_id.",
+  "task": "`Users` has names typed with random capitalisation.\n\nFix every name so that only its first letter is uppercase and the rest are lowercase. Return `user_id` and the fixed name.",
   "returns": ["user_id", "name"],
   "orderNote": "Sorted by user_id, ascending.",
-  "concept": {
-    "title": "Cutting and joining strings",
-    "body": "SUBSTR(s, start, length) cuts out part of a string (positions start at 1; leave out the length to\ngo to the end). UPPER and LOWER change case. || glues strings together (CONCAT also works).",
-    "example": "SELECT UPPER(SUBSTR(city, 1, 1)) || LOWER(SUBSTR(city, 2)) FROM places;"
-  },
   "tables": [
     {
       "name": "Users",
@@ -39,7 +34,7 @@
   "starterQuery": "SELECT *\nFROM Users;",
   "hints": [
     "Split each name into its first letter and the rest.",
-    "UPPER(SUBSTR(name, 1, 1)) for the first letter, LOWER(SUBSTR(name, 2)) for the rest, joined with ||.",
+    "`UPPER(SUBSTR(name, 1, 1))` for the first letter, `LOWER(SUBSTR(name, 2))` for the rest, joined with `||`.",
     "SELECT user_id, UPPER(SUBSTR(name, 1, 1)) || LOWER(SUBSTR(name, 2)) AS name FROM Users ORDER BY user_id;"
   ],
   "solutions": [
@@ -47,21 +42,5 @@
     "SELECT user_id, CONCAT(UPPER(SUBSTRING(name, 1, 1)), LOWER(SUBSTRING(name, 2))) AS name FROM Users ORDER BY user_id"
   ],
   "orderMatters": true,
-  "concepts": ["SUBSTR", "UPPER", "LOWER", "||"],
-  "lessons": [
-    {
-      "title": "A string is a sequence of characters",
-      "body": "Text values can be taken apart and put back together. A string function takes a piece of text and returns another value computed from it, once per row."
-    },
-    {
-      "title": "UPPER, LOWER and SUBSTR",
-      "body": "UPPER(x) makes every letter capital and LOWER(x) makes every letter small. SUBSTR(x, start, length) cuts a piece out: SUBSTR(name, 1, 1) is the first letter, and SUBSTR(name, 2) is everything from the second letter to the end.",
-      "example": "SELECT UPPER(SUBSTR(name, 1, 1)),\n       LOWER(SUBSTR(name, 2))\nFROM Users"
-    },
-    {
-      "title": "Join the pieces",
-      "body": "The two pieces are glued with ||, the concatenation operator in SQLite. In MySQL you write CONCAT(a, b) instead. Capital first letter plus lowercase rest gives the fixed name. ORDER BY user_id finishes the job.",
-      "example": "SELECT user_id,\n       UPPER(SUBSTR(name, 1, 1)) || LOWER(SUBSTR(name, 2)) AS name\nFROM Users\nORDER BY user_id;"
-    }
-  ]
+  "concepts": ["SUBSTR", "UPPER / LOWER", "||"]
 }

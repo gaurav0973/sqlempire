@@ -5,13 +5,8 @@
   "leetcodeId": 196,
   "section": "strings",
   "difficulty": "easy",
-  "task": "Person stores email addresses; the same email can appear in several rows.\n\nWrite a DELETE statement that removes the duplicate emails, keeping only the row with the smallest\nid for each email. The result is the Person table after your statement runs.",
+  "task": "`Person` stores email addresses; the same email can appear in several rows.\n\nWrite a `DELETE` statement that removes the duplicate emails, keeping only the row with the smallest id for each email. The result is the `Person` table after your statement runs.",
   "returns": ["id", "email"],
-  "concept": {
-    "title": "DELETE with a subquery",
-    "body": "DELETE FROM table WHERE condition removes the rows that match. Use a subquery to describe the rows\nto keep: the smallest id per email is SELECT MIN(id) FROM Person GROUP BY email. Everything else\ngoes.",
-    "example": "DELETE FROM log WHERE id NOT IN (SELECT MIN(id) FROM log GROUP BY message);"
-  },
   "tables": [
     {
       "name": "Person",
@@ -41,8 +36,8 @@
   "checkQuery": "SELECT id, email FROM Person ORDER BY id",
   "starterQuery": "DELETE FROM Person\nWHERE ",
   "hints": [
-    "Describe the rows to keep: for each email, the smallest id.",
-    "SELECT MIN(id) FROM Person GROUP BY email gives the ids to keep. Delete the rest with NOT IN.",
+    "Describe the rows to keep: the smallest `id` for each email.",
+    "`SELECT MIN(id) FROM Person GROUP BY email` gives them. Delete the rest with `NOT IN`.",
     "DELETE FROM Person WHERE id NOT IN (SELECT MIN(id) FROM Person GROUP BY email);"
   ],
   "solutions": [
@@ -50,25 +45,5 @@
     "DELETE FROM Person WHERE EXISTS (SELECT 1 FROM Person p2 WHERE p2.email = Person.email AND p2.id < Person.id)"
   ],
   "orderMatters": false,
-  "concepts": ["DELETE", "NOT IN", "MIN"],
-  "lessons": [
-    {
-      "title": "DELETE changes the table itself",
-      "body": "A SELECT only reads rows. A DELETE statement removes rows from the table for good. Its shape is DELETE FROM table WHERE condition, and the rows for which the condition is true are the ones that disappear. With no WHERE, every row would go."
-    },
-    {
-      "title": "Pick the one row to keep",
-      "body": "For each email we keep the row with the smallest id and delete the others. MIN(id) grouped by email gives exactly the ids to keep, one per distinct email.",
-      "example": "SELECT MIN(id)\nFROM Person\nGROUP BY email"
-    },
-    {
-      "title": "NOT IN deletes everything else",
-      "body": "DELETE FROM Person WHERE id NOT IN (that list) removes every row whose id is not one of the kept ids. A row with a duplicate email but a larger id is not in the list, so it is deleted. A row with a unique email is its own minimum, so it stays.",
-      "example": "DELETE FROM Person\nWHERE id NOT IN (\n  SELECT MIN(id) FROM Person GROUP BY email\n);"
-    },
-    {
-      "title": "How the answer is checked",
-      "body": "The check is on the table after your statement runs, so there is no result table to read. The Result panel shows the Person table as it is after the DELETE. Careful with the subquery: it is evaluated against the table before the deletion, which is why this form is safe."
-    }
-  ]
+  "concepts": ["DELETE", "NOT IN", "MIN / MAX"]
 }

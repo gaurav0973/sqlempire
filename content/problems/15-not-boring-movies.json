@@ -5,14 +5,9 @@
   "leetcodeId": 620,
   "section": "aggregates",
   "difficulty": "easy",
-  "task": "Cinema lists movies with a short description and a rating.\n\nReturn every movie with an odd id whose description is not 'boring', sorted by rating from\nhighest to lowest.",
+  "task": "`Cinema` lists movies with a short description and a rating.\n\nReturn every movie with an odd id whose description is not `'boring'`.",
   "returns": ["id", "movie", "description", "rating"],
   "orderNote": "Sorted by rating, highest first.",
-  "concept": {
-    "title": "Odd numbers and sorting descending",
-    "body": "The % operator gives the remainder of a division, so id % 2 = 1 means the id is odd. <> means\n\"not equal\". ORDER BY rating DESC puts the largest rating first.",
-    "example": "SELECT * FROM seats WHERE id % 2 = 0 ORDER BY price DESC;"
-  },
   "tables": [
     {
       "name": "Cinema",
@@ -48,29 +43,13 @@
   ],
   "starterQuery": "SELECT *\nFROM Cinema;",
   "hints": [
-    "An id is odd when id % 2 = 1.",
-    "Combine that with description <> 'boring', then sort with ORDER BY rating DESC.",
+    "An id is odd when `id % 2 = 1`.",
+    "Add `description <> 'boring'`, then `ORDER BY rating DESC`.",
     "SELECT * FROM Cinema WHERE id % 2 = 1 AND description <> 'boring' ORDER BY rating DESC;"
   ],
   "solutions": [
     "SELECT * FROM Cinema WHERE id % 2 = 1 AND description <> 'boring' ORDER BY rating DESC"
   ],
   "orderMatters": true,
-  "concepts": ["%", "<>", "ORDER BY DESC"],
-  "lessons": [
-    {
-      "title": "The remainder operator",
-      "body": "% gives the remainder after dividing. id % 2 is 0 for even numbers and 1 for odd ones, so id % 2 = 1 is a test for 'odd'. The same trick finds multiples of any number: id % 5 = 0."
-    },
-    {
-      "title": "Two conditions, and not equal",
-      "body": "A movie qualifies when its id is odd and its description is not 'boring'. AND keeps a row only when both parts are true. <> means not equal, so description <> 'boring' keeps every description except that exact word.",
-      "example": "SELECT *\nFROM Cinema\nWHERE id % 2 = 1 AND description <> 'boring';"
-    },
-    {
-      "title": "ORDER BY DESC sorts biggest first",
-      "body": "ORDER BY sorts the rows that are left. It goes smallest to biggest unless you add DESC, which flips it. Sorting is the very last step: SQL first filters, then sorts what survived.",
-      "example": "SELECT *\nFROM Cinema\nWHERE id % 2 = 1 AND description <> 'boring'\nORDER BY rating DESC;"
-    }
-  ]
+  "concepts": ["%", "ORDER BY"]
 }

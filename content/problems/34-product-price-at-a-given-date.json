@@ -5,13 +5,8 @@
   "leetcodeId": 1164,
   "section": "advanced",
   "difficulty": "medium",
-  "task": "Products records price changes: on change_date, product_id got new_price. Before its first change,\nevery product cost 10.\n\nFind the price of every product on 2019-08-16.",
+  "task": "`Products` records price changes: on `change_date`, `product_id` got `new_price`. Before its first change, every product cost 10.\n\nFind the price of every product on 2019-08-16.",
   "returns": ["product_id", "price"],
-  "concept": {
-    "title": "Latest value before a date",
-    "body": "For each product, the price on a date is the last change on or before that date. A correlated\nsubquery (one that refers to the outer row) can look that up; COALESCE(x, 10) supplies the\ndefault when there's no earlier change.",
-    "example": "SELECT id, COALESCE((SELECT v FROM hist h WHERE h.id = i.id AND h.d <= '2024-01-01' ORDER BY h.d DESC LIMIT 1), 0) FROM items i;"
-  },
   "tables": [
     {
       "name": "Products",
@@ -42,8 +37,8 @@
   ],
   "starterQuery": "SELECT *\nFROM Products;",
   "hints": [
-    "Start from the list of products: SELECT DISTINCT product_id FROM Products.",
-    "For each one, find the new_price of the latest change with change_date <= '2019-08-16'. If there is none, the price is 10.",
+    "Start from the list of products: `SELECT DISTINCT product_id FROM Products`.",
+    "For each, take the `new_price` of the latest change with `change_date <= '2019-08-16'`. None means 10.",
     "SELECT p.product_id, COALESCE((SELECT new_price FROM Products x WHERE x.product_id = p.product_id AND x.change_date <= '2019-08-16' ORDER BY x.change_date DESC LIMIT 1), 10) AS price FROM (SELECT DISTINCT product_id FROM Products) p;"
   ],
   "solutions": [
@@ -51,24 +46,5 @@
     "SELECT product_id, new_price AS price FROM Products WHERE (product_id, change_date) IN (SELECT product_id, MAX(change_date) FROM Products WHERE change_date <= '2019-08-16' GROUP BY product_id) UNION SELECT product_id, 10 AS price FROM Products GROUP BY product_id HAVING MIN(change_date) > '2019-08-16'"
   ],
   "orderMatters": false,
-  "concepts": ["correlated subquery", "COALESCE", "UNION"],
-  "lessons": [
-    {
-      "title": "A price is the latest change before the date",
-      "body": "Products records changes, not prices for each day. The price on a day is the new_price of the most recent change on or before that day. A product with no change yet still costs the default of 10."
-    },
-    {
-      "title": "ORDER BY and LIMIT 1 pick the latest",
-      "body": "Keep the changes up to the date, sort them newest first, and take the top one. LIMIT 1 keeps only the first row after sorting.",
-      "example": "SELECT new_price\nFROM Products\nWHERE product_id = 1 AND change_date <= '2019-08-16'\nORDER BY change_date DESC\nLIMIT 1"
-    },
-    {
-      "title": "A correlated subquery runs once per row",
-      "body": "To do that for every product, put the query inside the outer query and let it refer to the outer row (x.product_id = p.product_id). SQL re-runs it for each product. That is a correlated subquery. The canvas notes this when it appears, since it cannot show one fixed result."
-    },
-    {
-      "title": "COALESCE supplies the default",
-      "body": "A product with no change before the date makes the subquery return nothing, which is NULL. COALESCE(x, 10) returns x unless it is NULL, then 10. That is the default price rule in one function."
-    }
-  ]
+  "concepts": ["correlated subquery", "LIMIT / OFFSET", "IFNULL / COALESCE", "subquery in FROM"]
 }

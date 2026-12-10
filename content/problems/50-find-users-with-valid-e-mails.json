@@ -5,13 +5,8 @@
   "leetcodeId": 1517,
   "section": "strings",
   "difficulty": "easy",
-  "task": "Users stores each user's name and mail address.\n\nReturn the users whose mail is valid. A valid mail has a prefix, then the domain '@leetcode.com'.\nThe prefix must start with a letter and may contain only letters (upper or lower case), digits,\nunderscore '_', period '.' and dash '-'.",
+  "task": "`Users` stores each user's name and `mail` address.\n\nReturn the users whose `mail` is valid. A valid `mail` has a prefix, then the domain `'@leetcode.com'`. The prefix must start with a letter and may contain only letters (upper or lower case), digits, underscore `'_'`, period `'.'` and dash `'-'`.",
   "returns": ["user_id", "name", "mail"],
-  "concept": {
-    "title": "Regular expressions",
-    "body": "REGEXP tests text against a regular expression. ^ anchors the start and $ the end, [a-zA-Z] is one\nletter, [a-zA-Z0-9_.-]* is any run of allowed characters, and \\. matches a literal dot. Here\nREGEXP is case-sensitive.",
-    "example": "SELECT * FROM codes WHERE code REGEXP '^[A-Z][0-9]+$';"
-  },
   "tables": [
     {
       "name": "Users",
@@ -45,30 +40,11 @@
   ],
   "starterQuery": "SELECT *\nFROM Users;",
   "hints": [
-    "Describe the whole address with one pattern, anchored at both ends with ^ and $.",
-    "One letter [a-zA-Z], then [a-zA-Z0-9_.-]*, then @leetcode\\.com. The \\. stops 'leetcodeXcom' from matching.",
+    "Describe the whole address with one pattern, anchored with `^` and `$`.",
+    "A letter `[a-zA-Z]`, then `[a-zA-Z0-9_.-]*`, then `@leetcode\\.com`. The `\\.` stops `leetcodeXcom` matching.",
     "SELECT * FROM Users WHERE mail REGEXP '^[a-zA-Z][a-zA-Z0-9_.-]*@leetcode\\.com$';"
   ],
   "solutions": ["SELECT * FROM Users WHERE mail REGEXP '^[a-zA-Z][a-zA-Z0-9_.-]*@leetcode\\.com$'"],
   "orderMatters": false,
-  "concepts": ["REGEXP", "anchors"],
-  "lessons": [
-    {
-      "title": "Rules about the shape of a text",
-      "body": "A valid mail has a prefix that starts with a letter and uses only certain characters, followed by exactly @leetcode.com. That is a rule about the shape of the whole string, more than LIKE can express."
-    },
-    {
-      "title": "A regular expression describes a shape",
-      "body": "REGEXP tests whether a text matches a pattern. Reading the pattern from left to right: ^ is the start of the text, [a-zA-Z] is one letter, then [a-zA-Z0-9_.-]* is any number of letters, digits, underscore, period or dash. The * means zero or more of the thing before it.",
-      "example": "'^[a-zA-Z][a-zA-Z0-9_.-]*@leetcode\\.com$'"
-    },
-    {
-      "title": "Escape the dot, anchor the end",
-      "body": "In a pattern a plain . means any character, so a literal period is written \\. . The $ at the end means the text must finish there, so nothing can follow .com. Without the ^ and $ the pattern could match in the middle of a longer string."
-    },
-    {
-      "title": "WHERE keeps the valid ones",
-      "body": "WHERE mail REGEXP pattern keeps the rows whose mail matches the whole pattern. Rows that start with a digit, contain a forbidden character or use another domain are dropped. The syntax REGEXP works in both MySQL and here."
-    }
-  ]
+  "concepts": ["REGEXP"]
 }
