@@ -1,0 +1,89 @@
+{
+  "id": 6,
+  "slug": "aggregates",
+  "title": "Aggregates: COUNT, SUM, AVG, MIN and MAX",
+  "summary": "Turn many rows into one number: how many, how much, the average, the smallest, the largest.",
+  "stage": "Summarise",
+  "intro": [
+    {
+      "title": "Many rows, one value",
+      "body": "An aggregate turns many rows into one value: `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`. Without `GROUP BY`, the whole table is one group.",
+      "example": "SELECT COUNT(*), SUM(amount), MIN(amount), MAX(amount)\nFROM Orders;"
+    },
+    {
+      "title": "Three ways to COUNT",
+      "body": "`COUNT(*)` counts rows. `COUNT(col)` counts rows where `col` is not `NULL`. `COUNT(DISTINCT col)` counts the different values.",
+      "example": "SELECT COUNT(*), COUNT(amount), COUNT(DISTINCT customer)\nFROM Orders;"
+    },
+    {
+      "title": "Aggregates skip NULL",
+      "body": "`SUM`, `AVG`, `MIN` and `MAX` ignore `NULL`. So `AVG(amount)` divides by the 5 known amounts, not by all 6 rows."
+    },
+    {
+      "title": "ROUND and integer division",
+      "body": "`ROUND(x, 1)` keeps one decimal. Dividing two integers cuts off the decimals: `7 / 2` is 3. Multiply by `1.0` first to get 3.5.",
+      "example": "SELECT ROUND(AVG(amount), 1), 7 / 2, 7 * 1.0 / 2\nFROM Orders;"
+    }
+  ],
+  "tables": [
+    {
+      "name": "Orders",
+      "description": "One row per order; amount is empty while an order is being priced.",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "customer",
+          "type": "TEXT"
+        },
+        {
+          "name": "amount",
+          "type": "INTEGER",
+          "nullable": true
+        }
+      ],
+      "rows": [
+        [1, "Asha", 40],
+        [2, "Asha", 60],
+        [3, "Ben", null],
+        [4, "Chen", 100],
+        [5, "Ben", 60],
+        [6, "Dara", 25]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT COUNT(*), COUNT(amount), COUNT(DISTINCT customer)\nFROM Orders;",
+  "tasks": [
+    {
+      "prompt": "Count the rows in `Orders`.",
+      "hint": "`COUNT(*)`",
+      "solution": "SELECT COUNT(*) FROM Orders"
+    },
+    {
+      "prompt": "Count the orders that have an `amount`.",
+      "hint": "`COUNT(amount)` skips the empty one.",
+      "solution": "SELECT COUNT(amount) FROM Orders"
+    },
+    {
+      "prompt": "Count how many different customers placed orders.",
+      "hint": "`COUNT(DISTINCT customer)`",
+      "solution": "SELECT COUNT(DISTINCT customer) FROM Orders"
+    },
+    {
+      "prompt": "Show the total, the average, the smallest and the largest `amount`, named `total`, `average`, `smallest` and `largest`.",
+      "hint": "`SUM`, `AVG`, `MIN`, `MAX`, each with `AS`.",
+      "solution": "SELECT SUM(amount) AS total, AVG(amount) AS average, MIN(amount) AS smallest, MAX(amount) AS largest FROM Orders",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the percentage of orders that have an `amount`, rounded to 1 decimal, as `pct`.",
+      "hint": "`100.0 * COUNT(amount) / COUNT(*)`: the `100.0` avoids integer division.",
+      "solution": "SELECT ROUND(100.0 * COUNT(amount) / COUNT(*), 1) AS pct FROM Orders",
+      "checkColumnNames": true
+    }
+  ],
+  "practice": []
+}

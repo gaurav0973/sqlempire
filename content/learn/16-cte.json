@@ -1,0 +1,111 @@
+{
+  "id": 16,
+  "slug": "cte",
+  "title": "CTE: naming a step",
+  "summary": "Give a subquery a name with WITH, chain several steps, and read the query top to bottom.",
+  "stage": "Queries within queries",
+  "intro": [
+    {
+      "title": "WITH names a step",
+      "body": "`WITH totals AS (...)` names a subquery so the main query can use it like a table. The query reads top to bottom, one step at a time.",
+      "example": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM Orders\n  GROUP BY customer\n)\nSELECT customer\nFROM totals\nWHERE total > 50;"
+    },
+    {
+      "title": "Chain several steps",
+      "body": "Separate CTEs with commas; a later one can read an earlier one.",
+      "example": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total FROM Orders GROUP BY customer\n),\naverage AS (\n  SELECT AVG(total) AS avg_total FROM totals\n)\nSELECT t.customer\nFROM totals t\nCROSS JOIN average a\nWHERE t.total > a.avg_total;"
+    },
+    {
+      "title": "CTE or subquery?",
+      "body": "A CTE is a named subquery. Choose it for readability, or to use one result twice. Speed depends on the engine, so do not pick it for speed."
+    },
+    {
+      "title": "Interview: who came back?",
+      "body": "'Of the users who logged in in January, how many logged in again in February?' Say what 'came back' means: here, any login in month 2.",
+      "example": "WITH jan AS (\n  SELECT DISTINCT name FROM Logins WHERE month = 1\n)\nSELECT COUNT(*)\nFROM jan\nWHERE name IN (SELECT name FROM Logins WHERE month = 2);"
+    }
+  ],
+  "tables": [
+    {
+      "name": "Orders",
+      "description": "One row per order.",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "customer",
+          "type": "TEXT"
+        },
+        {
+          "name": "amount",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [1, "Asha", 40],
+        [2, "Asha", 30],
+        [3, "Ben", 20],
+        [4, "Chen", 90],
+        [5, "Dara", 40],
+        [6, "Dara", 15]
+      ]
+    },
+    {
+      "name": "Logins",
+      "description": "One row per login, with the month number.",
+      "columns": [
+        {
+          "name": "login_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "month",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [1, "Asha", 1],
+        [2, "Ben", 1],
+        [3, "Chen", 1],
+        [4, "Eli", 1],
+        [5, "Asha", 2],
+        [6, "Chen", 2],
+        [7, "Dara", 2]
+      ]
+    }
+  ],
+  "starterQuery": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM Orders\n  GROUP BY customer\n)\nSELECT customer\nFROM totals\nWHERE total > 50;",
+  "tasks": [
+    {
+      "prompt": "Using a CTE, show the `customer`s whose total spend is above 50.",
+      "hint": "`WITH totals AS (SELECT customer, SUM(amount) AS total ...)`, then filter `totals`.",
+      "solution": "WITH totals AS (SELECT customer, SUM(amount) AS total FROM Orders GROUP BY customer) SELECT customer FROM totals WHERE total > 50",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the `customer`s whose total spend is above the average of all customers' totals.",
+      "hint": "A second CTE can hold the average of the first.",
+      "solution": "WITH totals AS (SELECT customer, SUM(amount) AS total FROM Orders GROUP BY customer), average AS (SELECT AVG(total) AS avg_total FROM totals) SELECT t.customer FROM totals t CROSS JOIN average a WHERE t.total > a.avg_total",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Count the people who logged in in month 1 and again in month 2, as `returned`.",
+      "hint": "A CTE of month 1's `DISTINCT name`, then `WHERE name IN (...)` for month 2.",
+      "solution": "WITH jan AS (SELECT DISTINCT name FROM Logins WHERE month = 1) SELECT COUNT(*) AS returned FROM jan WHERE name IN (SELECT name FROM Logins WHERE month = 2)",
+      "checkColumnNames": true
+    }
+  ],
+  "practice": [
+    "game-play-analysis-iv",
+    "immediate-food-delivery-ii",
+    "primary-department-for-each-employee"
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "id": 7,
+  "slug": "group-by",
+  "title": "GROUP BY: one row per group",
+  "summary": "Split the rows into groups and compute an aggregate inside each one.",
+  "stage": "Summarise",
+  "intro": [
+    {
+      "title": "Collapse rows into groups",
+      "body": "`GROUP BY region` makes one row per region, and aggregates are computed inside each group. On the canvas, groups appear as coloured bands.",
+      "example": "SELECT region, COUNT(*)\nFROM Sales\nGROUP BY region;"
+    },
+    {
+      "title": "Every SELECT column",
+      "body": "Each `SELECT` column must be in `GROUP BY` or inside an aggregate. SQLite lets a stray column through and shows an arbitrary row; MySQL 8 rejects it. Write queries both accept."
+    },
+    {
+      "title": "Group by two columns",
+      "body": "List several columns to get one row per combination.",
+      "example": "SELECT region, rep, SUM(amount)\nFROM Sales\nGROUP BY region, rep;"
+    },
+    {
+      "title": "WHERE comes first",
+      "body": "`WHERE` runs before grouping, so it picks which rows get grouped.",
+      "example": "SELECT region, SUM(amount)\nFROM Sales\nWHERE amount > 20\nGROUP BY region;"
+    },
+    {
+      "title": "DISTINCT or GROUP BY?",
+      "body": "`SELECT DISTINCT region` and `GROUP BY region` return the same rows. Reach for `GROUP BY` when you also need an aggregate for each group."
+    }
+  ],
+  "tables": [
+    {
+      "name": "Sales",
+      "description": "One row per sale.",
+      "columns": [
+        {
+          "name": "sale_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "rep",
+          "type": "TEXT"
+        },
+        {
+          "name": "region",
+          "type": "TEXT"
+        },
+        {
+          "name": "amount",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [1, "Asha", "North", 50],
+        [2, "Ben", "South", 70],
+        [3, "Asha", "North", 30],
+        [4, "Chen", "South", 20],
+        [5, "Dara", "East", 90],
+        [6, "Ben", "South", 10],
+        [7, "Eli", "East", 40]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT region, COUNT(*)\nFROM Sales\nGROUP BY region;",
+  "tasks": [
+    {
+      "prompt": "Show each `region` with its number of sales, as `sales`.",
+      "hint": "`GROUP BY region`, with `COUNT(*) AS sales`.",
+      "solution": "SELECT region, COUNT(*) AS sales FROM Sales GROUP BY region",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show each `rep` with the total `amount` they sold, as `total`.",
+      "hint": "`SUM(amount) AS total`, grouped by `rep`.",
+      "solution": "SELECT rep, SUM(amount) AS total FROM Sales GROUP BY rep",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show each `region` and `rep` with their number of sales, as `sales`.",
+      "hint": "Group by both columns.",
+      "solution": "SELECT region, rep, COUNT(*) AS sales FROM Sales GROUP BY region, rep",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show each `region` with the average `amount` of the sales above 20, as `avg_amount`.",
+      "hint": "Filter with `WHERE amount > 20` first, then group.",
+      "solution": "SELECT region, AVG(amount) AS avg_amount FROM Sales WHERE amount > 20 GROUP BY region",
+      "checkColumnNames": true
+    }
+  ],
+  "practice": [
+    "find-followers-count",
+    "number-of-unique-subjects-taught-by-each-teacher",
+    "user-activity-for-the-past-30-days-i",
+    "customer-who-visited-but-did-not-make-any-transactions",
+    "project-employees-i"
+  ]
+}

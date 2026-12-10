@@ -10,13 +10,17 @@
 6. **ChaiUI redesign:** problem list and workspace, both themes, minimal progress.
 7. **CI** on every push and pull request.
 8. **Canvas workspace:** rolled out one section at a time, each reviewed, until all 50 problems used it.
-9. **Learn:** SELECT, WHERE and JOIN lessons with auto-checked tasks.
+9. **Learn:** the first three lessons (SELECT, WHERE, JOIN) with auto-checked tasks.
 10. **Content audit:** one concept glossary, no repeated information, editor-styled text.
 11. **Homepage redesign** as a product page.
 12. **Fixed panel order.**
 13. **Code cleanup:** the old step player and its workspace removed; problems and lessons share one
     workspace shell, editor pane and nav; one content loader routine; unused components, icons and packages
     removed; the docs split into one file per feature.
+
+14. **Learn track completed:** 19 lessons from SELECT to window functions and DELETE, grouped by stage, each
+    with a researched interview question or two ([learn.md](./learn.md)); the glossary links each entry to its
+    lesson, and lessons can have DELETE tasks.
 
 ## Next
 

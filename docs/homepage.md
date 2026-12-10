@@ -12,7 +12,7 @@ about the product appears once on the page; check the others before adding one.
 2. **Demo,** the one central element: a real run of problem 8 framed like the workspace, with the query
    beside the canvas. It is computed at build time (`scripts/build-demo.ts`), so the page loads no SQL
    engine, and it plays once when scrolled into view.
-3. **Stat strip:** problems, sections, lessons, sign-ups.
+3. **Stat strip:** problems, sections, lessons (from SELECT to window functions), sign-ups.
 4. **How it works:** write a query, watch it run, check your answer.
 5. **What's inside:** a seven-cell feature bento.
 6. **Seven sections of practice,** each linking to its first problem.

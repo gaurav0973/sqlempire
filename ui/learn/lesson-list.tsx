@@ -17,6 +17,7 @@ export function LessonList({
   useLearnHydration();
   const finished = lessons.map((l, i) => isLessonDone(done, l.slug, taskCounts[i]!));
   const doneCount = finished.filter(Boolean).length;
+  const stages = groupByStage(lessons);
   const next = lessons[finished.findIndex((f) => !f)] ?? lessons[0]!;
   return (
     <div className="mx-auto w-full max-w-6xl p-6 sm:p-12">
@@ -39,30 +40,59 @@ export function LessonList({
           {doneCount === 0 ? "Start with lesson 1" : `Continue: ${next.title}`}
         </ButtonLink>
       </div>
-      <ol className="card-chai divide-border mt-8 divide-y overflow-hidden">
-        {lessons.map((l, i) => (
-          <li key={l.slug}>
-            <Link
-              href={`/learn/${l.slug}`}
-              className="group hover:bg-surface-2/60 flex items-center gap-3 px-4 py-3.5 transition-colors duration-200 sm:gap-4 sm:px-5"
+      <div className="mt-8 space-y-8">
+        {stages.map((stage) => (
+          <section key={stage.name} aria-labelledby={`stage-${stage.name}`}>
+            <h2
+              id={`stage-${stage.name}`}
+              className="font-montserrat mb-3 text-base font-semibold sm:text-lg"
             >
-              <span
-                className={`inline-flex size-6 shrink-0 items-center justify-center rounded-full border text-xs ${finished[i] ? "border-success text-success" : "border-border text-ink-muted"}`}
-                aria-label={finished[i] ? "Complete" : `Lesson ${l.id}`}
-              >
-                {finished[i] ? <Check size={12} /> : l.id}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="group-hover:text-brand block text-sm font-medium transition-colors">
-                  {l.title}
-                </span>
-                <span className="text-ink-muted block text-xs">{l.summary}</span>
-              </span>
-              <ArrowUpRight size={14} className="text-ink-muted shrink-0" />
-            </Link>
-          </li>
+              {stage.name}
+            </h2>
+            <ol className="card-chai divide-border divide-y overflow-hidden">
+              {stage.lessons.map((l) => (
+                <LessonRow key={l.slug} lesson={l} done={finished[l.id - 1]!} />
+              ))}
+            </ol>
+          </section>
         ))}
-      </ol>
+      </div>
     </div>
+  );
+}
+
+/** Neighbouring lessons that share a stage, in order. */
+function groupByStage(lessons: LessonSummary[]) {
+  const stages: { name: string; lessons: LessonSummary[] }[] = [];
+  for (const l of lessons) {
+    const last = stages[stages.length - 1];
+    if (last && last.name === l.stage) last.lessons.push(l);
+    else stages.push({ name: l.stage, lessons: [l] });
+  }
+  return stages;
+}
+
+function LessonRow({ lesson: l, done }: { lesson: LessonSummary; done: boolean }) {
+  return (
+    <li>
+      <Link
+        href={`/learn/${l.slug}`}
+        className="group hover:bg-surface-2/60 flex items-center gap-3 px-4 py-3.5 transition-colors duration-200 sm:gap-4 sm:px-5"
+      >
+        <span
+          className={`inline-flex size-6 shrink-0 items-center justify-center rounded-full border text-xs ${done ? "border-success text-success" : "border-border text-ink-muted"}`}
+          aria-label={done ? "Complete" : `Lesson ${l.id}`}
+        >
+          {done ? <Check size={12} /> : l.id}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="group-hover:text-brand block text-sm font-medium transition-colors">
+            {l.title}
+          </span>
+          <span className="text-ink-muted block text-xs">{l.summary}</span>
+        </span>
+        <ArrowUpRight size={14} className="text-ink-muted shrink-0" />
+      </Link>
+    </li>
   );
 }

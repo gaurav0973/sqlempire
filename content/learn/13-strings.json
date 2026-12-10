@@ -1,0 +1,135 @@
+{
+  "id": 13,
+  "slug": "strings",
+  "title": "Strings: SUBSTR, UPPER, || and REGEXP",
+  "summary": "Cut, change, join and match text, and list a group's values on one line.",
+  "stage": "More tools",
+  "intro": [
+    {
+      "title": "Change case, take a part",
+      "body": "`UPPER(x)` and `LOWER(x)` change case. `SUBSTR(x, start, length)` takes part of a text, counting from 1. `||` joins texts.",
+      "example": "SELECT UPPER(SUBSTR(first_name, 1, 1)) || LOWER(SUBSTR(first_name, 2)) AS name\nFROM Users;"
+    },
+    {
+      "title": "Joining with NULL",
+      "body": "`'a' || NULL` is `NULL`. Wrap a column that can be empty in `COALESCE(col, '')` before you join it.",
+      "example": "SELECT first_name || ' / ' || COALESCE(nickname, '-')\nFROM Users;"
+    },
+    {
+      "title": "Find a character",
+      "body": "`INSTR(email, '@')` is the position of the `@`. Everything after it is `SUBSTR(email, INSTR(email, '@') + 1)`: the domain.",
+      "example": "SELECT SUBSTR(email, INSTR(email, '@') + 1) AS domain\nFROM Users;"
+    },
+    {
+      "title": "REGEXP matches a pattern",
+      "body": "`email REGEXP '^[a-z]+@[a-z]+[.]com$'` is true when the whole email fits: `^` is the start, `$` the end, `[a-z]` one letter, `+` one or more."
+    },
+    {
+      "title": "GROUP_CONCAT lists values",
+      "body": "`GROUP_CONCAT(product)` joins a group's values into one text. In Postgres and SQL Server the same thing is called `STRING_AGG`.",
+      "example": "SELECT user_id, GROUP_CONCAT(product)\nFROM Purchases\nGROUP BY user_id;"
+    }
+  ],
+  "tables": [
+    {
+      "name": "Users",
+      "description": "One row per user; nickname is empty if they gave none.",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "first_name",
+          "type": "TEXT"
+        },
+        {
+          "name": "nickname",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "email",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [1, "asha", "Ash", "asha@x.com"],
+        [2, "BEN", null, "ben@mail.org"],
+        [3, "cHEN", "Chenny", "chen@x.com"],
+        [4, "dara", null, "dara@@bad"],
+        [5, "Eli", "El", "eli@x.com"]
+      ]
+    },
+    {
+      "name": "Purchases",
+      "description": "One row per product a user bought.",
+      "columns": [
+        {
+          "name": "purchase_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "references": {
+            "table": "Users",
+            "column": "user_id"
+          }
+        },
+        {
+          "name": "product",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [1, 1, "pen"],
+        [2, 1, "ink"],
+        [3, 2, "pen"],
+        [4, 3, "ink"],
+        [5, 3, "pad"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT UPPER(SUBSTR(first_name, 1, 1)) || LOWER(SUBSTR(first_name, 2)) AS name\nFROM Users;",
+  "tasks": [
+    {
+      "prompt": "Show `first_name` with the first letter capital and the rest small, as `name`.",
+      "hint": "`UPPER(SUBSTR(first_name, 1, 1)) || LOWER(SUBSTR(first_name, 2))`",
+      "solution": "SELECT UPPER(SUBSTR(first_name, 1, 1)) || LOWER(SUBSTR(first_name, 2)) AS name FROM Users",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the part of each `email` after the `@`, as `domain`.",
+      "hint": "`SUBSTR(email, INSTR(email, '@') + 1)`",
+      "solution": "SELECT SUBSTR(email, INSTR(email, '@') + 1) AS domain FROM Users",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show `first_name`, then ` / `, then the nickname (a dash when there is none), as `label`.",
+      "hint": "`first_name || ' / ' || COALESCE(nickname, '-')`",
+      "solution": "SELECT first_name || ' / ' || COALESCE(nickname, '-') AS label FROM Users",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the `email`s that are valid: lowercase letters, an `@`, lowercase letters, then `.com` or `.org`.",
+      "hint": "`email REGEXP '^[a-z]+@[a-z]+[.](com|org)$'`",
+      "solution": "SELECT email FROM Users WHERE email REGEXP '^[a-z]+@[a-z]+[.](com|org)$'",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show each `user_id` with all their products on one line, as `products`.",
+      "hint": "`GROUP_CONCAT(product)`, grouped by `user_id`.",
+      "solution": "SELECT user_id, GROUP_CONCAT(product) AS products FROM Purchases GROUP BY user_id",
+      "checkColumnNames": true
+    }
+  ],
+  "practice": [
+    "fix-names-in-a-table",
+    "patients-with-a-condition",
+    "group-sold-products-by-the-date",
+    "find-users-with-valid-e-mails"
+  ]
+}

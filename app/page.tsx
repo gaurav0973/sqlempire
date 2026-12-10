@@ -54,7 +54,7 @@ export default function Home() {
             stats={[
               { value: String(problems.length), label: "problems, easy to hard" },
               { value: String(SECTIONS.length), label: "sections, from SELECT to regex" },
-              { value: String(lessons.length), label: "lessons, with more coming" },
+              { value: String(lessons.length), label: "lessons, from SELECT to window functions" },
               { value: "0", label: "sign-ups needed" },
             ]}
           />

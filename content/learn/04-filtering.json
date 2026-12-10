@@ -1,0 +1,144 @@
+{
+  "id": 4,
+  "slug": "filtering",
+  "title": "Filtering: NULL, IN, BETWEEN and LIKE",
+  "summary": "More ways to ask a yes or no question of a row: empty values, lists, ranges and patterns.",
+  "stage": "Filter and sort",
+  "intro": [
+    {
+      "title": "NULL means unknown",
+      "body": "`NULL` cannot be compared. `referrer_id = NULL` is never true, so it returns nothing. Ask with `IS NULL` or `IS NOT NULL`.",
+      "example": "SELECT name\nFROM Customers\nWHERE referrer_id IS NULL;"
+    },
+    {
+      "title": "Not equal skips NULL too",
+      "body": "`referrer_id <> 1` leaves out the rows where it is `NULL`, because unknown is not true. Add `OR referrer_id IS NULL` to keep them.",
+      "example": "SELECT name\nFROM Customers\nWHERE referrer_id <> 1\n   OR referrer_id IS NULL;"
+    },
+    {
+      "title": "IN and BETWEEN",
+      "body": "`IN (...)` tests a list. `BETWEEN a AND b` means `>= a AND <= b`, so both ends are included.",
+      "example": "SELECT name\nFROM Customers\nWHERE city IN ('Paris', 'Oslo');"
+    },
+    {
+      "title": "LIKE matches a pattern",
+      "body": "`LIKE 'A%'` is text that starts with A; `'%a%'` contains an a. `%` stands for any run of characters, `_` for exactly one. Case is ignored here.",
+      "example": "SELECT name\nFROM Customers\nWHERE name LIKE 'A%';"
+    },
+    {
+      "title": "LENGTH counts characters",
+      "body": "`LENGTH(name)` is the number of characters, so `WHERE LENGTH(name) > 4` keeps the longer names."
+    },
+    {
+      "title": "Interview: who never ordered?",
+      "body": "Join with `LEFT JOIN`, then keep the rows where the other side is `NULL`: they found no match. This is called an anti-join.",
+      "example": "SELECT c.name\nFROM Customers c\nLEFT JOIN Orders o ON o.customer_id = c.customer_id\nWHERE o.order_id IS NULL;"
+    }
+  ],
+  "tables": [
+    {
+      "name": "Customers",
+      "description": "One row per customer; referrer_id is who referred them, if anyone.",
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "city",
+          "type": "TEXT"
+        },
+        {
+          "name": "referrer_id",
+          "type": "INTEGER",
+          "nullable": true
+        }
+      ],
+      "rows": [
+        [1, "Asha", "Paris", null],
+        [2, "Ben", "Rome", 1],
+        [3, "Chen", "Paris", 1],
+        [4, "Dara", "Oslo", null],
+        [5, "Almaz", "Rome", 2],
+        [6, "Esther", "Oslo", 3],
+        [7, "Anil", "Paris", null]
+      ]
+    },
+    {
+      "name": "Orders",
+      "description": "One row per order.",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "customer_id",
+          "type": "INTEGER",
+          "references": {
+            "table": "Customers",
+            "column": "customer_id"
+          }
+        },
+        {
+          "name": "amount",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [1, 1, 40],
+        [2, 1, 120],
+        [3, 2, 75],
+        [4, 3, 15],
+        [5, 3, 60],
+        [6, 5, 90]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT name\nFROM Customers\nWHERE referrer_id IS NULL;",
+  "tasks": [
+    {
+      "prompt": "Show the `name` of customers who were not referred by anyone.",
+      "hint": "`referrer_id IS NULL`",
+      "solution": "SELECT name FROM Customers WHERE referrer_id IS NULL",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the `name` of customers who were not referred by customer 1. Customers with no referrer count too.",
+      "hint": "`<> 1` drops the `NULL` rows: add `OR referrer_id IS NULL`.",
+      "solution": "SELECT name FROM Customers WHERE referrer_id <> 1 OR referrer_id IS NULL",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the `order_id` of orders with an `amount` from 40 to 100, both ends included.",
+      "hint": "`amount BETWEEN 40 AND 100`",
+      "solution": "SELECT order_id FROM Orders WHERE amount BETWEEN 40 AND 100",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the `name` of customers whose name starts with A and who live in Paris or Rome.",
+      "hint": "`name LIKE 'A%'` and `city IN ('Paris', 'Rome')`, joined with `AND`.",
+      "solution": "SELECT name FROM Customers WHERE name LIKE 'A%' AND city IN ('Paris', 'Rome')",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the `name` of customers whose name is longer than 4 characters.",
+      "hint": "`LENGTH(name) > 4`",
+      "solution": "SELECT name FROM Customers WHERE LENGTH(name) > 4",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the `name` of customers who have never placed an order.",
+      "hint": "`LEFT JOIN Orders`, then keep the rows where the order side is `NULL`.",
+      "solution": "SELECT c.name FROM Customers c LEFT JOIN Orders o ON o.customer_id = c.customer_id WHERE o.order_id IS NULL",
+      "checkColumnNames": true
+    }
+  ],
+  "practice": ["find-customer-referee", "invalid-tweets", "employee-bonus"]
+}

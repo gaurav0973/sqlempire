@@ -3,6 +3,7 @@
   "slug": "select",
   "title": "SELECT: choosing what to see",
   "summary": "Pick a table with FROM and the columns you want with SELECT.",
+  "stage": "Basics",
   "intro": [
     {
       "title": "Tables, rows and columns",

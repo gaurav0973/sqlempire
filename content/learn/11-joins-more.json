@@ -1,0 +1,124 @@
+{
+  "id": 11,
+  "slug": "joins-more",
+  "title": "Self joins and cross joins",
+  "summary": "Join a table to itself to compare rows, and pair every row with every row.",
+  "stage": "More tools",
+  "intro": [
+    {
+      "title": "A table joined to itself",
+      "body": "Staff and their managers live in one table: `manager_id` points at another row's `emp_id`. Join the table to itself with two aliases.",
+      "example": "SELECT e.name, m.name AS manager\nFROM Employees e\nJOIN Employees m ON m.emp_id = e.manager_id;"
+    },
+    {
+      "title": "INNER drops the top",
+      "body": "The boss has no manager, so a plain `JOIN` drops that row. `LEFT JOIN` keeps it, with a `NULL` manager.",
+      "example": "SELECT e.name, m.name AS manager\nFROM Employees e\nLEFT JOIN Employees m ON m.emp_id = e.manager_id;"
+    },
+    {
+      "title": "Compare across the pair",
+      "body": "Once each row is paired with its manager's row, `WHERE` can compare the two sides: `e.salary > m.salary` finds people who earn more than their manager."
+    },
+    {
+      "title": "CROSS JOIN pairs everything",
+      "body": "`CROSS JOIN` pairs every row with every row: 3 sizes by 2 colours is 6 rows. Tables of 100 and 50 rows give 5,000, so use it on purpose.",
+      "example": "SELECT s.size, c.color\nFROM Sizes s\nCROSS JOIN Colors c;"
+    }
+  ],
+  "tables": [
+    {
+      "name": "Employees",
+      "description": "One row per employee; manager_id points at another row of this table.",
+      "columns": [
+        {
+          "name": "emp_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "salary",
+          "type": "INTEGER"
+        },
+        {
+          "name": "manager_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "references": {
+            "table": "Employees",
+            "column": "emp_id"
+          }
+        }
+      ],
+      "rows": [
+        [1, "Boss", 200, null],
+        [2, "Asha", 120, 1],
+        [3, "Ben", 90, 1],
+        [4, "Chen", 100, 2],
+        [5, "Dara", 80, 2],
+        [6, "Eli", 130, 3],
+        [7, "Fay", 125, 2]
+      ]
+    },
+    {
+      "name": "Sizes",
+      "description": "Shirt sizes.",
+      "columns": [
+        {
+          "name": "size",
+          "type": "TEXT",
+          "pk": true
+        }
+      ],
+      "rows": [["S"], ["M"], ["L"]]
+    },
+    {
+      "name": "Colors",
+      "description": "Shirt colours.",
+      "columns": [
+        {
+          "name": "color",
+          "type": "TEXT",
+          "pk": true
+        }
+      ],
+      "rows": [["red"], ["blue"]]
+    }
+  ],
+  "starterQuery": "SELECT e.name, m.name AS manager\nFROM Employees e\nJOIN Employees m ON m.emp_id = e.manager_id;",
+  "tasks": [
+    {
+      "prompt": "Show each employee's `name` with their manager's name as `manager`. Leave out the employee with no manager.",
+      "hint": "Join `Employees` to itself: `JOIN Employees m ON m.emp_id = e.manager_id`.",
+      "solution": "SELECT e.name, m.name AS manager FROM Employees e JOIN Employees m ON m.emp_id = e.manager_id",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the same, but keep the employee with no manager (their `manager` is `NULL`).",
+      "hint": "Use `LEFT JOIN`.",
+      "solution": "SELECT e.name, m.name AS manager FROM Employees e LEFT JOIN Employees m ON m.emp_id = e.manager_id",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the `name` of employees who earn more than their manager.",
+      "hint": "After the join, `WHERE e.salary > m.salary`.",
+      "solution": "SELECT e.name FROM Employees e JOIN Employees m ON m.emp_id = e.manager_id WHERE e.salary > m.salary",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show every `size` with every `color`.",
+      "hint": "`Sizes s CROSS JOIN Colors c`",
+      "solution": "SELECT s.size, c.color FROM Sizes s CROSS JOIN Colors c",
+      "checkColumnNames": true
+    }
+  ],
+  "practice": [
+    "the-number-of-employees-which-report-to-each-employee",
+    "managers-with-at-least-5-direct-reports",
+    "average-time-of-process-per-machine",
+    "students-and-examinations"
+  ]
+}

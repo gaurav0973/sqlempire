@@ -1,0 +1,83 @@
+{
+  "id": 9,
+  "slug": "order-of-execution",
+  "title": "Order of execution: how a query runs",
+  "summary": "The clauses run in a different order from how you write them, and that explains the errors.",
+  "stage": "Summarise",
+  "intro": [
+    {
+      "title": "Written order is not running order",
+      "body": "You write `SELECT` first, but the engine starts with `FROM`. The order: FROM and JOIN, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT."
+    },
+    {
+      "title": "The canvas is that order",
+      "body": "Read the canvas left to right: one table per clause, in the running order. On the canvas, press `]` to step to the next clause and `[` to go back."
+    },
+    {
+      "title": "Why WHERE cannot count",
+      "body": "`WHERE` runs before `GROUP BY`, so there are no groups to count yet. `HAVING` runs after grouping, so it can test `COUNT(*)`."
+    },
+    {
+      "title": "Why ORDER BY can use an alias",
+      "body": "`SELECT` runs before `ORDER BY`, so `ORDER BY total` works. In standard SQL and MySQL, `WHERE total > 5` fails: `SELECT` has not run yet. SQLite is lenient and accepts it; do not rely on that."
+    },
+    {
+      "title": "LIMIT runs last",
+      "body": "`LIMIT` cuts the sorted result, which is why 'the top 2' needs an `ORDER BY` first.",
+      "example": "SELECT customer, SUM(amount) AS total\nFROM Orders\nWHERE amount > 10\nGROUP BY customer\nHAVING SUM(amount) > 50\nORDER BY total DESC\nLIMIT 2;"
+    }
+  ],
+  "tables": [
+    {
+      "name": "Orders",
+      "description": "One row per order.",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "customer",
+          "type": "TEXT"
+        },
+        {
+          "name": "amount",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [1, "Asha", 40],
+        [2, "Asha", 30],
+        [3, "Ben", 9],
+        [4, "Ben", 8],
+        [5, "Chen", 90],
+        [6, "Dara", 12],
+        [7, "Dara", 55]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT customer, SUM(amount) AS total\nFROM Orders\nWHERE amount > 10\nGROUP BY customer\nHAVING SUM(amount) > 50\nORDER BY total DESC\nLIMIT 2;",
+  "tasks": [
+    {
+      "prompt": "This query fails: `SELECT customer FROM Orders WHERE COUNT(*) > 1 GROUP BY customer`. Fix it so it shows each `customer` with more than one order.",
+      "hint": "`WHERE` runs before grouping: move the count test to `HAVING`.",
+      "solution": "SELECT customer FROM Orders GROUP BY customer HAVING COUNT(*) > 1",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show each `customer` with their total `amount` as `total`, only totals above 50, the biggest first.",
+      "hint": "`HAVING SUM(amount) > 50`, then `ORDER BY total DESC`.",
+      "solution": "SELECT customer, SUM(amount) AS total FROM Orders GROUP BY customer HAVING SUM(amount) > 50 ORDER BY total DESC",
+      "orderMatters": true,
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the `customer` who spent the most on orders over 10. Only one row.",
+      "hint": "Order: `WHERE amount > 10`, `GROUP BY customer`, `ORDER BY SUM(amount) DESC`, `LIMIT 1`.",
+      "solution": "SELECT customer FROM Orders WHERE amount > 10 GROUP BY customer ORDER BY SUM(amount) DESC LIMIT 1",
+      "checkColumnNames": true
+    }
+  ],
+  "practice": []
+}

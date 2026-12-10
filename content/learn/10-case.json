@@ -1,0 +1,111 @@
+{
+  "id": 10,
+  "slug": "case",
+  "title": "CASE: conditions inside a query",
+  "summary": "Choose a value per row, count by condition, and turn empty sums into zero.",
+  "stage": "More tools",
+  "intro": [
+    {
+      "title": "CASE picks a value",
+      "body": "`CASE WHEN test THEN a ELSE b END` gives one value per row. If no branch matches and there is no `ELSE`, the result is `NULL`.",
+      "example": "SELECT order_id,\n  CASE WHEN amount >= 50 THEN 'large'\n       WHEN amount >= 25 THEN 'medium'\n       ELSE 'small' END AS size\nFROM Orders;"
+    },
+    {
+      "title": "CASE inside an aggregate",
+      "body": "`SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END)` counts only the paid rows. Several of these in one query make a pivot.",
+      "example": "SELECT customer_id,\n  SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END) AS paid,\n  SUM(CASE WHEN status = 'unpaid' THEN 1 ELSE 0 END) AS unpaid\nFROM Orders\nGROUP BY customer_id;"
+    },
+    {
+      "title": "Empty sums",
+      "body": "After a `LEFT JOIN`, a customer with no orders gets `NULL`, and a `SUM` of nothing is `NULL`, not 0. `COALESCE(x, 0)` returns the first value that is not `NULL`.",
+      "example": "SELECT c.name, COALESCE(SUM(o.amount), 0) AS total\nFROM Customers c\nLEFT JOIN Orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name;"
+    },
+    {
+      "title": "IFNULL is a short COALESCE",
+      "body": "`IFNULL(a, b)` is `COALESCE` with exactly two arguments. MySQL and SQLite both have it."
+    }
+  ],
+  "tables": [
+    {
+      "name": "Customers",
+      "description": "One row per customer.",
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [1, "Asha"],
+        [2, "Ben"],
+        [3, "Chen"]
+      ]
+    },
+    {
+      "name": "Orders",
+      "description": "One row per order.",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "customer_id",
+          "type": "INTEGER",
+          "references": {
+            "table": "Customers",
+            "column": "customer_id"
+          }
+        },
+        {
+          "name": "status",
+          "type": "TEXT"
+        },
+        {
+          "name": "amount",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [1, 1, "paid", 40],
+        [2, 1, "unpaid", 30],
+        [3, 2, "paid", 90],
+        [4, 1, "paid", 20],
+        [5, 2, "unpaid", 15]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT order_id,\n  CASE WHEN amount >= 50 THEN 'large'\n       WHEN amount >= 25 THEN 'medium'\n       ELSE 'small' END AS size\nFROM Orders;",
+  "tasks": [
+    {
+      "prompt": "Show each `order_id` with a `size`: 'large' for 50 or more, 'medium' for 25 to 49, otherwise 'small'.",
+      "hint": "`CASE WHEN amount >= 50 THEN 'large' WHEN amount >= 25 THEN 'medium' ELSE 'small' END AS size`",
+      "solution": "SELECT order_id, CASE WHEN amount >= 50 THEN 'large' WHEN amount >= 25 THEN 'medium' ELSE 'small' END AS size FROM Orders",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the number of paid and unpaid orders in one row, as `paid` and `unpaid`.",
+      "hint": "Two `SUM(CASE WHEN status = ... THEN 1 ELSE 0 END)` columns.",
+      "solution": "SELECT SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END) AS paid, SUM(CASE WHEN status = 'unpaid' THEN 1 ELSE 0 END) AS unpaid FROM Orders",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show each customer's `name` with the total `amount` of their paid orders as `paid_total`, and 0 when they have none.",
+      "hint": "`LEFT JOIN`, then `COALESCE(SUM(CASE WHEN o.status = 'paid' THEN o.amount END), 0)`.",
+      "solution": "SELECT c.name, COALESCE(SUM(CASE WHEN o.status = 'paid' THEN o.amount END), 0) AS paid_total FROM Customers c LEFT JOIN Orders o ON o.customer_id = c.customer_id GROUP BY c.customer_id, c.name",
+      "checkColumnNames": true
+    }
+  ],
+  "practice": [
+    "triangle-judgement",
+    "confirmation-rate",
+    "average-selling-price",
+    "queries-quality-and-percentage"
+  ]
+}

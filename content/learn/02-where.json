@@ -3,6 +3,7 @@
   "slug": "where",
   "title": "WHERE: keeping only the rows you want",
   "summary": "Ask a yes or no question of every row and keep the ones that say yes.",
+  "stage": "Basics",
   "intro": [
     {
       "title": "WHERE keeps some rows",
@@ -87,10 +88,5 @@
       "checkColumnNames": true
     }
   ],
-  "practice": [
-    "recyclable-and-low-fat-products",
-    "big-countries",
-    "invalid-tweets",
-    "not-boring-movies"
-  ]
+  "practice": ["recyclable-and-low-fat-products", "big-countries"]
 }

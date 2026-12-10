@@ -1,0 +1,86 @@
+{
+  "id": 12,
+  "slug": "dates",
+  "title": "Dates: DATE and strftime",
+  "summary": "Compare dates, group them by month, and count the days between two of them.",
+  "stage": "More tools",
+  "intro": [
+    {
+      "title": "Dates are text that sorts",
+      "body": "A date is written `'2026-05-02'`, year first, so it sorts and compares correctly with `<`, `>` and `BETWEEN`.",
+      "example": "SELECT name, day\nFROM Logins\nWHERE day BETWEEN '2026-05-01' AND '2026-05-31';"
+    },
+    {
+      "title": "strftime picks parts",
+      "body": "`strftime('%Y-%m', day)` gives the year and month, like `'2026-05'`. Group by it to count per month. `%Y` is the year, `%m` the month, `%d` the day.",
+      "example": "SELECT strftime('%Y-%m', day) AS month, COUNT(*)\nFROM Logins\nGROUP BY month;"
+    },
+    {
+      "title": "Date arithmetic",
+      "body": "`DATE(day, '-30 day')` moves a date back 30 days. `JULIANDAY(a) - JULIANDAY(b)` is the gap in days. MySQL's `DATEDIFF(a, b)` works here too."
+    },
+    {
+      "title": "Interview: active in the last 30 days",
+      "body": "State the window. 'The 30 days ending 2026-05-03' includes that day, so it starts at `DATE('2026-05-03', '-29 day')`. A fixed end date keeps the answer repeatable."
+    }
+  ],
+  "tables": [
+    {
+      "name": "Logins",
+      "description": "One row per login.",
+      "columns": [
+        {
+          "name": "login_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "day",
+          "type": "DATE"
+        }
+      ],
+      "rows": [
+        [1, "Asha", "2026-05-01"],
+        [2, "Asha", "2026-05-02"],
+        [3, "Eli", "2026-05-02"],
+        [4, "Chen", "2026-04-15"],
+        [5, "Asha", "2026-04-30"],
+        [6, "Ben", "2026-04-02"],
+        [7, "Dara", "2026-05-03"],
+        [8, "Chen", "2026-05-03"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT strftime('%Y-%m', day) AS month, COUNT(*)\nFROM Logins\nGROUP BY month;",
+  "tasks": [
+    {
+      "prompt": "Show the `name` and `day` of the logins in May 2026 (2026-05-01 to 2026-05-31).",
+      "hint": "`day BETWEEN '2026-05-01' AND '2026-05-31'`",
+      "solution": "SELECT name, day FROM Logins WHERE day BETWEEN '2026-05-01' AND '2026-05-31'",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show each month (like `2026-05`) as `month`, with its number of logins as `logins`.",
+      "hint": "`strftime('%Y-%m', day) AS month`, `GROUP BY month`.",
+      "solution": "SELECT strftime('%Y-%m', day) AS month, COUNT(*) AS logins FROM Logins GROUP BY month",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show how many different people logged in during the 30 days ending 2026-05-03 (that day included), as `active`.",
+      "hint": "The window starts at `DATE('2026-05-03', '-29 day')`.",
+      "solution": "SELECT COUNT(DISTINCT name) AS active FROM Logins WHERE day BETWEEN DATE('2026-05-03', '-29 day') AND '2026-05-03'",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show each `name` with the number of days between their first and last login, as `span`.",
+      "hint": "`JULIANDAY(MAX(day)) - JULIANDAY(MIN(day)) AS span`, grouped by `name`.",
+      "solution": "SELECT name, JULIANDAY(MAX(day)) - JULIANDAY(MIN(day)) AS span FROM Logins GROUP BY name",
+      "checkColumnNames": true
+    }
+  ],
+  "practice": ["rising-temperature", "monthly-transactions-i"]
+}

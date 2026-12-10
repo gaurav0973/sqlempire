@@ -1,6 +1,6 @@
 # Learn
 
-Short lessons that teach one idea at a time on a tiny sample database (SELECT, WHERE and JOIN so far), on
+Short lessons that teach one idea at a time on a tiny sample database, 19 of them from SELECT to window functions, on
 the same canvas and editor as a problem ([workspace.md](./workspace.md)).
 
 ## A lesson page
@@ -12,15 +12,22 @@ The left panel has two tabs:
   a hint opens on request. When every task passes, the panel offers the lesson's practice problems and the
   next lesson.
 
-The editor's check action is "Check task N" instead of a problem's Submit.
+The editor's check action is "Check task N" instead of a problem's Submit. Most lessons end with an
+"Interview" section: the question interviewers ask about the topic, answered in a sentence or two.
+
+The lesson list groups the lessons under stage headings (Basics, Filter and sort, Summarise, More tools,
+Queries within queries, Windows and changes).
 
 ## File format
 
 `content/learn/NN-slug.json`, schema `LessonSchema`:
 
-- `title` and `summary` (the summary shows only in the lesson list);
+- `title`, `summary` and `stage` (both show only in the lesson list; neighbouring lessons with the same stage
+  share one heading);
 - `intro`: 2 to 8 sections, each a `title`, a `body` of at most 320 characters and an optional `example`;
 - `tables`, `starterQuery`;
+- `kind: "mutation"` plus `checkQuery` for a lesson whose tasks are DELETE statements (lesson 19), as for a
+  mutation problem ([content.md](./content.md#file-format));
 - `tasks`: up to six, each with a `prompt`, an optional `hint` and its `solution`;
 - `practice`: problem slugs to try next.
 
@@ -35,8 +42,8 @@ Passed tasks are saved apart from problem progress, so lessons never count towar
 
 ## Plan: the full track
 
-The goal is that a learner who finishes the track can solve any of the 50 problems. Three lessons exist; this
-plan adds sixteen more, in the order below.
+The goal is that a learner who finishes the track can solve any of the 50 problems. All 19 lessons below are
+built, in this order.
 
 ### How the order was chosen
 
@@ -69,22 +76,22 @@ ten minutes: 3 to 5 short sections, 3 or 4 tasks.
 | 1   | `select`     | SELECT                       | `SELECT`, `AS`                                            | none yet          | done  |
 | 2   | `where`      | WHERE                        | `WHERE`, `AND / OR`                                       | 1, 3              | done  |
 | 3   | `join`       | JOIN                         | `JOIN`, `LEFT JOIN`                                       | 6, 7              | done  |
-| 4   | `filtering`  | More ways to filter          | `IS NULL`, `IN`, `BETWEEN`, `LIKE`, `%`, `LENGTH`         | 2, 5, 11          | to do |
-| 5   | `sorting`    | Sorting and trimming         | `DISTINCT`, `ORDER BY`, `LIMIT / OFFSET`                  | 4, 15             | to do |
-| 6   | `aggregates` | Counting and averaging       | `COUNT`, `SUM / AVG`, `MIN / MAX`, `COUNT DISTINCT`, `ROUND`, `integer division` | 25 | to do |
-| 7   | `group-by`   | GROUP BY                     | `GROUP BY`                 | 8, 17, 23, 24, 27 | to do |
-| 8   | `having`     | HAVING                       | `HAVING`, WHERE versus HAVING                             | 26, 31, 49        | to do |
-| 9   | `order-of-execution` | How a query runs | the order: `FROM`/`JOIN`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT / OFFSET` | none new (it ties lessons 1 to 8 together) | to do |
-| 10  | `case`       | CASE and empty values        | `CASE`, `conditional aggregation`, `IFNULL / COALESCE`    | 14, 16, 19, 21, 32 | to do |
-| 11  | `joins-more` | Self joins and cross joins   | `self join`, `CROSS JOIN`                                 | 10, 12, 13, 30    | to do |
-| 12  | `dates`      | Working with dates           | `DATE`, `strftime`                                        | 9, 20             | to do |
-| 13  | `strings`    | Working with text            | `SUBSTR`, `UPPER / LOWER`, `\|\|`, `REGEXP`, `GROUP_CONCAT` | 44, 45, 48, 50   | to do |
-| 14  | `subqueries` | Subqueries                   | `scalar subquery`, `NOT IN`, `subquery in FROM`, `correlated subquery` | 18, 28, 29, 34, 37, 38, 47 | to do |
-| 15  | `union`      | Stacking results             | `UNION ALL`                                               | 36, 39, 41        | to do |
-| 16  | `cte`        | CTEs                         | `CTE`                                                     | 22                | to do |
-| 17  | `windows`    | Window functions: ranking    | `window functions`, `PARTITION BY`, `DENSE_RANK`          | 42, 43            | to do |
-| 18  | `windows-2`  | Window functions: neighbours and totals | `LAG / LEAD`, `running total`, `window frame`  | 33, 35, 40        | to do |
-| 19  | `delete`     | Removing rows                | `DELETE`                                                  | 46                | to do |
+| 4   | `filtering`  | More ways to filter          | `IS NULL`, `IN`, `BETWEEN`, `LIKE`, `%`, `LENGTH`         | 2, 5, 11          | done  |
+| 5   | `sorting`    | Sorting and trimming         | `DISTINCT`, `ORDER BY`, `LIMIT / OFFSET`                  | 4, 15             | done  |
+| 6   | `aggregates` | Counting and averaging       | `COUNT`, `SUM / AVG`, `MIN / MAX`, `COUNT DISTINCT`, `ROUND`, `integer division` | 25 | done  |
+| 7   | `group-by`   | GROUP BY                     | `GROUP BY`                 | 8, 17, 23, 24, 27 | done  |
+| 8   | `having`     | HAVING                       | `HAVING`, WHERE versus HAVING                             | 26, 31, 49        | done  |
+| 9   | `order-of-execution` | How a query runs | the order: `FROM`/`JOIN`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT / OFFSET` | none new (it ties lessons 1 to 8 together) | done  |
+| 10  | `case`       | CASE and empty values        | `CASE`, `conditional aggregation`, `IFNULL / COALESCE`    | 14, 16, 19, 21, 32 | done  |
+| 11  | `joins-more` | Self joins and cross joins   | `self join`, `CROSS JOIN`                                 | 10, 12, 13, 30    | done  |
+| 12  | `dates`      | Working with dates           | `DATE`, `strftime`                                        | 9, 20             | done  |
+| 13  | `strings`    | Working with text            | `SUBSTR`, `UPPER / LOWER`, `\|\|`, `REGEXP`, `GROUP_CONCAT` | 44, 45, 48, 50   | done  |
+| 14  | `subqueries` | Subqueries                   | `scalar subquery`, `NOT IN`, `subquery in FROM`, `correlated subquery` | 18, 28, 29, 34, 37, 38, 47 | done  |
+| 15  | `union`      | Stacking results             | `UNION ALL`                                               | 36, 39, 41        | done  |
+| 16  | `cte`        | CTEs                         | `CTE`                                                     | 22                | done  |
+| 17  | `windows`    | Window functions: ranking    | `window functions`, `PARTITION BY`, `DENSE_RANK`          | 42, 43            | done  |
+| 18  | `windows-2`  | Window functions: neighbours and totals | `LAG / LEAD`, `running total`, `window frame`  | 33, 35, 40        | done  |
+| 19  | `delete`     | Removing rows                | `DELETE`                                                  | 46                | done  |
 
 Between them the lessons teach every glossary entry once and open all 50 problems. Entries that already
 link to a lesson (`SELECT`, `AS`, `WHERE`, `AND / OR`, `JOIN`, `LEFT JOIN`) keep doing so; each new lesson adds
@@ -220,16 +227,18 @@ How the questions become part of a lesson:
 6. Add `lesson: "<slug>"` to the glossary entries the lesson teaches.
 7. Run `npm run check`.
 
-Adding a lesson in the middle renumbers the files after it (`NN` must run 1, 2, 3...), so build them in the
-order above and the three existing ones keep their numbers.
+Adding a lesson in the middle renumbers the files after it (`NN` must run 1, 2, 3...) and every plan row
+below it, so append where you can.
 
-### Tidy-ups when the next lessons land
+### Left for later
 
-- Lesson 2 lists four practice problems, but two of them need things taught later (`invalid-tweets` needs
-  `LENGTH`, `not-boring-movies` needs `%` and `ORDER BY`). Trim its list to problems 1 and 3, and move the
-  others to lessons 4 and 5.
-- Lesson 3 lists `employee-bonus` (needs `IS NULL`) and `customer-who-visited-but-did-not-make-any-transactions`
-  (needs `GROUP BY` and `COUNT`). Trim it to problems 6 and 7.
+- **Interview questions for lessons 1 to 3.** They were built before this plan, so the alias question, the
+  primary and foreign key question and the LEFT JOIN `WHERE` trap from the table have no lines yet (the
+  AND/OR precedence note is already in lesson 2). Add them as a last section in each.
+- **Recursive CTEs.** Lesson 16 does not cover them: whether the canvas can draw one has not been checked.
+  Try it before promising a task.
+- **Lesson 9's alias example is read-only.** SQLite accepts an alias in `WHERE`, so a task would pass when the
+  point is that standard SQL rejects it. Revisit if the engine ever flags it.
 
 ### Sources
 

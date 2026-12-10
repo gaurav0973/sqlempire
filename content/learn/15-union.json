@@ -1,0 +1,109 @@
+{
+  "id": 15,
+  "slug": "union",
+  "title": "UNION: stacking results",
+  "summary": "Put the rows of one query under the rows of another, with or without repeats.",
+  "stage": "Queries within queries",
+  "intro": [
+    {
+      "title": "Stack two results",
+      "body": "`UNION ALL` puts the second query's rows under the first's. Both need the same number of columns, with compatible types; the names come from the first query.",
+      "example": "SELECT email FROM Customers\nUNION ALL\nSELECT email FROM Suppliers;"
+    },
+    {
+      "title": "UNION removes repeats",
+      "body": "`UNION` also removes duplicate rows, which costs an extra step. `UNION ALL` keeps every row and is the usual choice unless you need that clean-up."
+    },
+    {
+      "title": "Label the source",
+      "body": "Add a constant column to tell the parts apart.",
+      "example": "SELECT email, 'customer' AS kind FROM Customers\nUNION ALL\nSELECT email, 'supplier' FROM Suppliers;"
+    },
+    {
+      "title": "INTERSECT and EXCEPT",
+      "body": "`INTERSECT` keeps rows found in both results. `EXCEPT` keeps rows in the first but not the second: 'in A but not in B'.",
+      "example": "SELECT email FROM Customers\nEXCEPT\nSELECT email FROM Suppliers;"
+    }
+  ],
+  "tables": [
+    {
+      "name": "Customers",
+      "description": "People who buy from us.",
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "email",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [1, "Asha", "asha@x.com"],
+        [2, "Ben", "ben@x.com"],
+        [3, "Chen", "chen@x.com"]
+      ]
+    },
+    {
+      "name": "Suppliers",
+      "description": "Companies we buy from.",
+      "columns": [
+        {
+          "name": "supplier_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "email",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [1, "Dara", "dara@x.com"],
+        [2, "Ben", "ben@x.com"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT email FROM Customers\nUNION ALL\nSELECT email FROM Suppliers;",
+  "tasks": [
+    {
+      "prompt": "Show every `email` of customers and suppliers, keeping repeats.",
+      "hint": "`UNION ALL`",
+      "solution": "SELECT email FROM Customers UNION ALL SELECT email FROM Suppliers",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show each different `email` once.",
+      "hint": "`UNION` removes the repeats.",
+      "solution": "SELECT email FROM Customers UNION SELECT email FROM Suppliers",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show each `email` with a `kind` column: 'customer' or 'supplier'.",
+      "hint": "Add `'customer' AS kind` and `'supplier'` as constants.",
+      "solution": "SELECT email, 'customer' AS kind FROM Customers UNION ALL SELECT email, 'supplier' FROM Suppliers",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the `email`s of customers who are not suppliers.",
+      "hint": "`EXCEPT`",
+      "solution": "SELECT email FROM Customers EXCEPT SELECT email FROM Suppliers",
+      "checkColumnNames": true
+    }
+  ],
+  "practice": [
+    "count-salary-categories",
+    "movie-rating",
+    "friend-requests-ii-who-has-the-most-friends"
+  ]
+}

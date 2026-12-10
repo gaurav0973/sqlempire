@@ -1,0 +1,98 @@
+{
+  "id": 5,
+  "slug": "sorting",
+  "title": "Sorting: DISTINCT, ORDER BY and LIMIT",
+  "summary": "Put rows in order, drop repeats, and keep only the first few.",
+  "stage": "Filter and sort",
+  "intro": [
+    {
+      "title": "ORDER BY sorts",
+      "body": "`ORDER BY col` sorts ascending; add `DESC` for descending. A second column breaks ties.",
+      "example": "SELECT name, salary\nFROM Staff\nORDER BY salary DESC, name;"
+    },
+    {
+      "title": "Where empty values land",
+      "body": "Here, `NULL` sorts first when ascending and last when descending. Other engines differ, so do not rely on it."
+    },
+    {
+      "title": "DISTINCT drops repeats",
+      "body": "`DISTINCT` removes repeated rows. It looks at the whole row, not just the first column: `SELECT DISTINCT team, salary` keeps every different pair.",
+      "example": "SELECT DISTINCT team\nFROM Staff;"
+    },
+    {
+      "title": "LIMIT and OFFSET",
+      "body": "`LIMIT n` keeps the first n rows; `OFFSET k` skips the first k. Without `ORDER BY` the rows come in no promised order, so sort before you limit.",
+      "example": "SELECT name\nFROM Staff\nORDER BY salary DESC, name\nLIMIT 2;"
+    },
+    {
+      "title": "Interview: the Nth highest",
+      "body": "Take the distinct values, sort descending, skip N-1. `DISTINCT` matters: two people can share a salary, and the second row would be a repeat.",
+      "example": "SELECT DISTINCT salary\nFROM Staff\nORDER BY salary DESC\nLIMIT 1 OFFSET 1;"
+    }
+  ],
+  "tables": [
+    {
+      "name": "Staff",
+      "description": "One row per person; salary is empty for someone not yet paid.",
+      "columns": [
+        {
+          "name": "staff_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "team",
+          "type": "TEXT"
+        },
+        {
+          "name": "salary",
+          "type": "INTEGER",
+          "nullable": true
+        }
+      ],
+      "rows": [
+        [1, "Asha", "Red", 50],
+        [2, "Ben", "Red", 70],
+        [3, "Chen", "Blue", 70],
+        [4, "Dara", "Blue", 90],
+        [5, "Eli", "Green", 40],
+        [6, "Fay", "Green", null]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT name, salary\nFROM Staff\nORDER BY salary DESC, name;",
+  "tasks": [
+    {
+      "prompt": "Show each `name` and `salary`, highest salary first, and by `name` when salaries are equal.",
+      "hint": "`ORDER BY salary DESC, name`",
+      "solution": "SELECT name, salary FROM Staff ORDER BY salary DESC, name",
+      "orderMatters": true,
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show each different `team` once, in alphabetical order.",
+      "hint": "`SELECT DISTINCT team`, then `ORDER BY team`.",
+      "solution": "SELECT DISTINCT team FROM Staff ORDER BY team",
+      "orderMatters": true,
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the `name` of the 2 highest paid people. Break ties by `name`.",
+      "hint": "`ORDER BY salary DESC, name LIMIT 2`",
+      "solution": "SELECT name FROM Staff ORDER BY salary DESC, name LIMIT 2",
+      "orderMatters": true,
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the second highest different `salary`, as `salary`.",
+      "hint": "`DISTINCT`, sort descending, then `LIMIT 1 OFFSET 1`.",
+      "solution": "SELECT DISTINCT salary FROM Staff ORDER BY salary DESC LIMIT 1 OFFSET 1",
+      "checkColumnNames": true
+    }
+  ],
+  "practice": ["article-views-i", "not-boring-movies"]
+}

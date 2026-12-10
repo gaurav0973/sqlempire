@@ -1,0 +1,128 @@
+{
+  "id": 14,
+  "slug": "subqueries",
+  "title": "Subqueries: a query inside a query",
+  "summary": "Use one query's result inside another: as a number, as a table, or as a list.",
+  "stage": "Queries within queries",
+  "intro": [
+    {
+      "title": "A scalar subquery is one value",
+      "body": "A subquery is a `SELECT` in brackets. One that returns a single value can be used like a number.",
+      "example": "SELECT name\nFROM Employees\nWHERE salary > (SELECT AVG(salary) FROM Employees);"
+    },
+    {
+      "title": "A subquery in FROM is a table",
+      "body": "A subquery in `FROM` is a temporary table you select from. It needs an alias.",
+      "example": "SELECT dept, avg_salary\nFROM (SELECT dept, AVG(salary) AS avg_salary\n      FROM Employees GROUP BY dept) d\nWHERE avg_salary > 70;"
+    },
+    {
+      "title": "Correlated subqueries",
+      "body": "A subquery that uses a column of the outer row runs once per row: 'the average of this employee's department'.",
+      "example": "SELECT name\nFROM Employees e\nWHERE salary > (SELECT AVG(salary) FROM Employees WHERE dept = e.dept);"
+    },
+    {
+      "title": "The NOT IN trap",
+      "body": "`id NOT IN (list)` returns no rows at all if the list contains a `NULL`. Filter the `NULL` out of the list, or use `NOT EXISTS`, which is safe.",
+      "example": "SELECT name\nFROM Employees\nWHERE emp_id NOT IN (SELECT lead_id FROM Projects\n                     WHERE lead_id IS NOT NULL);"
+    },
+    {
+      "title": "EXISTS or IN?",
+      "body": "`EXISTS (subquery)` is true if the subquery returns any row. Use it for yes or no questions about related rows; use `IN` to compare with a list of values."
+    }
+  ],
+  "tables": [
+    {
+      "name": "Employees",
+      "description": "One row per employee.",
+      "columns": [
+        {
+          "name": "emp_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "dept",
+          "type": "TEXT"
+        },
+        {
+          "name": "salary",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [1, "Asha", "Eng", 100],
+        [2, "Ben", "Eng", 80],
+        [3, "Chen", "Eng", 120],
+        [4, "Dara", "Ops", 60],
+        [5, "Eli", "Ops", 70],
+        [6, "Fay", "Ops", 40]
+      ]
+    },
+    {
+      "name": "Projects",
+      "description": "One row per project; lead_id is empty while a project has no lead.",
+      "columns": [
+        {
+          "name": "project_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "lead_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "references": {
+            "table": "Employees",
+            "column": "emp_id"
+          }
+        }
+      ],
+      "rows": [
+        [1, 1],
+        [2, 3],
+        [3, null]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT name\nFROM Employees\nWHERE salary > (SELECT AVG(salary) FROM Employees);",
+  "tasks": [
+    {
+      "prompt": "Show the `name` of employees who earn more than the average salary of everyone.",
+      "hint": "`WHERE salary > (SELECT AVG(salary) FROM Employees)`",
+      "solution": "SELECT name FROM Employees WHERE salary > (SELECT AVG(salary) FROM Employees)",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show each `dept` whose average salary is above 70. Use a subquery in `FROM`.",
+      "hint": "Build the averages in a subquery, then filter them outside.",
+      "solution": "SELECT dept FROM (SELECT dept, AVG(salary) AS avg_salary FROM Employees GROUP BY dept) d WHERE avg_salary > 70",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the `name` of employees who earn more than the average of their own department.",
+      "hint": "A correlated subquery: `WHERE dept = e.dept` inside.",
+      "solution": "SELECT name FROM Employees e WHERE salary > (SELECT AVG(salary) FROM Employees WHERE dept = e.dept)",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the `name` of employees who lead no project. One project has no lead: watch out.",
+      "hint": "`NOT EXISTS (SELECT 1 FROM Projects p WHERE p.lead_id = e.emp_id)` is safe with `NULL`.",
+      "solution": "SELECT name FROM Employees e WHERE NOT EXISTS (SELECT 1 FROM Projects p WHERE p.lead_id = e.emp_id)",
+      "checkColumnNames": true
+    }
+  ],
+  "practice": [
+    "employees-whose-manager-left-the-company",
+    "second-highest-salary",
+    "percentage-of-users-attended-a-contest",
+    "product-sales-analysis-iii",
+    "biggest-single-number",
+    "customers-who-bought-all-products",
+    "product-price-at-a-given-date",
+    "exchange-seats"
+  ]
+}

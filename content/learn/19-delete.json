@@ -1,0 +1,74 @@
+{
+  "id": 19,
+  "slug": "delete",
+  "title": "DELETE: removing rows",
+  "summary": "Remove the rows that match a test, and keep one of each when there are duplicates.",
+  "stage": "Windows and changes",
+  "kind": "mutation",
+  "checkQuery": "SELECT id, email FROM Emails ORDER BY id",
+  "intro": [
+    {
+      "title": "DELETE removes rows",
+      "body": "`DELETE FROM table WHERE test` removes the rows where the test is true. Without a `WHERE` it removes every row. Here, your statement runs on a copy and the result is the table afterwards.",
+      "example": "DELETE FROM Emails\nWHERE email IS NULL;"
+    },
+    {
+      "title": "Look before you delete",
+      "body": "Write the same `WHERE` as a `SELECT` first and read the rows it returns. Only when they are the rows you mean to remove, swap `SELECT *` for `DELETE`."
+    },
+    {
+      "title": "DELETE, TRUNCATE, DROP",
+      "body": "`DELETE` removes chosen rows. `TRUNCATE` empties a whole table fast (SQLite has no `TRUNCATE`). `DROP` removes the table itself. Whether a `TRUNCATE` can be undone depends on the engine."
+    },
+    {
+      "title": "Keep one of each",
+      "body": "To remove duplicates, say which row to keep: the smallest `id` for each `email`. Delete every row that is not one of those.",
+      "example": "DELETE FROM Emails\nWHERE id NOT IN (\n  SELECT MIN(id) FROM Emails GROUP BY email\n);"
+    }
+  ],
+  "tables": [
+    {
+      "name": "Emails",
+      "description": "One row per email entry; the same email can appear more than once.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "email",
+          "type": "TEXT",
+          "nullable": true
+        }
+      ],
+      "rows": [
+        [1, "a@x.com"],
+        [2, "b@x.com"],
+        [3, "a@x.com"],
+        [4, null],
+        [5, "b@x.com"],
+        [6, "c@x.com"]
+      ]
+    }
+  ],
+  "starterQuery": "DELETE FROM Emails\nWHERE email IS NULL;",
+  "tasks": [
+    {
+      "prompt": "Delete the rows that have no `email`.",
+      "hint": "`DELETE FROM Emails WHERE email IS NULL`",
+      "solution": "DELETE FROM Emails WHERE email IS NULL"
+    },
+    {
+      "prompt": "Delete the rows whose `email` is 'c@x.com'.",
+      "hint": "`DELETE FROM Emails WHERE email = 'c@x.com'`",
+      "solution": "DELETE FROM Emails WHERE email = 'c@x.com'"
+    },
+    {
+      "prompt": "Delete the duplicate emails, keeping the row with the smallest `id` for each `email`.",
+      "hint": "Keep `SELECT MIN(id) FROM Emails GROUP BY email`, and delete every other row with `NOT IN`.",
+      "solution": "DELETE FROM Emails WHERE id NOT IN (SELECT MIN(id) FROM Emails GROUP BY email)"
+    }
+  ],
+  "practice": ["delete-duplicate-emails"]
+}

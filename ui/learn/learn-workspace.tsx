@@ -41,7 +41,8 @@ export function LearnWorkspace({
     () => ({
       slug: `learn:${lesson.slug}`,
       tables: lesson.tables,
-      kind: "query",
+      kind: lesson.kind,
+      checkQuery: lesson.checkQuery,
       solutions: lesson.tasks.map((t) => t.solution),
       orderMatters: false,
       checkColumnNames: true,

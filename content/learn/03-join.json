@@ -3,6 +3,7 @@
   "slug": "join",
   "title": "JOIN: using two tables together",
   "summary": "Glue rows from two tables together where a shared column matches.",
+  "stage": "Basics",
   "intro": [
     {
       "title": "Facts split across tables",
@@ -107,10 +108,5 @@
       "checkColumnNames": true
     }
   ],
-  "practice": [
-    "product-sales-analysis-i",
-    "replace-employee-id-with-the-unique-identifier",
-    "employee-bonus",
-    "customer-who-visited-but-did-not-make-any-transactions"
-  ]
+  "practice": ["product-sales-analysis-i", "replace-employee-id-with-the-unique-identifier"]
 }

@@ -179,5 +179,11 @@ export function getLesson(slug: string): Lesson | undefined {
 }
 
 export function getLessonSummaries(): LessonSummary[] {
-  return loadLessons().map(({ id, slug, title, summary }) => ({ id, slug, title, summary }));
+  return loadLessons().map(({ id, slug, title, summary, stage }) => ({
+    id,
+    slug,
+    title,
+    summary,
+    stage,
+  }));
 }

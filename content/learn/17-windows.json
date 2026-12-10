@@ -1,0 +1,124 @@
+{
+  "id": 17,
+  "slug": "windows",
+  "title": "Window functions: ranking",
+  "summary": "Rank rows inside each group without collapsing them, and keep the top few.",
+  "stage": "Windows and changes",
+  "intro": [
+    {
+      "title": "A window keeps the rows",
+      "body": "A window function computes a value across related rows but keeps every row. `OVER (...)` says which rows; `PARTITION BY dept` restarts the count for each department.",
+      "example": "SELECT name, dept, salary,\n  ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC) AS pos\nFROM Staff;"
+    },
+    {
+      "title": "Three ranks, ties differ",
+      "body": "On the values 100, 90, 90, 80: `ROW_NUMBER` gives 1, 2, 3, 4. `RANK` gives 1, 2, 2, 4 (it skips). `DENSE_RANK` gives 1, 2, 2, 3 (no gap)."
+    },
+    {
+      "title": "Top N per group",
+      "body": "A window function cannot be used in `WHERE`. Rank in a CTE, then filter in the outer query.",
+      "example": "WITH ranked AS (\n  SELECT name, dept,\n    DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS r\n  FROM Staff\n)\nSELECT name, dept\nFROM ranked\nWHERE r <= 2;"
+    },
+    {
+      "title": "Latest row per key",
+      "body": "`ROW_NUMBER() OVER (PARTITION BY customer ORDER BY day DESC)` numbers each customer's orders newest first. Keep number 1 for the latest."
+    },
+    {
+      "title": "What the canvas shows",
+      "body": "The canvas shows each window function's result, but not the set of rows it was computed from."
+    }
+  ],
+  "tables": [
+    {
+      "name": "Staff",
+      "description": "One row per person.",
+      "columns": [
+        {
+          "name": "staff_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "dept",
+          "type": "TEXT"
+        },
+        {
+          "name": "salary",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [1, "Asha", "Eng", 100],
+        [2, "Ben", "Eng", 100],
+        [3, "Chen", "Eng", 80],
+        [4, "Dara", "Ops", 90],
+        [5, "Eli", "Ops", 70],
+        [6, "Fay", "Ops", 60],
+        [7, "Gus", "Ops", 60]
+      ]
+    },
+    {
+      "name": "Orders",
+      "description": "One row per order.",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "customer",
+          "type": "TEXT"
+        },
+        {
+          "name": "day",
+          "type": "DATE"
+        },
+        {
+          "name": "amount",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        [1, "Asha", "2026-05-01", 50],
+        [2, "Asha", "2026-05-03", 30],
+        [3, "Ben", "2026-05-02", 20],
+        [4, "Chen", "2026-05-01", 90],
+        [5, "Chen", "2026-05-04", 15],
+        [6, "Ben", "2026-05-05", 60]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT name, dept, salary,\n  ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC) AS pos\nFROM Staff;",
+  "tasks": [
+    {
+      "prompt": "Show `name`, `dept` and `salary`, with `r` as the `RANK()` of the salary inside each department, highest first.",
+      "hint": "`RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS r`",
+      "solution": "SELECT name, dept, salary, RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS r FROM Staff",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the `name` and `dept` of the people in the top 2 salaries of each department. Equal salaries share a place (use `DENSE_RANK`).",
+      "hint": "Rank in a CTE, then `WHERE r <= 2`.",
+      "solution": "WITH ranked AS (SELECT name, dept, DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS r FROM Staff) SELECT name, dept FROM ranked WHERE r <= 2",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show each customer's latest order: `customer` and `order_id`.",
+      "hint": "`ROW_NUMBER() OVER (PARTITION BY customer ORDER BY day DESC)`, keep 1.",
+      "solution": "WITH numbered AS (SELECT customer, order_id, ROW_NUMBER() OVER (PARTITION BY customer ORDER BY day DESC) AS n FROM Orders) SELECT customer, order_id FROM numbered WHERE n = 1",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Rank customers by their total spend, biggest first, with equal totals sharing a place: show `customer` and `place`.",
+      "hint": "`RANK() OVER (ORDER BY SUM(amount) DESC) AS place`, with `GROUP BY customer`.",
+      "solution": "SELECT customer, RANK() OVER (ORDER BY SUM(amount) DESC) AS place FROM Orders GROUP BY customer",
+      "checkColumnNames": true
+    }
+  ],
+  "practice": ["investments-in-2016", "department-top-three-salaries"]
+}

@@ -1,0 +1,118 @@
+{
+  "id": 18,
+  "slug": "windows-2",
+  "title": "Window functions: totals and neighbours",
+  "summary": "Running totals, moving averages, and looking at the row before or after.",
+  "stage": "Windows and changes",
+  "intro": [
+    {
+      "title": "A running total",
+      "body": "`SUM(revenue) OVER (ORDER BY month)` adds up from the first row to this one. Every row's total includes itself.",
+      "example": "SELECT month, revenue,\n  SUM(revenue) OVER (ORDER BY month) AS total\nFROM Monthly;"
+    },
+    {
+      "title": "Frames",
+      "body": "A frame limits the rows a window sees. `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` is this row and the two before it: a moving window.",
+      "example": "SELECT month,\n  AVG(revenue) OVER (ORDER BY month\n    ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS avg3\nFROM Monthly;"
+    },
+    {
+      "title": "LAG and LEAD",
+      "body": "`LAG(x)` reads the previous row's value, `LEAD(x)` the next one. The first row has no previous, so `LAG` gives `NULL` there."
+    },
+    {
+      "title": "Interview: month-over-month growth",
+      "body": "Growth is `(this - previous) * 100.0 / previous`. If a month can be 0, guard the division with `NULLIF(previous, 0)` so it gives `NULL`, not an error.",
+      "example": "SELECT month,\n  ROUND((revenue - LAG(revenue) OVER (ORDER BY month)) * 100.0\n    / LAG(revenue) OVER (ORDER BY month), 1) AS growth\nFROM Monthly;"
+    },
+    {
+      "title": "Interview: days in a row",
+      "body": "'Who logged in three days running?' With `LAG(day, 1)` and `LAG(day, 2)` per person, check that the gaps are one day each. Heavy: a stretch task."
+    }
+  ],
+  "tables": [
+    {
+      "name": "Monthly",
+      "description": "Revenue per month.",
+      "columns": [
+        {
+          "name": "month",
+          "type": "TEXT",
+          "pk": true
+        },
+        {
+          "name": "revenue",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        ["2026-01", 100],
+        ["2026-02", 120],
+        ["2026-03", 90],
+        ["2026-04", 150]
+      ]
+    },
+    {
+      "name": "Logins",
+      "description": "One row per login day.",
+      "columns": [
+        {
+          "name": "login_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "day",
+          "type": "DATE"
+        }
+      ],
+      "rows": [
+        [1, "Asha", "2026-05-01"],
+        [2, "Asha", "2026-05-02"],
+        [3, "Asha", "2026-05-03"],
+        [4, "Ben", "2026-05-01"],
+        [5, "Ben", "2026-05-03"],
+        [6, "Ben", "2026-05-04"],
+        [7, "Chen", "2026-05-02"],
+        [8, "Chen", "2026-05-03"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT month, revenue,\n  SUM(revenue) OVER (ORDER BY month) AS total\nFROM Monthly;",
+  "tasks": [
+    {
+      "prompt": "Show `month`, `revenue` and a running total of revenue as `total`, in month order.",
+      "hint": "`SUM(revenue) OVER (ORDER BY month) AS total`",
+      "solution": "SELECT month, revenue, SUM(revenue) OVER (ORDER BY month) AS total FROM Monthly",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show each `month` with the previous month's revenue as `previous`.",
+      "hint": "`LAG(revenue) OVER (ORDER BY month) AS previous`",
+      "solution": "SELECT month, LAG(revenue) OVER (ORDER BY month) AS previous FROM Monthly",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show each `month` with its growth over the previous month in percent, rounded to 1 decimal, as `growth`. The first month is `NULL`.",
+      "hint": "`ROUND((revenue - LAG(revenue) OVER (ORDER BY month)) * 100.0 / LAG(revenue) OVER (ORDER BY month), 1)`",
+      "solution": "SELECT month, ROUND((revenue - LAG(revenue) OVER (ORDER BY month)) * 100.0 / LAG(revenue) OVER (ORDER BY month), 1) AS growth FROM Monthly",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show each `month` with the average revenue of that month and the two before it, rounded to 1 decimal, as `avg3`.",
+      "hint": "`AVG(revenue) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)`",
+      "solution": "SELECT month, ROUND(AVG(revenue) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS avg3 FROM Monthly",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Stretch: show the `name` of people who logged in on three days in a row.",
+      "hint": "Per person, `LAG(day, 1)` and `LAG(day, 2)`; each gap must be 1 day (use `JULIANDAY`).",
+      "solution": "WITH g AS (SELECT name, day, LAG(day, 1) OVER (PARTITION BY name ORDER BY day) AS d1, LAG(day, 2) OVER (PARTITION BY name ORDER BY day) AS d2 FROM Logins) SELECT DISTINCT name FROM g WHERE JULIANDAY(day) - JULIANDAY(d1) = 1 AND JULIANDAY(d1) - JULIANDAY(d2) = 1",
+      "checkColumnNames": true
+    }
+  ],
+  "practice": ["consecutive-numbers", "last-person-to-fit-in-the-bus", "restaurant-growth"]
+}

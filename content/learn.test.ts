@@ -8,7 +8,27 @@ import { getLessonSummaries, loadLessons } from "./loader";
 describe("lessons", () => {
   it("load, in order, with summaries", () => {
     const lessons = loadLessons();
-    expect(lessons.map((l) => l.slug)).toEqual(["select", "where", "join"]);
+    expect(lessons.map((l) => l.slug)).toEqual([
+      "select",
+      "where",
+      "join",
+      "filtering",
+      "sorting",
+      "aggregates",
+      "group-by",
+      "having",
+      "order-of-execution",
+      "case",
+      "joins-more",
+      "dates",
+      "strings",
+      "subqueries",
+      "union",
+      "cte",
+      "windows",
+      "windows-2",
+      "delete",
+    ]);
     expect(getLessonSummaries()).toHaveLength(lessons.length);
   });
 
@@ -16,7 +36,13 @@ describe("lessons", () => {
     it(`${lesson.slug}: starter draws and every task has a working solution`, async () => {
       const SQL = await initSqlJs();
       const inputs = tableShapes(lesson.tables);
-      const session = new LevelSession(SQL, lesson.tables, { kind: "query" });
+      const session = new LevelSession(
+        SQL,
+        lesson.tables,
+        lesson.kind === "mutation"
+          ? { kind: "mutation", checkQuery: lesson.checkQuery! }
+          : { kind: "query" },
+      );
       try {
         for (const sql of [lesson.starterQuery, ...lesson.tasks.map((t) => t.solution)]) {
           const out = session.visualize(sql);

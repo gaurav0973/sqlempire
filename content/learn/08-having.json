@@ -1,0 +1,85 @@
+{
+  "id": 8,
+  "slug": "having",
+  "title": "HAVING: filtering the groups",
+  "summary": "Keep only the groups that pass a test on their aggregate, like 'more than one row'.",
+  "stage": "Summarise",
+  "intro": [
+    {
+      "title": "Filter groups, not rows",
+      "body": "`WHERE` filters rows before grouping. `HAVING` filters groups after, so it can test an aggregate like `COUNT(*)`.",
+      "example": "SELECT email, COUNT(*)\nFROM Signups\nGROUP BY email\nHAVING COUNT(*) > 1;"
+    },
+    {
+      "title": "WHERE cannot count",
+      "body": "`WHERE COUNT(*) > 1` is an error ('misuse of aggregate'): when `WHERE` runs there are no groups yet. The order-of-execution lesson explains the whole sequence."
+    },
+    {
+      "title": "Row tests belong in WHERE",
+      "body": "A test on a plain column, like `source = 'web'`, goes in `WHERE`: it throws rows away before the engine groups them. Keep `HAVING` for aggregates.",
+      "example": "SELECT email, COUNT(*)\nFROM Signups\nWHERE source = 'web'\nGROUP BY email\nHAVING COUNT(*) >= 2;"
+    },
+    {
+      "title": "Interview: find the duplicates",
+      "body": "Group by the column that should be unique and keep groups with `HAVING COUNT(*) > 1`. First decide what a duplicate is: here, the same `email`."
+    }
+  ],
+  "tables": [
+    {
+      "name": "Signups",
+      "description": "One row per sign-up; the same email can sign up more than once.",
+      "columns": [
+        {
+          "name": "signup_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "email",
+          "type": "TEXT"
+        },
+        {
+          "name": "source",
+          "type": "TEXT"
+        }
+      ],
+      "rows": [
+        [1, "a@x.com", "web"],
+        [2, "b@x.com", "app"],
+        [3, "a@x.com", "app"],
+        [4, "c@x.com", "web"],
+        [5, "b@x.com", "web"],
+        [6, "a@x.com", "web"],
+        [7, "d@x.com", "app"]
+      ]
+    }
+  ],
+  "starterQuery": "SELECT email, COUNT(*)\nFROM Signups\nGROUP BY email\nHAVING COUNT(*) > 1;",
+  "tasks": [
+    {
+      "prompt": "Show the `email`s that appear more than once.",
+      "hint": "`GROUP BY email HAVING COUNT(*) > 1`",
+      "solution": "SELECT email FROM Signups GROUP BY email HAVING COUNT(*) > 1",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show each repeated `email` with how many times it appears, as `times`.",
+      "hint": "Add `COUNT(*) AS times` to the select list.",
+      "solution": "SELECT email, COUNT(*) AS times FROM Signups GROUP BY email HAVING COUNT(*) > 1",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the `email`s with at least 2 sign-ups whose `source` is 'web'.",
+      "hint": "Filter rows with `WHERE source = 'web'`, then `HAVING COUNT(*) >= 2`.",
+      "solution": "SELECT email FROM Signups WHERE source = 'web' GROUP BY email HAVING COUNT(*) >= 2",
+      "checkColumnNames": true
+    },
+    {
+      "prompt": "Show the `source` values that have exactly 3 sign-ups.",
+      "hint": "`GROUP BY source HAVING COUNT(*) = 3`",
+      "solution": "SELECT source FROM Signups GROUP BY source HAVING COUNT(*) = 3",
+      "checkColumnNames": true
+    }
+  ],
+  "practice": ["classes-with-at-least-5-students", "list-the-products-ordered-in-a-period"]
+}
