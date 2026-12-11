@@ -3,7 +3,15 @@ import { useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { useAuth, useClerk, useUser } from "@clerk/nextjs";
 import { lessonTopic, SECTIONS, type LessonSummary, type ProblemSummary } from "@/content/schema";
-import { activeDaysIn, currentStreak, dayTotal, localDay, longestStreak } from "@/lib/streak";
+import {
+  activeDaysIn,
+  currentStreak,
+  dayTotal,
+  localDay,
+  longestStreak,
+  recentDays,
+  addDays,
+} from "@/lib/streak";
 import { isLessonDone, nextStep, solvedCount } from "@/store/rules";
 import { useHydrateProgress, useProgress } from "@/store/use-progress";
 import { buttonClass } from "../button-class";
@@ -23,6 +31,28 @@ const useToday = () =>
   );
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** "Today", "Yesterday", or a short date, for the recent list. */
+function dayName(day: string, today: string) {
+  if (day === today) return "Today";
+  if (day === addDays(today, -1)) return "Yesterday";
+  return new Date(`${day}T12:00:00`).toLocaleDateString("en", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+}
+
+/** What a day's counts say, in words: "2 submissions, 1 solve". */
+function dayWords(a: { attempts: number; solves: number; tasks: number }) {
+  return [
+    a.attempts ? plural(a.attempts, "submission") : "",
+    a.solves ? plural(a.solves, "solve") : "",
+    a.tasks ? plural(a.tasks, "lesson task") : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
 
 function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
@@ -66,6 +96,8 @@ export function ProfileView({
   const best = ready ? longestStreak(state.activity) : 0;
   const active = ready ? activeDaysIn(state.activity, today, 365) : 0;
   const actions = Object.values(state.activity).reduce((n, a) => n + dayTotal(a), 0);
+  const todayCount = ready ? dayTotal(state.activity[today]) : 0;
+  const recent = ready ? recentDays(state.activity, today) : [];
 
   const step = nextStep(lessons, taskCounts, slugs, state);
   const next =
@@ -84,12 +116,24 @@ export function ProfileView({
   return (
     <div className="mx-auto w-full max-w-6xl p-6 sm:p-12">
       <header className="flex flex-wrap items-center gap-4">
-        <span
-          aria-hidden="true"
-          className="font-montserrat border-card-edge flex size-14 shrink-0 items-center justify-center rounded-full border text-xl font-medium"
-        >
-          {name.slice(0, 1).toUpperCase()}
-        </span>
+        {user?.hasImage ? (
+          // Clerk serves the photo from its own host; a plain img avoids allow-listing it for next/image.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={user.imageUrl}
+            alt=""
+            width={56}
+            height={56}
+            className="border-card-edge size-14 shrink-0 rounded-full border object-cover"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="font-montserrat border-card-edge flex size-14 shrink-0 items-center justify-center rounded-full border text-xl font-medium"
+          >
+            {name.slice(0, 1).toUpperCase()}
+          </span>
+        )}
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-2xl font-medium sm:text-3xl">{name}</h1>
           <p className="text-ink-muted text-sm" aria-live="polite">
@@ -111,7 +155,40 @@ export function ProfileView({
         </p>
       ) : null}
 
-      <section aria-label="Streak" className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <section
+        aria-label="Today"
+        className="card-chai mt-8 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+      >
+        <div className="min-w-0">
+          <p className="text-ink-muted text-xs">Today</p>
+          <h2 className="font-montserrat mt-1 text-2xl font-medium tracking-tight sm:text-3xl">
+            {!ready
+              ? "Loading"
+              : todayCount > 0
+                ? streak > 1
+                  ? `Day ${streak} of your streak`
+                  : "You are on the board today"
+                : streak > 0
+                  ? `Keep your ${plural(streak, "day")} streak alive`
+                  : "Start your streak today"}
+          </h2>
+          <p className="text-ink-muted mt-1 text-sm">
+            {!ready
+              ? ""
+              : todayCount > 0
+                ? `${plural(todayCount, "action")} so far. Come back tomorrow to keep it going.`
+                : "One lesson task or one submitted query is enough to light up today."}
+          </p>
+        </div>
+        <Link
+          href={next.href}
+          className={`${buttonClass("solid")} shrink-0 self-start sm:self-center`}
+        >
+          {next.label} <ArrowUpRight size={16} className="-ml-1" />
+        </Link>
+      </section>
+
+      <section aria-label="Streak" className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat
           label="Current streak"
           value={ready ? plural(streak, "day") : "-"}
@@ -148,6 +225,19 @@ export function ProfileView({
           <p className="text-ink-muted mt-3 text-sm">
             Nothing yet. Finish a lesson task or submit a query, and today lights up.
           </p>
+        ) : null}
+        {recent.length > 0 ? (
+          <div className="border-border mt-4 border-t pt-4">
+            <h3 className="text-sm font-medium">Recent days</h3>
+            <ul className="mt-2 flex flex-col gap-1.5">
+              {recent.map((r) => (
+                <li key={r.day} className="flex items-baseline justify-between gap-3 text-sm">
+                  <span>{dayName(r.day, today!)}</span>
+                  <span className="text-ink-muted text-right text-xs">{dayWords(r.activity)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : null}
       </section>
 
@@ -235,11 +325,6 @@ export function ProfileView({
               );
             })}
           </ul>
-          <div className="mt-auto pt-5">
-            <Link href={next.href} className={buttonClass("solid")}>
-              {next.label} <ArrowUpRight size={16} className="-ml-1" />
-            </Link>
-          </div>
         </section>
       </div>
     </div>

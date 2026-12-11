@@ -7,6 +7,7 @@ import {
   localDay,
   longestStreak,
   monthLabels,
+  recentDays,
   type Activity,
 } from "./streak";
 
@@ -86,5 +87,29 @@ describe("heatmap", () => {
     const labels = monthLabels(heatmap({}, today, 53)).filter(Boolean);
     expect(labels).toHaveLength(new Set(labels).size + (labels[0] === labels.at(-1) ? 1 : 0));
     expect(labels.at(-1)).toBe("Dec");
+  });
+});
+
+describe("recentDays", () => {
+  it("lists active days newest first and skips empty ones", () => {
+    const act = days("2026-03-10", "2026-03-08", "2026-03-01");
+    expect(recentDays(act, "2026-03-10").map((r) => r.day)).toEqual([
+      "2026-03-10",
+      "2026-03-08",
+      "2026-03-01",
+    ]);
+  });
+
+  it("respects the limit and the look-back window", () => {
+    const act = days("2026-03-10", "2026-03-09", "2026-03-08", "2026-01-01");
+    expect(recentDays(act, "2026-03-10", 2).map((r) => r.day)).toEqual([
+      "2026-03-10",
+      "2026-03-09",
+    ]);
+    expect(recentDays(act, "2026-03-10", 10, 30).some((r) => r.day === "2026-01-01")).toBe(false);
+  });
+
+  it("is empty when nothing happened", () => {
+    expect(recentDays({}, "2026-03-10")).toEqual([]);
   });
 });

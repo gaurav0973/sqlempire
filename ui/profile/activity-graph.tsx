@@ -37,7 +37,8 @@ export function ActivityGraph({
   weeks?: number;
 }) {
   const columns = heatmap(activity, today, weeks);
-  const months = monthLabels(columns);
+  // A label in the last few columns would run past the edge and make the card scroll sideways.
+  const months = monthLabels(columns).map((m, i) => (i >= weeks - 3 ? null : m));
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = scroller.current;
@@ -51,13 +52,13 @@ export function ActivityGraph({
         <div
           role="img"
           aria-label={`${total} actions in the last year. Each square is a day; darker means more.`}
-          className="inline-grid min-w-max grid-cols-[auto_1fr] gap-x-2"
+          className="grid min-w-[700px] grid-cols-[auto_minmax(0,1fr)] gap-x-2"
         >
           <span aria-hidden="true" />
           <div
             aria-hidden="true"
             className="text-ink-muted grid h-4 text-[10px]"
-            style={{ gridTemplateColumns: `repeat(${weeks}, 12px)`, columnGap: 3 }}
+            style={{ gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))`, columnGap: 3 }}
           >
             {months.map((m, i) => (
               <span key={i} className="overflow-visible whitespace-nowrap">
@@ -67,8 +68,8 @@ export function ActivityGraph({
           </div>
           <div
             aria-hidden="true"
-            className="text-ink-muted grid text-[10px] leading-[12px]"
-            style={{ gridTemplateRows: "repeat(7, 12px)", rowGap: 3 }}
+            className="text-ink-muted grid items-center text-[10px] leading-none"
+            style={{ gridTemplateRows: "repeat(7, minmax(0, 1fr))", rowGap: 3 }}
           >
             {WEEKDAYS.map((d, i) => (
               <span key={i}>{d}</span>
@@ -77,8 +78,8 @@ export function ActivityGraph({
           <div
             className="grid grid-flow-col"
             style={{
-              gridTemplateRows: "repeat(7, 12px)",
-              gridAutoColumns: "12px",
+              gridTemplateRows: "repeat(7, auto)",
+              gridAutoColumns: "minmax(0, 1fr)",
               gap: 3,
             }}
           >
@@ -91,10 +92,10 @@ export function ActivityGraph({
                     title={describe(cell)}
                     data-day={cell.day}
                     data-level={cell.level}
-                    className={`size-3 rounded-[3px] ${LEVEL_CLASS[cell.level]}`}
+                    className={`aspect-square rounded-[3px] ${LEVEL_CLASS[cell.level]}`}
                   />
                 ) : (
-                  <span key={`future-${i}`} className="size-3" />
+                  <span key={`future-${i}`} className="aspect-square" />
                 ),
               )}
           </div>
