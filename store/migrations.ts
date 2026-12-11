@@ -19,6 +19,8 @@ const migrations: Record<number, (data: AnyRecord) => AnyRecord> = {
   2: (d) => ({ ...emptyProgress(), version: 3, settings: { speed: speedOf(d) } }),
   // v4 adds lesson progress, which used to live in its own localStorage key.
   3: (d) => ({ ...d, version: 4, lessons: {} }),
+  // v5 adds the day-by-day activity behind streaks and the profile graph.
+  4: (d) => ({ ...d, version: 5, activity: {} }),
 };
 
 /** Bring any stored blob up to the current version, repairing what can be repaired. */
@@ -54,6 +56,7 @@ function sanitize(d: AnyRecord): ProgressState {
     version: PROGRESS_VERSION,
     problems,
     lessons: cleanLessons(d.lessons),
+    activity: cleanActivity(d.activity),
     settings: { speed: Math.max(0.25, Math.min(4, speedOf(d))) },
   };
 }
@@ -66,6 +69,21 @@ export function cleanLessons(raw: unknown): ProgressState["lessons"] {
     if (!/^[a-z0-9-]+$/.test(k) || !Array.isArray(v)) continue;
     const tasks = [...new Set(v.filter((n): n is number => Number.isInteger(n) && n >= 0))];
     if (tasks.length) out[k] = tasks.sort((a, b) => a - b);
+  }
+  return out;
+}
+
+const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
+const count = (x: unknown) => Math.max(0, Math.min(100_000, Math.floor(num(x, 0))));
+
+/** Keep only well-formed days with whole, non-negative counts; drop days with nothing in them. */
+export function cleanActivity(raw: unknown): ProgressState["activity"] {
+  const out: ProgressState["activity"] = {};
+  if (!isObj(raw)) return out;
+  for (const [day, v] of Object.entries(raw)) {
+    if (!DAY_KEY.test(day) || !isObj(v)) continue;
+    const a = { attempts: count(v.attempts), solves: count(v.solves), tasks: count(v.tasks) };
+    if (a.attempts + a.solves + a.tasks > 0) out[day] = a;
   }
   return out;
 }

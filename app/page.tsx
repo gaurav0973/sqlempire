@@ -93,7 +93,7 @@ export default function Home() {
           />
         </Reveal>
       </div>
-      <SiteFooter lessons={lessons} firstProblem={problems[0]} />
+      <SiteFooter />
     </div>
   );
 }

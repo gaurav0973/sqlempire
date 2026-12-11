@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Show, SignInButton, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Logo } from "./logo";
 import { ThemeSwitcher } from "./chai/theme-switcher";
 import { ProgressStatus } from "./progress-status";
 
@@ -33,9 +34,10 @@ export function SiteHeader({ total }: { total: number }) {
       >
         <Link
           href="/"
-          className="font-onest shrink-0 text-base font-medium tracking-tight whitespace-nowrap sm:text-xl"
+          className="font-onest flex shrink-0 items-center gap-2 text-base font-medium tracking-tight whitespace-nowrap sm:text-xl"
           aria-label="SQL Empire home"
         >
+          <Logo className="size-6 shrink-0 sm:size-7" />
           SQL Empire
         </Link>
         {LINKS.map((l) => (
@@ -61,6 +63,13 @@ export function SiteHeader({ total }: { total: number }) {
             </SignInButton>
           </Show>
           <Show when="signed-in">
+            <Link
+              href="/profile"
+              aria-current={path === "/profile" ? "page" : undefined}
+              className={`hover:text-brand px-2 py-1 text-[13px] transition-colors duration-200 sm:text-sm ${path === "/profile" ? "text-foreground" : "text-ink-muted"}`}
+            >
+              Profile
+            </Link>
             <UserButton />
           </Show>
           <ThemeSwitcher className="size-8 sm:size-9" />

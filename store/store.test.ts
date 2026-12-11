@@ -229,3 +229,32 @@ describe("nextStep", () => {
     expect(go({ lessons: all, problems: { p1: solved, p2: solved } })).toEqual({ kind: "start" });
   });
 });
+
+describe("daily activity", () => {
+  it("migrates a version 4 blob by adding an empty activity map", () => {
+    const old = {
+      version: 4,
+      problems: { a: { solved: true, attempts: 1, hintsUsed: 0 } },
+      lessons: { x: [0] },
+      settings: { speed: 2 },
+    };
+    const m = migrate(old);
+    expect(m.version).toBe(PROGRESS_VERSION);
+    expect(m.activity).toEqual({});
+    expect(m.problems.a!.solved).toBe(true);
+    expect(m.settings.speed).toBe(2);
+  });
+
+  it("repairs bad activity entries", () => {
+    const m = migrate({
+      ...emptyProgress(),
+      activity: {
+        "2026-12-01": { attempts: 2, solves: -5, tasks: 1.9 },
+        "not-a-day": { attempts: 1, solves: 0, tasks: 0 },
+        "2026-12-02": { attempts: 0, solves: 0, tasks: 0 },
+        "2026-12-03": "nope",
+      },
+    });
+    expect(m.activity).toEqual({ "2026-12-01": { attempts: 2, solves: 0, tasks: 1 } });
+  });
+});

@@ -2,6 +2,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata, Viewport } from "next";
 import { getSummaries } from "@/content/loader";
 import { SITE } from "@/lib/site";
+import { ProgressSync } from "@/ui/progress-sync";
 import { ThemeProvider, ThemeScript } from "@/ui/chai/theme-provider";
 import { RouteFooter } from "@/ui/route-footer";
 import { SiteHeader } from "@/ui/site-header";
@@ -47,7 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeScript />
       </head>
       <body className="flex min-h-full flex-col">
-        <ClerkProvider>
+        <ClerkProvider appearance={{ options: { logoImageUrl: "/icon.svg" } }}>
           <ThemeProvider>
             <a href="#main" className="skip-link">
               Skip to content
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <RouteFooter />
           </ThemeProvider>
           <Analytics />
+          <ProgressSync />
         </ClerkProvider>
       </body>
     </html>

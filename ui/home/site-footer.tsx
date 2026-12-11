@@ -1,55 +1,39 @@
-import { lessonTopic, type LessonSummary, type ProblemSummary } from "@/content/schema";
-import { Footer } from "../chai/blocks/landing";
+import Link from "next/link";
 
-/**
- * The footer: the wordmark, then links to the lessons, the problems and the source plan. The homepage
- * passes the lessons and the first problem for a fuller list; the list pages (see route-footer.tsx)
- * leave them out.
- */
-export function SiteFooter({
-  lessons,
-  firstProblem,
-}: {
-  lessons?: LessonSummary[];
-  firstProblem?: ProblemSummary;
-}) {
+const LINKS = [
+  { label: "Learn", href: "/learn" },
+  { label: "Practice", href: "/problems" },
+  { label: "Interview", href: "/interview" },
+  { label: "Theory", href: "/theory" },
+] as const;
+
+/** One slim line: the name and tagline, the main links, and the source of the problem list. */
+export function SiteFooter() {
   return (
-    <Footer
-      logo={<span className="font-onest text-xl font-medium tracking-tight">SQL Empire</span>}
-      tagline="Visual SQL practice, from the first query"
-      sections={[
-        {
-          title: "Learn",
-          links: [
-            { label: "All lessons", href: "/learn" },
-            ...(lessons ?? []).map((l) => ({
-              label: lessonTopic(l),
-              href: `/learn/${l.slug}`,
-            })),
-          ],
-        },
-        {
-          title: "Practice",
-          links: [
-            { label: "All problems", href: "/problems" },
-            { label: "Interview questions", href: "/interview" },
-            { label: "Theory questions", href: "/theory" },
-            ...(firstProblem
-              ? [{ label: "First problem", href: `/problems/${firstProblem.slug}` }]
-              : []),
-          ],
-        },
-        {
-          title: "Source",
-          links: [
-            {
-              label: "Top SQL 50 on LeetCode",
-              href: "https://leetcode.com/studyplan/top-sql-50/",
-              external: true,
-            },
-          ],
-        },
-      ]}
-    />
+    <footer className="border-border text-ink-muted mt-auto border-t">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-4 text-xs sm:px-12">
+        <p>
+          <span className="font-onest text-foreground text-sm font-medium tracking-tight">
+            SQL Empire
+          </span>
+          <span className="ml-2 hidden sm:inline">Visual SQL practice, from the first query</span>
+        </p>
+        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          {LINKS.map((l) => (
+            <Link key={l.href} href={l.href} className="hover:text-brand transition-colors">
+              {l.label}
+            </Link>
+          ))}
+          <a
+            href="https://leetcode.com/studyplan/top-sql-50/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-brand transition-colors"
+          >
+            Top SQL 50 on LeetCode<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </nav>
+      </div>
+    </footer>
   );
 }

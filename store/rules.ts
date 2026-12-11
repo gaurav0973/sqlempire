@@ -42,6 +42,16 @@ export function withTaskDone(
     : { ...lessons, [lesson]: [...have, task].sort((a, b) => a - b) };
 }
 
+/** The activity map after one more thing happened on `day`. */
+export function bumpActivity(
+  activity: ProgressState["activity"],
+  day: string,
+  kind: keyof ProgressState["activity"][string],
+): ProgressState["activity"] {
+  const prev = activity[day] ?? { attempts: 0, solves: 0, tasks: 0 };
+  return { ...activity, [day]: { ...prev, [kind]: prev[kind] + 1 } };
+}
+
 /** A lesson is finished when every one of its tasks has been passed. */
 export const isLessonDone = (lessons: ProgressState["lessons"], slug: string, tasks: number) =>
   (lessons[slug]?.length ?? 0) >= tasks;

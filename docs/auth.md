@@ -1,29 +1,39 @@
-# Authentication with Clerk (planned)
+# Authentication with Clerk
 
-Not built. The plan for sign-in, and the seam it needs.
+Sign-in is Clerk. The site requires it: everything except the home page and the sign-in pages is for signed-in
+learners only.
 
-## Prerequisites
+## Who can see what
 
-- A server runtime: Clerk's middleware and server helpers cannot run on a static export (the reason is
-  recorded once in [database.md](./database.md#why-it-needs-a-server-runtime)).
-- Clerk and its origins in the Content-Security-Policy. The headers are not written yet ([deployment.md](./deployment.md#not-set-up-yet)): do that first.
+| Route | Signed out |
+| --- | --- |
+| `/`, `/sign-in`, `/sign-up`, `/robots.txt`, `/sitemap.xml` | Open |
+| Every other page (`/learn`, `/problems`, `/interview`, `/theory` and their pages) | Sent to `/sign-in`, then brought back |
+| `/api/*` | `401` JSON |
 
-## The plan
+The rule is in `proxy.ts` (one list of public routes; everything else is protected). To open a new public
+page, add it to that list. The API handlers check the session again, so a mistake in the list does not expose data.
 
-- **One identity module** answers "who is the current user, if any". It has a signed-out adapter (today's
-  behaviour) and a Clerk adapter, so the rest of the app never imports Clerk.
-- **A third state.** The header, home actions and workspaces handle three states: loading, signed out, signed
-  in. Today they know only "hydrated or not".
-- **The site stays usable signed out.** Learning and practising need no account. Signing in adds saved
-  progress across devices ([database.md](./database.md)) and, later, paid content ([payments.md](./payments.md)).
-- Wire the provider once, in `app/layout.tsx`, beside the theme provider.
+The signed-in learner's own page is `/profile` (streak, a year of activity, progress). It is not indexed.
 
-## Open choices
+## Consequences to know
 
-- Which sign-in methods to enable (decide in the Clerk dashboard, not in code).
-- Whether any page requires sign-in. The recommendation is none at first.
+- Lesson and problem pages are no longer visible to search engines or link previews, because they sit behind
+  sign-in. The home page is the only indexable page.
+- Clerk cannot run in a static export, so the site is a Next.js server build ([deployment.md](./deployment.md)).
+- The progress stores still work signed out (on the home page), and sign-in merges that progress into the
+  account ([database.md](./database.md)).
+
+## Setup
+
+- Keys: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` in `.env.local`, written by `clerk init`.
+  Only the publishable key is public. The development keys are for local work only.
+- Production: a separate Clerk production instance with its own keys and a domain you own, the DNS records
+  Clerk lists, your own Google and GitHub OAuth apps, and the production keys in the host's environment
+  variables for the Production environment only. Redeploy after setting them.
+- Sign-in methods are chosen in the Clerk dashboard, not in code.
 
 ## Rules
 
-- Keys go in environment variables, never in the repo. Only the publishable key is public.
-- Tests use the signed-out adapter and a fake identity, never Clerk.
+- Keys go in environment variables, never in the repo.
+- Tests do not use Clerk: the sync store takes a fake API, and the merge rules are pure.
