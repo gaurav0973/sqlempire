@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emptyProgress } from "@/store/types";
-import { badgesFor, statsFor, withSaved, type ProblemInfo } from "./gamify";
+import { badgesFor, nextBadge, statsFor, withSaved, type ProblemInfo } from "./gamify";
 
 const problems: ProblemInfo[] = [
   { slug: "a", difficulty: "easy", section: "s1" },
@@ -60,5 +60,29 @@ describe("withSaved", () => {
       earnedAt: "2026-12-01T10:00:00.000Z",
     });
     expect(badges.find((b) => b.id === "ten")!.earned).toBe(false);
+  });
+});
+
+describe("nextBadge", () => {
+  it("picks the locked badge with the highest share done", () => {
+    const e = statsFor(problems, ["l1"], [2], emptyProgress(), "2026-03-03");
+    expect(nextBadge(badgesFor({ ...e, solved: 8 }))?.id).toBe("ten");
+  });
+  it("is undefined when every badge is earned", () => {
+    const all = badgesFor({
+      solved: 50,
+      hard: 1,
+      noHint: 10,
+      sectionsCleared: 7,
+      sections: 7,
+      lessonsDone: 19,
+      lessons: 19,
+      tasks: 99,
+      bestStreak: 40,
+      activeDays: 40,
+      attempts: 500,
+      actions: 500,
+    });
+    expect(nextBadge(all)).toBeUndefined();
   });
 });

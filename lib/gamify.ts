@@ -125,3 +125,13 @@ export function withSaved(badges: Badge[], saved: ReadonlyMap<string, string>): 
     return at ? { ...b, earned: true, value: b.max, earnedAt: at } : b;
   });
 }
+
+/** The locked badge you are closest to, for a "next badge" nudge; undefined when everything is earned. */
+export function nextBadge(badges: Badge[]): Badge | undefined {
+  return badges
+    .filter((b) => !b.earned)
+    .reduce<Badge | undefined>(
+      (best, b) => (!best || b.value / b.max > best.value / best.max ? b : best),
+      undefined,
+    );
+}

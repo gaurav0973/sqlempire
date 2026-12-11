@@ -137,3 +137,12 @@ export function recentDays(
   }
   return out;
 }
+
+/** Total actions (submissions, solves, lesson tasks) in the last `days` days, counting today. */
+export function actionsIn(activity: Activity, today: string, days: number): number {
+  const from = addDays(today, -(days - 1));
+  return Object.entries(activity).reduce(
+    (n, [day, a]) => (day >= from && day <= today ? n + dayTotal(a) : n),
+    0,
+  );
+}

@@ -52,7 +52,7 @@ export function ActivityGraph({
         <div
           role="img"
           aria-label={`${total} actions in the last year. Each square is a day; darker means more.`}
-          className="grid min-w-[700px] grid-cols-[auto_minmax(0,1fr)] gap-x-2"
+          className="grid min-w-[600px] grid-cols-[auto_minmax(0,1fr)] gap-x-2"
         >
           <span aria-hidden="true" />
           <div

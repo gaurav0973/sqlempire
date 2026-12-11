@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  actionsIn,
   activeDaysIn,
   addDays,
   currentStreak,
@@ -111,5 +112,21 @@ describe("recentDays", () => {
 
   it("is empty when nothing happened", () => {
     expect(recentDays({}, "2026-03-10")).toEqual([]);
+  });
+});
+
+describe("actionsIn", () => {
+  it("adds up the days inside the window only", () => {
+    const act: Activity = {
+      "2026-03-10": a(2),
+      "2026-03-08": a(3),
+      "2026-03-01": a(10),
+    };
+    expect(actionsIn(act, "2026-03-10", 3)).toBe(5);
+    expect(actionsIn(act, "2026-03-10", 10)).toBe(15);
+    expect(actionsIn({}, "2026-03-10", 365)).toBe(0);
+  });
+  it("ignores days after today", () => {
+    expect(actionsIn({ "2026-03-12": a(4) }, "2026-03-10", 365)).toBe(0);
   });
 });

@@ -4,16 +4,20 @@
 
 ## What it shows
 
-- **Badges** (`badges.tsx`): 16 of them, earned ones in the cream highlight and the rest locked with how
-  close they are (for example 3 / 10).
+Laid out like a LeetCode profile: a card on the left and the details on the right.
 
-- Their name and a "Manage account" button (Clerk's account dialog).
-- **Current streak, longest streak, active days in the last year, and total actions.**
-- **A year of activity:** one square per day, one column per week (Sunday on top), newest on the right, in
-  four strengths of the cream highlight (never orange, see [design.md](./design.md)). Hover a square for the
-  day and its count. On a narrow screen it starts scrolled to today.
-- Problems solved, by difficulty and by section; lessons complete; and a Continue button that follows the
-  same "where next" rule as the home page.
+- **Left card** (`profile-sidebar.tsx`): photo, name, the main Continue button, "Manage account" (Clerk's
+  dialog), a few numbers (problems solved, lessons complete, badges, current and longest streak), and a
+  progress bar for each of the seven sections. It stays in view on a wide screen.
+- **Solved problems** (`solved-card.tsx`): a ring with the count in the middle, and Easy, Medium and Hard
+  beside it.
+- **Badges card:** how many are earned, the latest few, and the badge you are closest to.
+- **A year of activity:** "N actions in the past year", with total active days, max streak and current
+  streak on the right. One square per day, one column per week (Sunday on top), newest on the right, in four
+  strengths of the cream highlight (never orange, see [design.md](./design.md)). Hover a square for the day
+  and its count.
+- **Tabs** (`profile-tabs.tsx`): Recent solves (newest first, with "5 minutes ago", `lib/time.ts`), Lessons
+  (done or n/m) and Badges (all 16, with the date each was earned).
 - A notice when syncing with the account has failed (`degradedReason`), and "Syncing with your account" until
   the account's progress has loaded.
 
