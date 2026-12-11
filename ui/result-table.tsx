@@ -16,6 +16,7 @@ export function ResultTable({
   truncated,
   caption,
   maxHeight = 420,
+  fill = false,
   rowClass,
   testId,
 }: {
@@ -24,6 +25,8 @@ export function ResultTable({
   truncated?: boolean;
   caption?: string;
   maxHeight?: number;
+  /** Fill the space the parent gives (one scroll area) instead of stopping at `maxHeight`. */
+  fill?: boolean;
   rowClass?: (i: number) => string;
   testId?: string;
 }) {
@@ -39,11 +42,11 @@ export function ResultTable({
   const padBottom = items.length ? v.getTotalSize() - items[items.length - 1]!.end : 0;
 
   return (
-    <div className="flex min-h-0 flex-col gap-1.5" data-testid={testId}>
+    <div className={`flex min-h-0 flex-col gap-1.5 ${fill ? "flex-1" : ""}`} data-testid={testId}>
       <div
         ref={parent}
-        className="border-line bg-surface overflow-auto rounded-lg border"
-        style={{ maxHeight }}
+        className={`border-line bg-surface overflow-auto rounded-lg border ${fill ? "min-h-0 flex-1" : ""}`}
+        style={fill ? undefined : { maxHeight }}
         tabIndex={0}
         role="region"
         aria-label={caption ?? "Query result"}

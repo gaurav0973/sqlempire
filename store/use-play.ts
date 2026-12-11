@@ -8,8 +8,6 @@ import type { FriendlyError, ResultSet, SchemaInfo, Verdict } from "@/engine/typ
 import type { Range, Viz } from "@/visualizer/types";
 import type { PlaySink } from "./sinks";
 
-export type OutputTab = "results" | "feedback";
-
 /**
  * What the store needs from a problem. A Learn lesson supplies the same shape, so one store drives both.
  * `slug` only identifies the page in the store, and the `sink` decides what happens to the results
@@ -34,7 +32,6 @@ interface PlayState {
   /** The last run silently matched the expected answer. */
   looksRight: boolean;
   lint: string[];
-  tab: OutputTab;
   highlight: Range | null;
   /** Set right after a correct submission; `first` is true on the first solve. */
   solved: { first: boolean } | null;
@@ -45,7 +42,6 @@ interface PlayState {
 
   init: (problem: Playable, sql: string) => void;
   setSql: (sql: string) => void;
-  setTab: (t: OutputTab) => void;
   setHighlight: (r: Range | null) => void;
   run: (problem: Playable) => Promise<void>;
   /** Re-draw the visualization for the current SQL without checking it. Keeps the last good picture. */
@@ -78,7 +74,6 @@ export const usePlay = create<PlayState>((set, get) => ({
   verdict: null,
   looksRight: false,
   lint: [],
-  tab: "results",
   highlight: null,
   solved: null,
   runId: 0,
@@ -104,7 +99,6 @@ export const usePlay = create<PlayState>((set, get) => ({
       verdict: null,
       looksRight: false,
       lint: [],
-      tab: "results",
       highlight: null,
       solved: null,
       previewNote: null,
@@ -114,7 +108,6 @@ export const usePlay = create<PlayState>((set, get) => ({
     set({ sql, looksRight: false });
     get().saveQuery?.(sql);
   },
-  setTab: (tab) => set({ tab }),
   setHighlight: (highlight) => set({ highlight }),
 
   async preview() {
@@ -154,7 +147,6 @@ export const usePlay = create<PlayState>((set, get) => ({
       final: out.final,
       viz: out.viz,
       ms: Math.round(performance.now() - t0),
-      tab: "results",
       runId: get().runId + 1,
     });
     // Silent check (doesn't count as an attempt) so we can nudge the learner to submit.
@@ -169,7 +161,7 @@ export const usePlay = create<PlayState>((set, get) => ({
     const out = await getEngine().check(sql, spec(problem));
     if (!out.ok) {
       problem.sink?.submitted({ error: true, pass: false });
-      set({ busy: null, error: out.error, verdict: null, tab: "feedback" });
+      set({ busy: null, error: out.error, verdict: null });
       return;
     }
     const solved = problem.sink?.submitted({ error: false, pass: out.verdict.pass }) ?? null;
@@ -177,7 +169,6 @@ export const usePlay = create<PlayState>((set, get) => ({
       busy: null,
       verdict: out.verdict,
       final: out.run,
-      tab: "feedback",
       solved,
       looksRight: out.verdict.pass,
     });

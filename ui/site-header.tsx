@@ -10,8 +10,8 @@ import { ProgressStatus } from "./progress-status";
 const LINKS = [
   { href: "/learn", label: "Learn" },
   { href: "/problems", label: "Practice" },
-  { href: "/interview", label: "Interview" },
   { href: "/theory", label: "Theory" },
+  { href: "/interview", label: "Catches" },
 ];
 
 /** Sticky and transparent; it blurs only once the page has scrolled. */

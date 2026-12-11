@@ -1,8 +1,8 @@
-# Interview questions
+# Catches (the interview questions)
 
 The SQL questions interviewers ask, one set per lesson, with a short answer each. They live in two places,
-both reading one file: the Interview page (`/interview`, the third tab, after Learn and Practice) lists all of
-them, and each lesson's Learn tab ends with its own.
+both reading one file: the Catches page (route `/interview`, the last tab, after Learn, Practice and Theory)
+lists all of them, and each lesson's Learn tab ends with its own.
 
 The theory questions (keys, transactions, indexes) are separate: see [theory.md](./theory.md).
 

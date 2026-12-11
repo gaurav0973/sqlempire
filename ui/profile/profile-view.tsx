@@ -12,6 +12,7 @@ import {
   recentDays,
   addDays,
 } from "@/lib/streak";
+import { badgesFor, statsFor } from "@/lib/gamify";
 import { isLessonDone, nextStep, solvedCount } from "@/store/rules";
 import { useHydrateProgress, useProgress } from "@/store/use-progress";
 import { buttonClass } from "../button-class";
@@ -19,6 +20,7 @@ import { Level } from "../chai/ui/level";
 import { Progress } from "../chai/ui/progress";
 import { ArrowUpRight } from "../icons";
 import { ActivityGraph } from "./activity-graph";
+import { Badges } from "./badges";
 
 const levelName = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
 
@@ -98,6 +100,16 @@ export function ProfileView({
   const actions = Object.values(state.activity).reduce((n, a) => n + dayTotal(a), 0);
   const todayCount = ready ? dayTotal(state.activity[today]) : 0;
   const recent = ready ? recentDays(state.activity, today) : [];
+
+  const stats = ready
+    ? statsFor(
+        problems,
+        lessons.map((l) => l.slug),
+        taskCounts,
+        state,
+        today,
+      )
+    : null;
 
   const step = nextStep(lessons, taskCounts, slugs, state);
   const next =
@@ -240,6 +252,12 @@ export function ProfileView({
           </div>
         ) : null}
       </section>
+
+      {stats ? (
+        <div className="mt-6">
+          <Badges badges={badgesFor(stats)} />
+        </div>
+      ) : null}
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         <section aria-labelledby="problems-h" className="card-chai p-4 sm:p-5">

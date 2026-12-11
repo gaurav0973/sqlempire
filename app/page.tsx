@@ -1,6 +1,4 @@
-import Link from "next/link";
 import demo from "@/content/generated/demo.json";
-import { DEMO_GLOSS } from "@/content/home";
 import {
   getLessonSummaries,
   getProblem,
@@ -17,7 +15,7 @@ import { Backdrop } from "@/ui/chai/backdrop";
 import { AnimatedBadge } from "@/ui/chai/blocks/animated-badge";
 import { CtaPanel, StatStrip } from "@/ui/chai/blocks/landing";
 import { HomeActions } from "@/ui/home/home-actions";
-import { Faq, HowItWorks, PracticeSections, WhatsInside } from "@/ui/home/home-sections";
+import { Faq, HowItWorks, WhatsInside } from "@/ui/home/home-sections";
 import { LandingDemo } from "@/ui/home/landing-demo";
 import { SiteFooter } from "@/ui/home/site-footer";
 import { Reveal } from "@/ui/reveal";
@@ -50,22 +48,7 @@ export default function Home() {
         </section>
 
         <section className="mt-10 sm:mt-14" aria-label={`A real run: ${demo.title}`}>
-          <LandingDemo
-            sql={demo.sql}
-            flow={demoFlow}
-            title={`Problem ${demoProblem.id} · ${demo.title}`}
-            href={`/problems/${demo.slug}`}
-          />
-          <p className="text-ink-muted mt-3 text-sm">
-            {DEMO_GLOSS}{" "}
-            <Link
-              href="/learn/join"
-              className="hover:text-foreground text-foreground underline underline-offset-4 transition-colors"
-            >
-              Joins start in lesson 3
-            </Link>
-            .
-          </p>
+          <LandingDemo sql={demo.sql} flow={demoFlow} />
         </section>
 
         <Reveal className="mt-14 sm:mt-20">
@@ -76,7 +59,7 @@ export default function Home() {
               { value: String(lessons.length), label: "lessons, from SELECT to DELETE" },
               {
                 value: String(loadTheory().length + loadInterview().length),
-                label: "interview and theory questions",
+                label: "theory questions and catches",
               },
             ]}
           />
@@ -87,9 +70,6 @@ export default function Home() {
         </Reveal>
         <Reveal className="mt-20 sm:mt-28">
           <WhatsInside />
-        </Reveal>
-        <Reveal className="mt-20 sm:mt-28">
-          <PracticeSections problems={problems} />
         </Reveal>
         <Reveal className="mt-20 sm:mt-28">
           <Faq />

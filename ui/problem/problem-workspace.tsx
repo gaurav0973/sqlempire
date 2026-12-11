@@ -81,6 +81,8 @@ export function ProblemWorkspace({
                 solved={!!progress?.solved}
                 hintsRevealed={hintsRevealed}
                 concepts={concepts}
+                next={nav.next}
+                attempts={progress?.attempts ?? 0}
                 onRevealHint={() => revealHint(problem.slug, hintsRevealed + 1)}
               />
             </div>
@@ -100,12 +102,11 @@ export function ProblemWorkspace({
             check={{
               run: submit,
               label: "Submit",
-              verb: "submit",
               busy: busy === "check",
               testId: "submit",
             }}
           >
-            <ProblemOutput problem={problem} next={nav.next} attempts={progress?.attempts ?? 0} />
+            <ProblemOutput problem={problem} />
           </EditorPane>
         ),
       }}

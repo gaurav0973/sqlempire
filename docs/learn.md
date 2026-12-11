@@ -13,7 +13,7 @@ The left panel has two tabs:
 
 The editor's check action is "Check task N" instead of a problem's Submit. The Learn tab ends with the
 lesson's interview questions ([interview.md](./interview.md)) and then a "Where next" card: the lesson's
-`practice` problems and the next lesson. The last lesson points to the Interview and Theory pages instead.
+`practice` problems and the next lesson. The last lesson points to the Theory and Catches pages instead.
 On a phone, where the canvas sits below the lesson text, a "Jump to the canvas" link at the top of the panel
 scrolls to it. The header's "solved" counter is hidden on lesson pages, since lessons never move it.
 

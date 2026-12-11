@@ -1,14 +1,22 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { leetcodeUrl, SECTIONS, type Concept, type Problem } from "@/content/schema";
+import {
+  leetcodeUrl,
+  SECTIONS,
+  type Concept,
+  type Problem,
+  type ProblemSummary,
+} from "@/content/schema";
 import { CodeBlock, InlineCode, Prose } from "../code-text";
 import { Level } from "../chai/ui/level";
+import { usePlay } from "@/store/use-play";
 import { Badge, Button, TabPanel, Tabs } from "../primitives";
 import { ArrowUpRight, Bulb, Check, Lock } from "../icons";
+import { ProblemFeedback } from "./problem-feedback";
 import { TablesPanel } from "./tables-panel";
 
-type Tab = "problem" | "tables" | "hints" | "concepts";
+type Tab = "problem" | "tables" | "hints" | "concepts" | "feedback";
 
 const levelName = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
 
@@ -18,6 +26,8 @@ export function ProblemPanel({
   hintsRevealed,
   onRevealHint,
   concepts,
+  next,
+  attempts,
 }: {
   problem: Problem;
   /** The glossary entries this problem uses, shown in the Concepts tab. */
@@ -25,8 +35,19 @@ export function ProblemPanel({
   solved: boolean;
   hintsRevealed: number;
   onRevealHint: () => void;
+  /** The problem after this one, offered once this one is solved. */
+  next?: ProblemSummary;
+  attempts: number;
 }) {
-  const [tab, setTab] = useState<Tab>("problem");
+  const [picked, setTab] = useState<Tab>("problem");
+  // A Feedback tab appears when a submission has a verdict, and opens by itself each time one arrives.
+  const verdict = usePlay((s) => s.verdict);
+  const [seen, setSeen] = useState(verdict);
+  if (verdict !== seen) {
+    setSeen(verdict);
+    if (verdict) setTab("feedback");
+  }
+  const tab: Tab = picked === "feedback" && !verdict ? "problem" : picked;
   const section = SECTIONS.find((s) => s.id === problem.section)!;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -61,6 +82,15 @@ export function ProblemPanel({
         className="border-border mt-3 border-b px-2"
         tabs={[
           { id: "problem", label: "Problem" },
+          ...(verdict
+            ? [
+                {
+                  id: "feedback" as const,
+                  label: "Feedback",
+                  badge: verdict.pass ? <Check size={11} /> : undefined,
+                },
+              ]
+            : []),
           {
             id: "tables",
             label: "Tables",
@@ -128,6 +158,14 @@ export function ProblemPanel({
               .
             </p>
           )}
+        </TabPanel>
+        <TabPanel
+          idPrefix="brief"
+          id="feedback"
+          active={tab === "feedback"}
+          className="outline-none"
+        >
+          <ProblemFeedback next={next} attempts={attempts} />
         </TabPanel>
         <TabPanel idPrefix="brief" id="tables" active={tab === "tables"} className="outline-none">
           <TablesPanel tables={problem.tables} />

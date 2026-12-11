@@ -25,19 +25,19 @@ export function InterviewList({
   const [filter, setFilter] = useState<Filter>("all");
   const shown = questions.filter((q) => filter === "all" || q.kind === filter);
   return (
-    <div className="mx-auto w-full max-w-4xl p-6 sm:p-12">
-      <div className="space-y-3">
-        <h1 className="text-2xl font-medium sm:text-center sm:text-3xl">Interview questions</h1>
-        <p className="mx-auto max-w-3xl text-base text-neutral-700 sm:text-center sm:text-lg dark:text-neutral-400">
-          What interviewers ask about each topic, with the short answer.{" "}
-          <span className="highlight">Practise any of them in its lesson</span>, on the canvas.
+    <div className="mx-auto w-full max-w-4xl p-6 sm:px-12 sm:pt-6 sm:pb-12">
+      <div className="space-y-1.5">
+        <h1 className="text-2xl font-medium sm:text-center sm:text-3xl">Catches</h1>
+        <p className="mx-auto max-w-3xl text-sm text-neutral-700 sm:text-center sm:text-base dark:text-neutral-400">
+          The questions interviewers use to catch you out.{" "}
+          <span className="highlight">Practise any in its lesson</span>.
         </p>
         <PageExplainer page="interview" />
       </div>
       <div
         role="group"
         aria-label="Show"
-        className="mt-8 flex flex-wrap items-center gap-2 sm:justify-center"
+        className="mt-4 flex flex-wrap items-center gap-2 sm:justify-center"
       >
         {FILTERS.map((f) => (
           <Button
@@ -54,7 +54,7 @@ export function InterviewList({
           {shown.length} {shown.length === 1 ? "question" : "questions"}
         </span>
       </div>
-      <div className="mt-8 space-y-8">
+      <div className="mt-5 space-y-8">
         {lessons.map((l) => {
           const list = shown.filter((q) => q.lesson === l.slug);
           if (list.length === 0) return null;

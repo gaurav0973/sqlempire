@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { emptyProgress } from "@/store/types";
+import { badgesFor, statsFor, type ProblemInfo } from "./gamify";
+
+const problems: ProblemInfo[] = [
+  { slug: "a", difficulty: "easy", section: "s1" },
+  { slug: "b", difficulty: "medium", section: "s1" },
+  { slug: "c", difficulty: "hard", section: "s2" },
+];
+const solved = (hintsUsed = 0) => ({ solved: true, attempts: 1, hintsUsed });
+const day = (n = 1) => ({ attempts: n, solves: 0, tasks: 0 });
+
+describe("statsFor and badges", () => {
+  const state = {
+    ...emptyProgress(),
+    problems: { a: solved(0), b: solved(0), c: solved(3) },
+    lessons: { l1: [0, 1] },
+    activity: { "2026-03-01": day(2), "2026-03-02": day(1), "2026-03-03": day(1) },
+  };
+  const s = statsFor(problems, ["l1"], [2], state, "2026-03-03");
+
+  it("counts solves, hard solves, hint-free solves and cleared sections", () => {
+    expect(s).toMatchObject({ solved: 3, hard: 1, noHint: 2, sectionsCleared: 2, sections: 2 });
+  });
+  it("counts lessons and streaks", () => {
+    expect(s).toMatchObject({
+      lessonsDone: 1,
+      tasks: 2,
+      bestStreak: 3,
+      activeDays: 3,
+      attempts: 6,
+    });
+  });
+  it("earns the badges its numbers reach and shows progress on the rest", () => {
+    const b = Object.fromEntries(badgesFor(s).map((x) => [x.id, x]));
+    expect(b["first-solve"]!.earned).toBe(true);
+    expect(b["hard"]!.earned).toBe(true);
+    expect(b["sweep"]!.earned).toBe(true);
+    expect(b["streak3"]!.earned).toBe(true);
+    expect(b["streak7"]).toMatchObject({ earned: false, value: 3, max: 7 });
+    expect(b["ten"]).toMatchObject({ earned: false, value: 3, max: 10 });
+  });
+  it("earns nothing from an empty start", () => {
+    const e = statsFor(problems, ["l1"], [2], emptyProgress(), "2026-03-03");
+    expect(badgesFor(e).some((x) => x.earned)).toBe(false);
+  });
+});

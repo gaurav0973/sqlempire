@@ -3,8 +3,8 @@ import Link from "next/link";
 const LINKS = [
   { label: "Learn", href: "/learn" },
   { label: "Practice", href: "/problems" },
-  { label: "Interview", href: "/interview" },
   { label: "Theory", href: "/theory" },
+  { label: "Catches", href: "/interview" },
 ] as const;
 
 /** One slim line: the name and tagline, the main links, and the source of the problem list. */

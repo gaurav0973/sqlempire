@@ -64,9 +64,6 @@ export const FEATURES: readonly HomeFeature[] = [
 ];
 
 /** A line under the demo for a visitor who has not met a join yet. */
-export const DEMO_GLOSS =
-  "This is a join, run one clause at a time. You do not need to know it yet.";
-
 /** Questions, answered once. */
 export const FAQ: readonly { q: string; a: string }[] = [
   {

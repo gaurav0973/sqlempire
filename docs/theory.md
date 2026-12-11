@@ -1,13 +1,12 @@
 # Theory questions
 
 The theory questions interviewers ask besides writing queries. They are live on the Theory page (`/theory`, the
-fourth tab after Learn, Practice and Interview) and stored once in `content/theory.json`. The query questions
+third tab after Learn and Practice) and stored once in `content/theory.json`. The query questions
 are in [interview.md](./interview.md).
 
 ## The page and the file
 
 - Questions sit under topics (`THEORY_TOPICS`), each opening to a short answer and, sometimes, an example.
-  A row of topic links jumps to a group.
 - `content/theory.json`: an array in topic order, each with `id` (from 1), `topic` (a slug from `THEORY_TOPICS`
   in `content/schema.ts`), `question`, `answer` (up to 400 characters) and an optional `example`.
 - The loader and `content/theory.test.ts` check that ids run in order, topics follow the topic list, every topic
@@ -24,7 +23,7 @@ are in [interview.md](./interview.md).
   sources disagree the answer says so.
 - Engine differences matter more here than in query questions. The site runs SQLite, which cannot show
   isolation levels, locks or replication, so these topics are read-only (no canvas).
-- `DELETE` against `TRUNCATE` against `DROP` is answered once, on the Interview page ([interview.md](./interview.md)),
+- `DELETE` against `TRUNCATE` against `DROP` is answered once, on the Catches page ([interview.md](./interview.md)),
   where the engine caveat is recorded.
 
 ## Care notes per topic

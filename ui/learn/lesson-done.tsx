@@ -6,7 +6,7 @@ import { ArrowUpRight } from "../icons";
 /**
  * The end of a lesson: problems to practise on, then the next step. It closes the Learn tab for
  * everyone, and replaces the heading with "Lesson complete" once every task is passed. The last
- * lesson has no next one, so it points to the Interview and Theory pages.
+ * lesson has no next one, so it points to the Theory and Catches pages.
  */
 export function LessonDone({
   practice,
@@ -56,15 +56,15 @@ export function LessonDone({
       ) : (
         <>
           <p className="text-ink-muted text-xs">
-            That was the last lesson. Rehearse the questions interviewers ask, or read the theory
-            behind them.
+            That was the last lesson. Read the theory behind it, or rehearse the catches
+            interviewers use.
           </p>
           <div className="flex flex-wrap gap-2">
-            <ButtonLink href="/interview" variant="soft" size="sm">
-              Interview questions <ArrowUpRight size={14} />
-            </ButtonLink>
-            <ButtonLink href="/theory" variant="outline" size="sm">
+            <ButtonLink href="/theory" variant="soft" size="sm">
               Theory questions <ArrowUpRight size={14} />
+            </ButtonLink>
+            <ButtonLink href="/interview" variant="outline" size="sm">
+              Catches <ArrowUpRight size={14} />
             </ButtonLink>
           </div>
         </>

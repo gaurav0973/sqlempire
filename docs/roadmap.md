@@ -19,7 +19,7 @@
     removed; the docs split into one file per feature.
 
 14. **Learn track completed:** every lesson, from SELECT to DELETE ([learn.md](./learn.md)).
-15. **Interview page:** `/interview`, a third tab beside Learn and Practice ([interview.md](./interview.md)).
+15. **Catches page** (first called Interview): route `/interview`, shown last in the nav after Theory ([interview.md](./interview.md)).
 16. **Theory page:** `/theory`, the fourth tab ([theory.md](./theory.md)).
 17. **Architecture review, first round:** one Progress module for problems and lessons ([progress.md](./progress.md)),
     one check flow through play sinks ([workspace.md](./workspace.md)), the "where next" rule as a tested

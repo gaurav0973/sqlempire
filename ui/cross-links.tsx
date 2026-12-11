@@ -7,15 +7,15 @@ type Page = "learn" | "practice" | "interview" | "theory";
 const PAGES: Record<Page, { href: string; name: string; blurb: string }> = {
   learn: { href: "/learn", name: "Learn", blurb: "Short lessons, one idea each." },
   practice: { href: "/problems", name: "Practice", blurb: "LeetCode's Top SQL 50, on the canvas." },
-  interview: {
-    href: "/interview",
-    name: "Interview",
-    blurb: "Query questions, each tied to a lesson.",
-  },
   theory: {
     href: "/theory",
     name: "Theory",
     blurb: "Keys, ACID, indexes and scaling, with no queries.",
+  },
+  interview: {
+    href: "/interview",
+    name: "Catches",
+    blurb: "The query questions interviewers ask, each tied to a lesson.",
   },
 };
 
@@ -24,7 +24,7 @@ const linkClass = "hover:text-brand text-foreground underline underline-offset-4
 /** One line under a page title that says how this page differs from its neighbours. */
 export function PageExplainer({ page }: { page: "practice" | "interview" | "theory" }) {
   return (
-    <p className="text-ink-muted mx-auto max-w-3xl text-sm sm:text-center">
+    <p className="text-ink-muted mx-auto max-w-3xl text-xs sm:text-center sm:text-sm">
       {page === "practice" ? (
         <>
           Not sure where to start? Each section links to the lesson that teaches it. For questions
@@ -50,7 +50,7 @@ export function PageExplainer({ page }: { page: "practice" | "interview" | "theo
         <>
           These are not queries. For query questions, see{" "}
           <Link href="/interview" className={linkClass}>
-            Interview
+            Catches
           </Link>
           ; to solve problems, go to{" "}
           <Link href="/problems" className={linkClass}>

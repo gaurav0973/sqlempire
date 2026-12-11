@@ -1,6 +1,4 @@
-import Link from "next/link";
 import { FAQ, FEATURES, STEPS } from "@/content/home";
-import { SECTIONS, type ProblemSummary } from "@/content/schema";
 import { FeatureBento, SectionHead } from "../chai/blocks/landing";
 import { ChevronDown } from "../icons";
 
@@ -33,54 +31,9 @@ export function WhatsInside() {
     <section aria-labelledby="inside">
       <SectionHead id="inside" title="What's inside">
         Built around <span className="highlight">seeing the query</span>, with nothing in the way:
-        no XP, no streaks, no paywall.
+        no paywall, no clutter.
       </SectionHead>
       <FeatureBento features={FEATURES} />
-    </section>
-  );
-}
-
-/** One card per practice section, linking to its first problem, and one to the full list. */
-export function PracticeSections({ problems }: { problems: ProblemSummary[] }) {
-  return (
-    <section aria-labelledby="sections">
-      <SectionHead id="sections" title="Seven sections of practice">
-        Every problem is open. Take them in order, or{" "}
-        <span className="highlight">jump to a topic</span>.
-      </SectionHead>
-      <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {SECTIONS.map((s) => {
-          const list = problems.filter((p) => p.section === s.id);
-          return (
-            <Link
-              key={s.id}
-              href={`/problems/${list[0]!.slug}`}
-              className="card-chai group flex flex-col p-4 sm:opacity-90 sm:hover:opacity-100"
-            >
-              <span className="text-ink-muted text-xs tabular-nums">
-                {list[0]!.id} to {list[list.length - 1]!.id}
-              </span>
-              <span className="font-montserrat group-hover:text-brand mt-1 text-base font-semibold">
-                {s.name}
-              </span>
-              <span className="mt-1 text-xs leading-relaxed text-gray-600 dark:text-gray-400">
-                {s.topics}
-              </span>
-            </Link>
-          );
-        })}
-        <Link
-          href="/problems"
-          className="card-chai group flex flex-col justify-center p-4 sm:opacity-90 sm:hover:opacity-100"
-        >
-          <span className="font-montserrat group-hover:text-brand text-base font-semibold">
-            The full list
-          </span>
-          <span className="mt-1 text-xs text-gray-600 dark:text-gray-400">
-            With what you&apos;ve solved
-          </span>
-        </Link>
-      </div>
     </section>
   );
 }

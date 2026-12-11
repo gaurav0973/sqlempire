@@ -34,7 +34,12 @@ names, never quoted ones, because the SQLite dialect's backtick quoting made nam
 accepts. Ctrl/Cmd+Enter runs and replays; adding Shift submits (or checks a lesson task). Reset puts the
 starter query back.
 
-Under the toolbar a problem shows a Result tab and a Feedback tab ([engine.md](./engine.md#checking-an-answer)).
+Run, Submit (or the task check) and Reset are in a bar at the top of the editor panel; the shortcuts are not
+printed on the page. Under the editor a problem shows the Result of the last run in a single scroll area; a divider between the
+editor and the result can be dragged (or moved with the up and down arrow keys, double-click to reset). What a submission said (the
+verdict, with the diff, and the solved banner with the link to the next problem) is a **Feedback tab in the
+left panel**: it appears after the first submission and opens by itself each time a new one comes back
+([engine.md](./engine.md#checking-an-answer)). A lesson shows its verdict above the result instead.
 
 ## Canvas
 

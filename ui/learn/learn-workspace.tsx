@@ -129,7 +129,6 @@ export function LearnWorkspace({
             check={{
               run: () => void check(),
               label: `Check task ${active + 1}`,
-              verb: "check",
               busy: checking,
               testId: "check",
             }}

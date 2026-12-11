@@ -32,7 +32,7 @@ flowchart LR
 | `ui/canvas/` | The shared workspace: `canvas-workspace`, `editor-pane`, `prev-next-nav`, `panel-layout`, `flow-canvas`, `use-flow` ([workspace.md](./workspace.md)) |
 | `ui/problem/` | The problem page: workspace wiring, problem panel, output, tables panel |
 | `ui/learn/` | The lesson pages: list, workspace wiring, lesson panel, tasks, output, done card ([learn.md](./learn.md)) |
-| `ui/interview/` | The Interview page: the filterable list and the question item ([interview.md](./interview.md)) |
+| `ui/interview/` | The Catches page (route `/interview`): the filterable list and the question item ([interview.md](./interview.md)) |
 | `ui/theory/` | The Theory page list ([theory.md](./theory.md)) |
 | `ui/profile/` | The profile page and the activity graph ([profile.md](./profile.md)) |
 | `ui/home/` | Homepage sections, demo and hero buttons ([homepage.md](./homepage.md)) |

@@ -5,27 +5,16 @@ import { QuestionShell } from "../interview/question-item";
 /** The theory questions, grouped by topic in the order a learner needs them. */
 export function TheoryList({ questions }: { questions: TheoryQuestion[] }) {
   return (
-    <div className="mx-auto w-full max-w-4xl p-6 sm:p-12">
-      <div className="space-y-3">
+    <div className="mx-auto w-full max-w-4xl p-6 sm:px-12 sm:pt-6 sm:pb-12">
+      <div className="space-y-1.5">
         <h1 className="text-2xl font-medium sm:text-center sm:text-3xl">Theory questions</h1>
-        <p className="mx-auto max-w-3xl text-base text-neutral-700 sm:text-center sm:text-lg dark:text-neutral-400">
-          The questions that are not queries: keys, transactions, indexes and scaling. Read in
-          order, <span className="highlight">each topic builds on the one before</span>.
+        <p className="mx-auto max-w-3xl text-sm text-neutral-700 sm:text-center sm:text-base dark:text-neutral-400">
+          The questions that are not queries, in order:{" "}
+          <span className="highlight">each topic builds on the one before</span>.
         </p>
         <PageExplainer page="theory" />
       </div>
-      <nav aria-label="Topics" className="mt-8 flex flex-wrap gap-2 sm:justify-center">
-        {THEORY_TOPICS.map((t) => (
-          <a
-            key={t.slug}
-            href={`#${t.slug}`}
-            className="hover:text-brand text-ink-muted border-border rounded-full border px-3 py-1 text-xs transition-colors duration-200"
-          >
-            {t.title}
-          </a>
-        ))}
-      </nav>
-      <div className="mt-8 space-y-8">
+      <div className="mt-5 space-y-8">
         {THEORY_TOPICS.map((t, i) => {
           const list = questions.filter((q) => q.topic === t.slug);
           return (
