@@ -9,10 +9,11 @@ import type {
 } from "@/content/schema";
 import { TabPanel, Tabs } from "../primitives";
 import { CodeBlock, Prose } from "../code-text";
+import { SubmissionsList } from "../submissions-list";
 import { LessonTasks } from "./lesson-tasks";
 import { LessonDone } from "./lesson-done";
 
-type Tab = "learn" | "try";
+type Tab = "learn" | "try" | "submissions";
 
 /** The left panel of a lesson: a Learn tab with the teaching and a Try it tab with the tasks. */
 export function LessonPanel({
@@ -64,6 +65,7 @@ export function LessonPanel({
               </span>
             ),
           },
+          { id: "submissions", label: "Submissions" },
         ]}
       />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
@@ -125,6 +127,14 @@ export function LessonPanel({
             </p>
           ) : null}
           {finished ? <LessonDone practice={practice} next={next} complete /> : null}
+        </TabPanel>
+        <TabPanel
+          idPrefix="lesson"
+          id="submissions"
+          active={tab === "submissions"}
+          className="outline-none"
+        >
+          {tab === "submissions" ? <SubmissionsList kind="lesson" slug={lesson.slug} /> : null}
         </TabPanel>
       </div>
     </div>

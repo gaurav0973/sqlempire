@@ -656,9 +656,9 @@ export function FlowCanvas({
       ) : null}
       {helpOpen ? <ShortcutHelp onClose={() => setHelpOpen(false)} /> : null}
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end gap-3 p-3">
+      <div className="@container pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-stretch gap-2 p-3 @lg:flex-row @lg:items-end @lg:gap-3">
         <div
-          className="card-chai pointer-events-auto min-w-0 flex-1 px-3 py-2"
+          className="card-chai pointer-events-auto min-w-0 px-3 py-2 @lg:flex-1"
           aria-live="polite"
           data-testid="flow-caption"
         >
@@ -674,7 +674,7 @@ export function FlowCanvas({
           )}
           {note ? <p className="text-ink-muted mt-1 truncate text-xs">Waiting: {note}</p> : null}
         </div>
-        <div className="pointer-events-auto flex shrink-0 items-center gap-1">
+        <div className="pointer-events-auto flex shrink-0 items-center justify-end gap-1">
           <ToolButton label="Replay from the start" onClick={replay}>
             <Restart size={14} />
           </ToolButton>

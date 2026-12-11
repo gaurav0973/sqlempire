@@ -1,7 +1,7 @@
 import "server-only";
 import { and, desc, eq, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
-import type { SubmissionRow } from "@/lib/answer-check";
+import type { RecentSubmissionRow, SubmissionRow } from "@/lib/answer-check";
 import type { Delta, Snapshot } from "@/lib/progress-sync";
 import { getDb } from "./client";
 import { activityRows, problemRows, problemSubmitEffect, toSnapshot } from "./mappers";
@@ -282,4 +282,32 @@ export async function saveBadges(userId: string, earned: string[]): Promise<Map<
       )[2]
     : await read;
   return new Map(rows.map((r) => [r.badgeId, r.earnedAt.toISOString()]));
+}
+
+/** The learner's latest submissions across every problem and lesson, newest first. */
+export async function listRecentSubmissions(
+  userId: string,
+  limit: number,
+): Promise<RecentSubmissionRow[]> {
+  const s = submissions;
+  const rows = await getDb()
+    .select({
+      id: s.id,
+      kind: s.kind,
+      slug: s.slug,
+      task: s.task,
+      query: s.query,
+      pass: s.pass,
+      verdict: s.verdict,
+      createdAt: s.createdAt,
+    })
+    .from(s)
+    .where(eq(s.userId, userId))
+    .orderBy(desc(s.createdAt), desc(s.id))
+    .limit(limit);
+  return rows.map((r) => ({
+    ...r,
+    kind: r.kind as "problem" | "lesson",
+    createdAt: r.createdAt.toISOString(),
+  }));
 }

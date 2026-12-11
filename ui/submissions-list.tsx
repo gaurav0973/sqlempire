@@ -2,11 +2,11 @@
 import { useEffect, useState } from "react";
 import type { SubmissionRow } from "@/lib/answer-check";
 import { usePlay } from "@/store/use-play";
-import { Button } from "../primitives";
-import { CodeBlock } from "../code-text";
-import { Check } from "../icons";
+import { Button } from "./primitives";
+import { CodeBlock } from "./code-text";
+import { Check } from "./icons";
 
-const VERDICTS: Record<string, string> = {
+export const VERDICTS: Record<string, string> = {
   pass: "Correct",
   error: "Did not run",
   "columns-count": "Wrong columns",
@@ -17,7 +17,7 @@ const VERDICTS: Record<string, string> = {
   order: "Wrong order",
 };
 
-const when = (iso: string) =>
+export const when = (iso: string) =>
   new Date(iso).toLocaleString("en", {
     day: "numeric",
     month: "short",
@@ -26,10 +26,10 @@ const when = (iso: string) =>
   });
 
 /**
- * The learner's past submissions for this problem, newest first, from GET /api/submissions. Reloads after
- * each new verdict. Any of them can be put back in the editor.
+ * The learner's past submissions for this problem or lesson, newest first, from GET /api/submissions.
+ * Reloads after each new verdict. Any of them can be put back in the editor.
  */
-export function SubmissionsList({ slug }: { slug: string }) {
+export function SubmissionsList({ kind, slug }: { kind: "problem" | "lesson"; slug: string }) {
   const verdict = usePlay((s) => s.verdict);
   const [rows, setRows] = useState<SubmissionRow[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -37,7 +37,7 @@ export function SubmissionsList({ slug }: { slug: string }) {
 
   useEffect(() => {
     const ctrl = new AbortController();
-    fetch(`/api/submissions?problem=${encodeURIComponent(slug)}&limit=20`, {
+    fetch(`/api/submissions?${kind}=${encodeURIComponent(slug)}&limit=20`, {
       signal: ctrl.signal,
       credentials: "same-origin",
     })
@@ -52,7 +52,7 @@ export function SubmissionsList({ slug }: { slug: string }) {
         if (!ctrl.signal.aborted) setFailed(true);
       });
     return () => ctrl.abort();
-  }, [slug, verdict]);
+  }, [kind, slug, verdict]);
 
   if (failed && !rows)
     return (
@@ -86,6 +86,9 @@ export function SubmissionsList({ slug }: { slug: string }) {
               {r.pass ? <Check size={13} /> : "×"}
             </span>
             <span className={r.pass ? "highlight" : ""}>{VERDICTS[r.verdict] ?? r.verdict}</span>
+            {r.task !== null ? (
+              <span className="text-ink-muted text-xs">Task {r.task + 1}</span>
+            ) : null}
             <span className="text-ink-muted ml-auto text-xs tabular-nums">{when(r.createdAt)}</span>
           </button>
           {open === r.id ? (

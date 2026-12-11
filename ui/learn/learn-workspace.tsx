@@ -96,6 +96,11 @@ export function LearnWorkspace({
               doneTasks={done}
               active={active}
               onPickTask={(i) => {
+                // A new task starts with an empty editor and a clean output, not the last task's query.
+                if (i !== active) {
+                  usePlay.getState().init(playable, "");
+                  void usePlay.getState().preview();
+                }
                 setActive(i);
                 setResult(null);
               }}

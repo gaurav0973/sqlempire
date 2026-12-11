@@ -8,8 +8,9 @@ import type { ProgressState } from "@/store/types";
 import { Level } from "../chai/ui/level";
 import { TabPanel, Tabs } from "../primitives";
 import { Badges } from "./badges";
+import { RecentSubmissions } from "./recent-submissions";
 
-type Tab = "solved" | "lessons" | "badges";
+type Tab = "solved" | "submissions" | "lessons" | "badges";
 const NAMES = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
 
 /** Recent solves, lessons and badges in one card, the way a LeetCode profile lists "Recent AC". */
@@ -51,6 +52,7 @@ export function ProfileTabs({
             label: "Recent solves",
             badge: <span className="text-ink-muted text-[10px]">{solved.length}</span>,
           },
+          { id: "submissions", label: "Submissions" },
           {
             id: "lessons",
             label: "Lessons",
@@ -95,6 +97,16 @@ export function ProfileTabs({
               ))}
             </ul>
           )}
+        </TabPanel>
+        <TabPanel
+          idPrefix="profile"
+          id="submissions"
+          active={tab === "submissions"}
+          className="outline-none"
+        >
+          {tab === "submissions" ? (
+            <RecentSubmissions problems={problems} lessons={lessons} />
+          ) : null}
         </TabPanel>
         <TabPanel
           idPrefix="profile"

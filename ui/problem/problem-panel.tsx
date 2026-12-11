@@ -15,7 +15,7 @@ import { Badge, Button, TabPanel, Tabs } from "../primitives";
 import { ArrowUpRight, Bulb, Check, Lock } from "../icons";
 import { ProblemFeedback } from "./problem-feedback";
 import { TablesPanel } from "./tables-panel";
-import { SubmissionsList } from "./submissions-list";
+import { SubmissionsList } from "../submissions-list";
 import { useHints } from "./use-hints";
 
 /** Every problem has three hints; their text comes from the server as they are revealed. */
@@ -235,7 +235,7 @@ export function ProblemPanel({
           active={tab === "submissions"}
           className="outline-none"
         >
-          {tab === "submissions" ? <SubmissionsList slug={problem.slug} /> : null}
+          {tab === "submissions" ? <SubmissionsList kind="problem" slug={problem.slug} /> : null}
         </TabPanel>
       </div>
     </div>

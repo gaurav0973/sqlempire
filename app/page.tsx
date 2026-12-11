@@ -36,9 +36,9 @@ export default function Home() {
           <h1 className="text-[42px] font-semibold tracking-tight max-md:leading-11 md:text-6xl lg:text-7xl">
             Watch your SQL run
           </h1>
-          <p className="max-w-3xl text-base text-neutral-700 md:text-xl dark:text-neutral-400">
-            Learn SQL from the first query, then practise on real interview problems, with a canvas
-            that shows <span className="highlight">every step your query takes</span>.
+          <p className="text-base text-neutral-700 md:text-xl dark:text-neutral-400">
+            Learn SQL, then practise real problems, on a canvas that shows{" "}
+            <span className="highlight">every step your query takes</span>.
           </p>
           <HomeActions
             lessons={lessons}
@@ -47,7 +47,7 @@ export default function Home() {
           />
         </section>
 
-        <section className="mt-10 sm:mt-14" aria-label={`A real run: ${demo.title}`}>
+        <section className="mt-6 sm:mt-8" aria-label={`A real run: ${demo.title}`}>
           <LandingDemo sql={demo.sql} flow={demoFlow} />
         </section>
 

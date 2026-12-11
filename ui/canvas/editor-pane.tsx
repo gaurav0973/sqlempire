@@ -69,33 +69,38 @@ export function EditorPane({
   };
   return (
     <>
-      <div className="border-border flex flex-wrap items-center gap-2 border-b px-3 py-2">
-        <Button
-          variant="solid"
-          onClick={onRun}
-          disabled={!ready || !!play.busy}
-          data-testid="run"
-          aria-keyshortcuts="Control+Enter Meta+Enter"
-        >
-          <Play size={13} /> Run
-        </Button>
-        <Button
-          variant="outline"
-          onClick={check.run}
-          disabled={!ready || !!play.busy || check.busy}
-          data-testid={check.testId}
-          aria-keyshortcuts="Control+Shift+Enter Meta+Shift+Enter"
-        >
-          <Check size={14} /> {check.busy ? "Checking" : check.label}
-        </Button>
-        <button
-          type="button"
-          onClick={() => play.setSql(starterQuery)}
-          className="text-ink-muted hover:bg-surface-2 hover:text-foreground ml-auto inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-1 text-xs transition-colors"
-          title="Reset to the starter query"
-        >
-          <Restart size={13} /> Reset
-        </button>
+      <div className="border-border @container border-b px-3 py-2">
+        {/* Centred as a group. In a narrow panel the buttons stretch to share the row, so they are easy to hit. */}
+        <div className="flex flex-wrap items-center justify-center gap-2 @sm:gap-3">
+          <Button
+            variant="solid"
+            onClick={onRun}
+            disabled={!ready || !!play.busy}
+            data-testid="run"
+            aria-keyshortcuts="Control+Enter Meta+Enter"
+            className="min-w-0 flex-1 justify-center @sm:flex-none @sm:px-6"
+          >
+            <Play size={13} /> Run
+          </Button>
+          <Button
+            variant="outline"
+            onClick={check.run}
+            disabled={!ready || !!play.busy || check.busy}
+            data-testid={check.testId}
+            aria-keyshortcuts="Control+Shift+Enter Meta+Shift+Enter"
+            className="min-w-0 flex-1 justify-center @sm:flex-none @sm:px-6"
+          >
+            <Check size={14} /> {check.busy ? "Checking" : check.label}
+          </Button>
+          <button
+            type="button"
+            onClick={() => play.setSql(starterQuery)}
+            className="text-ink-muted hover:bg-surface-2 hover:text-foreground inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs transition-colors"
+            title="Reset to the starter query"
+          >
+            <Restart size={13} /> Reset
+          </button>
+        </div>
       </div>
       <div ref={body} className="flex min-h-0 flex-1 flex-col">
         <div className="min-h-[200px] lg:min-h-0" style={{ flex: `${editorPct} 1 0%` }}>

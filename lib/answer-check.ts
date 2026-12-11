@@ -68,5 +68,11 @@ export interface SubmissionRow {
   createdAt: string;
 }
 
+/** A submission in the latest-across-everything list: which problem or lesson it was for. */
+export interface RecentSubmissionRow extends SubmissionRow {
+  kind: "problem" | "lesson";
+  slug: string;
+}
+
 /** What a check route answers: the check, plus `firstSolve` when a submission solved it for the first time. */
 export type CheckResponse = CheckOutcome & { firstSolve?: boolean };
