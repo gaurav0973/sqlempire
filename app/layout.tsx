@@ -6,6 +6,7 @@ import { ProgressSync } from "@/ui/progress-sync";
 import { ThemeProvider, ThemeScript } from "@/ui/chai/theme-provider";
 import { RouteFooter } from "@/ui/route-footer";
 import { SiteHeader } from "@/ui/site-header";
+import { AnnouncementBanner } from "@/ui/announcement-banner";
 import { Analytics } from "@/ui/analytics";
 import "./globals.css";
 
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <a href="#main" className="skip-link">
               Skip to content
             </a>
+            <AnnouncementBanner />
             <SiteHeader total={getSummaries().length} />
             <main id="main" className="flex flex-1 flex-col">
               {children}

@@ -15,6 +15,7 @@ One file per feature. Each fact lives in one file; the others link to it.
 | [database.md](./database.md) | The Neon database: what is saved, the schema, how the browser and the account stay in step, the API, setup |
 | [auth.md](./auth.md) | Sign-in with Clerk, which routes are public, and going to production |
 | [profile.md](./profile.md) | The profile page: streaks, the activity graph and their rules |
+| [dashboard.md](./dashboard.md) | The admin dashboard: who is an admin, what each tab does, and what it leaves to the repo |
 | [payments.md](./payments.md) | Planned: Dodo Payments, entitlements and gated content |
 | [engine.md](./engine.md) | Running SQL in the browser: the worker, safety limits, SQLite versus MySQL, checking answers |
 | [visualizer.md](./visualizer.md) | Turning a query into stages and the canvas flow model, and what it cannot show yet |

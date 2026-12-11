@@ -151,3 +151,32 @@ export const userBadges = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.badgeId] })],
 );
+
+/**
+ * Settings the admin changes from the dashboard, one row per key (for now only `announcement`, a message
+ * shown to everyone). Not learner data and not content: just switches for running the site.
+ */
+export const siteSettings = pgTable("site_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: at("updated_at").notNull().defaultNow(),
+  /** The Clerk user id of the admin who last changed it. */
+  updatedBy: text("updated_by"),
+});
+
+/**
+ * What the admins did from the dashboard: who, what, to whom and when. Append-only. The target is not a
+ * foreign key, so the record survives when the person it was about is deleted.
+ */
+export const adminAudit = pgTable(
+  "admin_audit",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    adminId: text("admin_id").notNull(),
+    action: text("action").notNull(),
+    target: text("target"),
+    detail: text("detail"),
+    createdAt: at("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("admin_audit_created_idx").on(t.createdAt)],
+);

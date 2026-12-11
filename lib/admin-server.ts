@@ -1,0 +1,77 @@
+import "server-only";
+import { auth, clerkClient } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
+import { isAdminMetadata } from "./admin-role";
+import { json } from "./http";
+
+/**
+ * The signed-in admin's id, or a response to return. Asks Clerk for the user every time, so removing the
+ * role takes effect at once. A signed-out call is 401; a signed-in person who is not an admin gets a 404,
+ * so the dashboard's API does not announce itself.
+ */
+export async function requireAdmin(): Promise<{ adminId: string } | { response: NextResponse }> {
+  const { userId } = await auth();
+  if (!userId) return { response: json({ error: "unauthorized" }, 401) };
+  try {
+    const user = await (await clerkClient()).users.getUser(userId);
+    if (isAdminMetadata(user.publicMetadata)) return { adminId: userId };
+  } catch (e) {
+    console.error("admin check", e instanceof Error ? e.message : e);
+    return { response: json({ error: "server_error" }, 500) };
+  }
+  return { response: json({ error: "not_found" }, 404) };
+}
+
+export interface Person {
+  id: string;
+  name: string;
+  email: string | null;
+  imageUrl: string;
+  admin: boolean;
+  banned: boolean;
+  signedUpAt: string;
+}
+
+const toPerson = (
+  u: Awaited<ReturnType<Awaited<ReturnType<typeof clerkClient>>["users"]["getUser"]>>,
+): Person => ({
+  id: u.id,
+  name: [u.firstName, u.lastName].filter(Boolean).join(" ") || u.username || "No name",
+  email: u.primaryEmailAddress?.emailAddress ?? u.emailAddresses[0]?.emailAddress ?? null,
+  imageUrl: u.imageUrl,
+  admin: isAdminMetadata(u.publicMetadata),
+  banned: u.banned,
+  signedUpAt: new Date(u.createdAt).toISOString(),
+});
+
+/** Names, emails and photos for these Clerk ids (those Clerk no longer knows are left out). */
+export async function describePeople(ids: string[]): Promise<Map<string, Person>> {
+  const out = new Map<string, Person>();
+  if (!ids.length) return out;
+  const { data } = await (await clerkClient()).users.getUserList({ userId: ids, limit: 100 });
+  for (const u of data) out.set(u.id, toPerson(u));
+  return out;
+}
+
+/** Clerk ids of the accounts matching a name or email, plus the id itself when one is typed. */
+export async function searchPeople(q: string): Promise<string[]> {
+  const ids = new Set<string>();
+  if (q.startsWith("user_")) ids.add(q);
+  const { data } = await (await clerkClient()).users.getUserList({ query: q, limit: 25 });
+  for (const u of data) ids.add(u.id);
+  return [...ids];
+}
+
+/** Everyone who has an account, from Clerk (including people who never saved anything here). */
+export async function countAccounts(): Promise<number> {
+  return (await clerkClient()).users.getCount();
+}
+
+/** Give or take away the admin role. */
+export async function setAdminRole(userId: string, admin: boolean): Promise<void> {
+  await (
+    await clerkClient()
+  ).users.updateUserMetadata(userId, {
+    publicMetadata: { role: admin ? "admin" : null },
+  });
+}

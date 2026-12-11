@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Show, SignInButton, UserButton } from "@clerk/nextjs";
+import { Show, SignInButton, UserButton, useUser } from "@clerk/nextjs";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { isAdminMetadata } from "@/lib/admin-role";
 import { Logo } from "./logo";
 import { ThemeSwitcher } from "./chai/theme-switcher";
 import { ProgressStatus } from "./progress-status";
@@ -18,6 +19,9 @@ const LINKS = [
 export function SiteHeader({ total }: { total: number }) {
   const [scrolled, setScrolled] = useState(false);
   const path = usePathname();
+  // Only admins see the link; the page and the API check again on the server.
+  const { user } = useUser();
+  const admin = isAdminMetadata(user?.publicMetadata);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 0);
     on();
@@ -63,6 +67,15 @@ export function SiteHeader({ total }: { total: number }) {
             </SignInButton>
           </Show>
           <Show when="signed-in">
+            {admin ? (
+              <Link
+                href="/dashboard"
+                aria-current={path === "/dashboard" ? "page" : undefined}
+                className={`hover:text-brand px-2 py-1 text-[13px] transition-colors duration-200 sm:text-sm ${path === "/dashboard" ? "text-foreground" : "text-ink-muted"}`}
+              >
+                Dashboard
+              </Link>
+            ) : null}
             <Link
               href="/profile"
               aria-current={path === "/profile" ? "page" : undefined}

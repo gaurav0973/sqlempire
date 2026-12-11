@@ -35,6 +35,10 @@ the one the screens read, so the site works the same offline and never waits on 
   `created_at`). Written only by the check routes.
 - `user_badges`: primary key (`user_id`, `badge_id`); `earned_at`. Saved by `GET /api/profile` the first
   time a badge is earned.
+- `site_settings`: `key` (primary key), `value`, `updated_at`, `updated_by`. Switches an admin sets from the
+  dashboard; for now only `announcement`. Not learner data.
+- `admin_audit`: `id`, `admin_id`, `action`, `target`, `detail`, `created_at`. What the admins did from the
+  dashboard. Append-only; `target` is not a foreign key, so entries outlive the person they were about.
 
 Every table references `users` with `ON DELETE CASCADE`, so deleting a user removes their progress.
 Slugs are not foreign keys because the content is not in the database; the API checks them against
@@ -68,7 +72,8 @@ submissions, `GET /api/submissions` and `GET /api/profile`.
 2. Put it in `.env.local` as `DATABASE_URL=` (the line is already there, empty), and in the host's
    environment variables for production. It is a secret: never prefix it with `NEXT_PUBLIC_`.
 3. Create the tables: `npm run db:migrate` (applies `drizzle/`; `0002` adds `submissions` and
-   `user_badges`, and must be applied before deploying the server-side checks). `npm run db:push` is a shortcut for a
+   `user_badges`, and must be applied before deploying the server-side checks; `0003` adds `site_settings`
+   and `admin_audit` for the dashboard). `npm run db:push` is a shortcut for a
    throwaway database.
 4. After changing `db/schema.ts`, run `npm run db:generate` and commit the new file in `drizzle/`.
    `npm run db:studio` opens a browser view of the data.

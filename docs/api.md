@@ -51,6 +51,25 @@ and drawing the canvas stay in the browser; only the verdict comes from the serv
 | `DELETE /api/progress` | Forgets the caller's progress, submissions and badges |
 | `GET /api/submissions?problem=slug` (or `?lesson=slug`), `&limit=` | The caller's latest submissions there, newest first (the problem page's Submissions tab) |
 | `GET /api/profile?today=YYYY-MM-DD` | `{ today, stats, currentStreak, badges }` worked out from the database; saves newly earned badges with the date |
+| `GET /api/submissions?recent=1`, `&limit=` | The caller's latest submissions across every problem and lesson (the profile's Submissions tab) |
+| `GET /api/announcement` | `{ text }`: the site-wide message an admin switched on, or `null`. Public |
+
+## Admin (the dashboard; see [dashboard.md](./dashboard.md))
+
+Every route here needs an admin: 401 when signed out, 404 when signed in but not an admin.
+
+| Route | Does |
+| --- | --- |
+| `GET /api/admin/overview` | Accounts, learners, activity, submissions, a 30-day series, most tried and hardest problems |
+| `GET /api/admin/users?q=&page=` | People who saved something, with their Clerk name and email; `q` searches Clerk |
+| `GET /api/admin/users/[id]` | One person: progress, activity, badges, latest submissions |
+| `POST /api/admin/users/[id]` | `{ action }`: `reset`, `delete`, `makeAdmin`, `removeAdmin`, `grantBadge`, `revokeBadge` (with `badgeId`). Logged |
+| `GET /api/admin/submissions` | Everyone's submissions; `pass=yes\|no`, `slug`, `user`, `before`, `limit` |
+| `DELETE /api/admin/submissions?id=` | Delete one submission. Logged |
+| `GET /api/admin/content` | Per problem, lesson task and badge numbers, next to the counts in `content/` |
+| `GET /api/admin/system` | Table sizes, migrations, which settings are present (yes or no), runtime |
+| `GET`/`PUT /api/admin/settings` | The announcement banner. Logged |
+| `GET /api/admin/audit` | The latest 100 admin actions |
 
 ## Webhook
 
