@@ -1,22 +1,24 @@
 "use client";
 import { create } from "zustand";
-import type { Problem } from "@/content/schema";
+import type { PublicProblem } from "@/content/schema";
 import { tableColumns } from "@/content/tables";
 import { getEngine } from "@/engine/client";
 import { lintQuery } from "@/engine/lint";
 import type { FriendlyError, ResultSet, SchemaInfo, Verdict } from "@/engine/types";
 import type { Range, Viz } from "@/visualizer/types";
+import type { Checker } from "./checker";
 import type { PlaySink } from "./sinks";
 
 /**
  * What the store needs from a problem. A Learn lesson supplies the same shape, so one store drives both.
- * `slug` only identifies the page in the store, and the `sink` decides what happens to the results
- * (see store/sinks.ts), so nothing here depends on whether it is a problem or a lesson.
+ * `slug` only identifies the page in the store; `check` asks the server whether a query is right (the
+ * browser never has the solutions, see store/checker.ts); and the `sink` decides what happens to the
+ * results (see store/sinks.ts). Nothing here depends on whether it is a problem or a lesson.
  */
-export type Playable = Pick<
-  Problem,
-  "slug" | "tables" | "kind" | "checkQuery" | "solutions" | "orderMatters" | "checkColumnNames"
-> & { sink?: PlaySink };
+export type Playable = Pick<PublicProblem, "slug" | "tables" | "kind" | "checkQuery"> & {
+  check?: Checker;
+  sink?: PlaySink;
+};
 
 interface PlayState {
   slug: string | null;
@@ -52,12 +54,6 @@ interface PlayState {
 
 const schemaOf = (p: Playable): SchemaInfo => ({
   tables: tableColumns(p.tables),
-});
-
-const spec = (p: Playable) => ({
-  solutions: p.solutions,
-  orderMatters: p.orderMatters,
-  checkColumnNames: p.checkColumnNames,
 });
 
 let previewSeq = 0;
@@ -144,23 +140,28 @@ export const usePlay = create<PlayState>((set, get) => ({
       return;
     }
     set({
+      busy: null,
       final: out.final,
       viz: out.viz,
       ms: Math.round(performance.now() - t0),
       runId: get().runId + 1,
     });
-    // Silent check (doesn't count as an attempt) so we can nudge the learner to submit.
-    const check = await engine.check(sql, spec(problem));
-    set({ busy: null, looksRight: check.ok && check.verdict.pass });
+    // Quiet check on the server (saves nothing) so we can nudge the learner to submit. The run is already
+    // on screen; the nudge appears when the answer comes back, unless the query has changed meanwhile.
+    if (!problem.check) return;
+    const check = await problem.check(sql, false);
+    if (get().sql === sql && get().slug === problem.slug)
+      set({ looksRight: check.ok && check.verdict.pass });
   },
 
   async submit(problem) {
     const sql = get().sql;
-    if (get().busy) return;
+    if (get().busy || !problem.check) return;
     set({ busy: "check", error: null });
-    const out = await getEngine().check(sql, spec(problem));
+    const out = await problem.check(sql, true);
     if (!out.ok) {
-      problem.sink?.submitted({ error: true, pass: false });
+      // A query that could not run still counts as an attempt; a check that never reached the server does not.
+      if (!("unchecked" in out)) problem.sink?.submitted({ error: true, pass: false });
       set({ busy: null, error: out.error, verdict: null });
       return;
     }

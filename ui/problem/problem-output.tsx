@@ -1,5 +1,5 @@
 "use client";
-import type { Problem } from "@/content/schema";
+import type { PublicProblem } from "@/content/schema";
 import { usePlay } from "@/store/use-play";
 import { Sparkles } from "../icons";
 import { ErrorCard } from "../error-card";
@@ -9,7 +9,7 @@ import { ResultTable } from "../result-table";
  * Everything under a problem's editor: the "looks right" nudge, lint notes, and the result of the last
  * run. What a submission said (the verdict) is in the Feedback tab of the left panel.
  */
-export function ProblemOutput({ problem }: { problem: Problem }) {
+export function ProblemOutput({ problem }: { problem: PublicProblem }) {
   const play = usePlay();
   const mutation = problem.kind === "mutation";
   return (

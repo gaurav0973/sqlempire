@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DeltaSchema } from "@/lib/progress-sync";
-import { lessonRows, problemRows, toSnapshot } from "./mappers";
+import { problemRows, problemSubmitEffect, toSnapshot } from "./mappers";
 
 describe("db mappers", () => {
   it("turns rows into a snapshot, omitting empty fields and sorting tasks", () => {
@@ -43,7 +43,7 @@ describe("db mappers", () => {
     expect(snap.lessons).toEqual({ x: [0, 2] });
   });
 
-  it("builds rows that always carry the caller's user id, never one from the request", () => {
+  it("builds rows with the caller's user id, and never takes a solve from the browser", () => {
     const delta = DeltaSchema.parse({
       problems: {
         a: { solved: true, attempts: 1, hintsUsed: 0, solvedAt: "2026-01-02T03:04:05.000Z" },
@@ -54,15 +54,37 @@ describe("db mappers", () => {
       {
         userId: "user_1",
         problemSlug: "a",
-        solved: true,
-        solvedAt: new Date("2026-01-02T03:04:05.000Z"),
+        solved: false,
+        solvedAt: null,
         attempts: 1,
         hintsUsed: 0,
         lastQuery: null,
       },
     ]);
-    expect(lessonRows("user_1", delta)).toEqual([
-      { userId: "user_1", lessonSlug: "x", taskIndex: 1 },
-    ]);
+  });
+
+  it("counts a checked submission the same way the browser does", () => {
+    // Not solved yet: every submission is an attempt, and a pass is the first solve.
+    expect(problemSubmitEffect(false, false)).toEqual({
+      attempts: 1,
+      dayAttempts: 1,
+      firstSolve: false,
+    });
+    expect(problemSubmitEffect(false, true)).toEqual({
+      attempts: 1,
+      dayAttempts: 1,
+      firstSolve: true,
+    });
+    // Already solved: attempts stop; a failing try still shows on the day, a passing one does not.
+    expect(problemSubmitEffect(true, false)).toEqual({
+      attempts: 0,
+      dayAttempts: 1,
+      firstSolve: false,
+    });
+    expect(problemSubmitEffect(true, true)).toEqual({
+      attempts: 0,
+      dayAttempts: 0,
+      firstSolve: false,
+    });
   });
 });

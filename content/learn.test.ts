@@ -3,7 +3,13 @@ import { describe, expect, it } from "vitest";
 import { LevelSession } from "@/engine/session";
 import { buildFlow } from "@/visualizer/flow";
 import { tableShapes } from "./tables";
-import { getLessonSummaries, loadLessons } from "./loader";
+import {
+  getLessonSummaries,
+  loadLessons,
+  loadProblems,
+  toPublicLesson,
+  toPublicProblem,
+} from "./loader";
 import { SECTIONS } from "./schema";
 
 describe("lessons", () => {
@@ -71,4 +77,20 @@ describe("lessons", () => {
       }
     });
   }
+});
+
+describe("what the browser gets", () => {
+  it("never includes a solution or a hint of a problem, or a task solution of a lesson", () => {
+    for (const p of loadProblems()) {
+      const pub = JSON.stringify(toPublicProblem(p));
+      expect(pub).not.toContain('"solutions"');
+      expect(pub).not.toContain('"hints"');
+      for (const s of p.solutions) expect(pub).not.toContain(JSON.stringify(s).slice(1, -1));
+    }
+    for (const l of loadLessons()) {
+      const pub = toPublicLesson(l);
+      expect(pub.tasks).toHaveLength(l.tasks.length);
+      for (const t of pub.tasks) expect(t).not.toHaveProperty("solution");
+    }
+  });
 });

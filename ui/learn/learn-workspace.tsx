@@ -1,7 +1,13 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import type { InterviewQuestion, Lesson, LessonSummary, ProblemSummary } from "@/content/schema";
+import type {
+  InterviewQuestion,
+  LessonSummary,
+  ProblemSummary,
+  PublicLesson,
+} from "@/content/schema";
+import { lessonChecker } from "@/store/checker";
 import { lessonSink } from "@/store/sinks";
 import { usePlay, type Playable } from "@/store/use-play";
 import { useHydrateProgress, useProgress } from "@/store/use-progress";
@@ -13,8 +19,9 @@ import { LessonPanel } from "./lesson-panel";
 import { LessonOutput, type TaskResult } from "./lesson-output";
 
 /**
- * A lesson page: runs the lesson's tables through the play store, checks the active task against its
- * own solution, and fills the shared canvas workspace with the lesson panel and the editor.
+ * A lesson page: runs the lesson's tables through the play store, has the server check the active task
+ * (the browser never gets the solutions), and fills the shared canvas workspace with the lesson panel and
+ * the editor.
  */
 export function LearnWorkspace({
   lesson,
@@ -23,7 +30,7 @@ export function LearnWorkspace({
   practice,
   interview,
 }: {
-  lesson: Lesson;
+  lesson: PublicLesson;
   total: number;
   nav: Neighbours<LessonSummary>;
   practice: ProblemSummary[];
@@ -44,11 +51,13 @@ export function LearnWorkspace({
       tables: lesson.tables,
       kind: lesson.kind,
       checkQuery: lesson.checkQuery,
-      solutions: lesson.tasks.map((t) => t.solution),
-      orderMatters: false,
-      checkColumnNames: true,
     }),
     [lesson],
+  );
+  // Run and Check both ask the server about the task that is open.
+  const withTask = useMemo<Playable>(
+    () => ({ ...playable, check: lessonChecker(lesson.slug, active) }),
+    [playable, lesson.slug, active],
   );
   const ready = slug === playable.slug;
 
@@ -59,21 +68,15 @@ export function LearnWorkspace({
 
   const run = useCallback(() => {
     canvas.current?.replay();
-    void usePlay.getState().run(playable);
-  }, [playable]);
+    void usePlay.getState().run(withTask);
+  }, [withTask]);
 
   const check = useCallback(async () => {
     const task = lesson.tasks[active];
     if (!task || checking) return;
-    await usePlay.getState().submit({
-      ...playable,
-      solutions: [task.solution],
-      orderMatters: task.orderMatters ?? false,
-      checkColumnNames: task.checkColumnNames ?? true,
-      sink: lessonSink(lesson.slug, active),
-    });
+    await usePlay.getState().submit({ ...withTask, sink: lessonSink(lesson.slug, active) });
     setResult({ task: active });
-  }, [lesson, active, checking, playable]);
+  }, [lesson, active, checking, withTask]);
 
   const verdict = usePlay((s) => s.verdict);
   const passedTask = result && verdict?.pass ? result.task : null;

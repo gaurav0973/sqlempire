@@ -15,6 +15,8 @@ import {
   type LessonSummary,
   type Problem,
   type ProblemSummary,
+  type PublicLesson,
+  type PublicProblem,
   type Table,
   InterviewQuestionSchema,
   TheoryQuestionSchema,
@@ -152,6 +154,19 @@ export function getProblem(slug: string): Problem | undefined {
   return loadProblems().find((p) => p.slug === slug);
 }
 
+/** The problem without its solutions and hints: the only shape that may be sent to the browser. */
+export function toPublicProblem(p: Problem): PublicProblem {
+  const out: Partial<Problem> = { ...p };
+  delete out.solutions;
+  delete out.hints;
+  return out as PublicProblem;
+}
+
+export function getPublicProblem(slug: string): PublicProblem | undefined {
+  const p = getProblem(slug);
+  return p && toPublicProblem(p);
+}
+
 export function toSummary(p: Problem): ProblemSummary {
   const { id, slug, title, leetcodeId, section, difficulty, concepts } = p;
   return { id, slug, title, leetcodeId, section, difficulty, concepts };
@@ -184,6 +199,26 @@ export function loadLessons(dir = LESSONS_DIR): Lesson[] {
 export function getLesson(slug: string): Lesson | undefined {
   return loadLessons().find((l) => l.slug === slug);
 }
+
+/** The lesson without its task solutions: the only shape that may be sent to the browser. */
+export function toPublicLesson(l: Lesson): PublicLesson {
+  return {
+    ...l,
+    tasks: l.tasks.map((t) => {
+      const out: Partial<Lesson["tasks"][number]> = { ...t };
+      delete out.solution;
+      return out as PublicLesson["tasks"][number];
+    }),
+  };
+}
+
+export function getPublicLesson(slug: string): PublicLesson | undefined {
+  const l = getLesson(slug);
+  return l && toPublicLesson(l);
+}
+
+/** How many tasks each lesson has, in lesson order. */
+export const getTaskCounts = (): number[] => loadLessons().map((l) => l.tasks.length);
 
 export function getLessonSummaries(): LessonSummary[] {
   return loadLessons().map(({ id, slug, title, summary, stage }) => ({

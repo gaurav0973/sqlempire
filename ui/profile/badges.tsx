@@ -45,6 +45,16 @@ export function Badges({ badges }: { badges: Badge[] }) {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{b.name}</p>
                 <p className="text-ink-muted text-xs">{b.hint}</p>
+                {b.earnedAt ? (
+                  <p className="text-ink-muted mt-1.5 text-[11px]">
+                    Earned{" "}
+                    {new Date(b.earnedAt).toLocaleDateString("en", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </p>
+                ) : null}
                 {b.earned ? null : (
                   <p className="text-ink-muted mt-1.5 text-[11px] tabular-nums">
                     {b.value} / {b.max}

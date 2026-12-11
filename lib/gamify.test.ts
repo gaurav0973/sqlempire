@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emptyProgress } from "@/store/types";
-import { badgesFor, statsFor, type ProblemInfo } from "./gamify";
+import { badgesFor, statsFor, withSaved, type ProblemInfo } from "./gamify";
 
 const problems: ProblemInfo[] = [
   { slug: "a", difficulty: "easy", section: "s1" },
@@ -43,5 +43,22 @@ describe("statsFor and badges", () => {
   it("earns nothing from an empty start", () => {
     const e = statsFor(problems, ["l1"], [2], emptyProgress(), "2026-03-03");
     expect(badgesFor(e).some((x) => x.earned)).toBe(false);
+  });
+});
+
+describe("withSaved", () => {
+  it("keeps a saved badge earned, with its date, even when progress no longer earns it", () => {
+    const empty = statsFor([], [], [], emptyProgress(), "2026-12-11");
+    const badges = withSaved(
+      badgesFor(empty),
+      new Map([["first-solve", "2026-12-01T10:00:00.000Z"]]),
+    );
+    const first = badges.find((b) => b.id === "first-solve")!;
+    expect(first).toMatchObject({
+      earned: true,
+      value: first.max,
+      earnedAt: "2026-12-01T10:00:00.000Z",
+    });
+    expect(badges.find((b) => b.id === "ten")!.earned).toBe(false);
   });
 });

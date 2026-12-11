@@ -15,6 +15,13 @@
       "when": 1796972171177,
       "tag": "0001_oval_vin_gonzales",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796992591633,
+      "tag": "0002_outstanding_mongu",
+      "breakpoints": true
     }
   ]
 }

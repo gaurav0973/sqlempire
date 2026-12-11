@@ -42,6 +42,7 @@ next-env.d.ts
 
 # generated
 /public/sqljs/
+/engine/generated/
 /playwright-report/
 /test-results/
 !.env.example

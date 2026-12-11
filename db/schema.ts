@@ -1,15 +1,18 @@
 /**
  * The database schema (Postgres on Neon, through Drizzle).
  *
- * Only what must follow a learner across devices lives here. The problems, lessons, questions and the
- * answer check stay in the app and the browser; layout, theme and playback speed stay on the device.
+ * Only per-learner data lives here: progress, daily activity, every submission and the badges earned. The
+ * problems, lessons and questions stay in `content/` files (served by the API); answers are checked on the
+ * server against those files. Layout, theme and playback speed stay on the device.
  * Identity belongs to Clerk: `users.id` is the Clerk user id, and no email, name or password is stored.
  */
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   check,
   date,
+  index,
   integer,
   pgTable,
   primaryKey,
@@ -97,4 +100,54 @@ export const dailyActivity = pgTable(
       sql`${t.attempts} >= 0 and ${t.solves} >= 0 and ${t.tasks} >= 0`,
     ),
   ],
+);
+
+/**
+ * Every submission a learner makes: a problem's Submit or a lesson task's Check (the quiet check after
+ * Run is not saved). Written only by the check routes, after the server has checked the query itself.
+ */
+export const submissions = pgTable(
+  "submissions",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** "problem" or "lesson". */
+    kind: text("kind").notNull(),
+    /** The problem's or the lesson's slug. */
+    slug: text("slug").notNull(),
+    /** The lesson task (0-based); null for a problem. */
+    task: smallint("task"),
+    query: text("query").notNull(),
+    pass: boolean("pass").notNull(),
+    /** The verdict kind ("pass", "rows", "order"...) or "error" when the query could not run. */
+    verdict: text("verdict").notNull(),
+    createdAt: at("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("submissions_user_slug_idx").on(t.userId, t.kind, t.slug, t.createdAt),
+    check("submissions_kind", sql`${t.kind} in ('problem', 'lesson')`),
+    check("submissions_query_length", sql`char_length(${t.query}) <= 10000`),
+    check(
+      "submissions_task",
+      sql`(${t.kind} = 'problem' and ${t.task} is null) or (${t.kind} = 'lesson' and ${t.task} between 0 and 49)`,
+    ),
+  ],
+);
+
+/**
+ * The badges a learner has earned and when. A badge is worked out from progress (lib/gamify.ts) and
+ * saved here the first time it is earned, so it is never taken away when the rules change.
+ */
+export const userBadges = pgTable(
+  "user_badges",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    badgeId: text("badge_id").notNull(),
+    earnedAt: at("earned_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.badgeId] })],
 );

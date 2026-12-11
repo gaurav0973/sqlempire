@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import type { Concept, Problem, ProblemSummary } from "@/content/schema";
+import type { Concept, ProblemSummary, PublicProblem } from "@/content/schema";
 import { usePlay } from "@/store/use-play";
+import { problemChecker } from "@/store/checker";
 import { problemSink } from "@/store/sinks";
 import { useHydrateProgress, useProgress } from "@/store/use-progress";
 import type { FlowCanvasHandle } from "../canvas/flow-canvas";
@@ -22,7 +23,7 @@ export function ProblemWorkspace({
   concepts,
   nav,
 }: {
-  problem: Problem;
+  problem: PublicProblem;
   concepts: Concept[];
   nav: ProblemNav;
 }) {
@@ -34,9 +35,13 @@ export function ProblemWorkspace({
   const slug = usePlay((s) => s.slug);
   const busy = usePlay((s) => s.busy);
   const ready = hydrated && slug === problem.slug;
-  // Attempts, solves and the saved query go to progress through this sink.
+  // Answers are checked by the server; attempts, solves and the saved query go to progress through the sink.
   const playable = useMemo(
-    () => ({ ...problem, sink: problemSink(problem.slug, () => usePlay.getState().sql) }),
+    () => ({
+      ...problem,
+      check: problemChecker(problem.slug),
+      sink: problemSink(problem.slug, () => usePlay.getState().sql),
+    }),
     [problem],
   );
   const canvas = useRef<FlowCanvasHandle>(null);

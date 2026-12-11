@@ -176,6 +176,13 @@ export const ProblemSchema = z
   });
 export type Problem = z.output<typeof ProblemSchema>;
 
+/**
+ * A problem as the browser gets it: everything but the reference solutions and the hints (the third hint
+ * is the answer). Both stay on the server: answers are checked by `POST /api/problems/[slug]/check`, and
+ * hints are handed out one at a time by `POST /api/problems/[slug]/hints`.
+ */
+export type PublicProblem = Omit<Problem, "solutions" | "hints">;
+
 /** Lightweight info for lists and navigation (no seed data, no solutions). */
 export type ProblemSummary = Pick<
   Problem,
@@ -254,6 +261,12 @@ export const LessonSchema = z
 export type Lesson = z.infer<typeof LessonSchema>;
 
 export type LessonSummary = Pick<Lesson, "id" | "slug" | "title" | "summary" | "stage">;
+
+/** A lesson task as the browser gets it: no solution (checked by the server). */
+export type PublicLessonTask = Omit<Lesson["tasks"][number], "solution">;
+
+/** A lesson as the browser gets it: every task without its solution. */
+export type PublicLesson = Omit<Lesson, "tasks"> & { tasks: PublicLessonTask[] };
 
 /** The keyword a lesson teaches, from the start of its title ("SELECT: choosing what to see" -> "SELECT"). */
 export const lessonTopic = (l: Pick<Lesson, "title">): string => l.title.split(":")[0]!;

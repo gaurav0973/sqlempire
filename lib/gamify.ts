@@ -2,8 +2,9 @@ import type { ProgressState } from "@/store/types";
 import { activeDaysIn, dayTotal, longestStreak } from "./streak";
 
 /**
- * Badges for the profile page. Everything here is worked out from the progress a learner already has
- * (solves, lesson tasks, daily activity), so nothing extra is stored or can drift.
+ * Badges for the profile page, worked out from the progress a learner already has (solves, lesson tasks,
+ * daily activity). The server (GET /api/profile) saves each badge the first time it is earned, with the
+ * date, so a badge is never taken away later; withSaved puts the two together.
  */
 
 export interface ProblemInfo {
@@ -73,6 +74,8 @@ export interface Badge {
   value: number;
   max: number;
   earned: boolean;
+  /** When it was first earned (ISO time), once the server has saved it. */
+  earnedAt?: string;
 }
 
 const badge = (
@@ -110,4 +113,15 @@ export function badgesFor(s: Stats): Badge[] {
     badge("streak30", "Habit formed", "A 30-day streak", "flame", s.bestStreak, 30),
     badge("hundred", "Hundred actions", "100 submissions, solves and tasks", "run", s.actions, 100),
   ];
+}
+
+/**
+ * The badges with the ones already saved for the learner: a saved badge stays earned, with its date,
+ * even if the progress behind it is no longer there or the rule has changed.
+ */
+export function withSaved(badges: Badge[], saved: ReadonlyMap<string, string>): Badge[] {
+  return badges.map((b) => {
+    const at = saved.get(b.id);
+    return at ? { ...b, earned: true, value: b.max, earnedAt: at } : b;
+  });
 }

@@ -3,12 +3,14 @@ import { NextResponse } from "next/server";
 
 /**
  * Everything except these needs a signed-in user. The home page stays open so a visitor can see what the
- * site is and where to sign in; the sign-in pages must be open or nobody could ever sign in.
+ * site is and where to sign in; the sign-in pages must be open or nobody could ever sign in; Clerk's
+ * webhook has no session and proves itself with its signature instead (app/api/webhooks/clerk).
  */
 const isPublic = createRouteMatcher([
   "/",
   "/sign-in(.*)",
   "/sign-up(.*)",
+  "/api/webhooks/clerk",
   "/robots.txt",
   "/sitemap.xml",
 ]);

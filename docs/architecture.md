@@ -63,5 +63,9 @@ flowchart LR
   screens use; the account copy is synced behind it.
 - **Content is files, not database rows.** Problems, lessons, theory, interview and concepts stay in
   `content/` (reviewed in git, checked at build time). The database holds only per-learner data.
+- **The browser never gets the answers.** Pages pass `PublicProblem` and `PublicLesson`
+  (`toPublicProblem`, `toPublicLesson`): no solutions, no hints. Answers are checked by the server and
+  every route is listed in [api.md](./api.md). Lint stops `ui/` and `store/` importing `db/`,
+  `engine/server-check` or `lib/http`.
 - **No dead code.** A test or the type checker should fail when something is removed; unused exports and
   files are deleted rather than kept "just in case".

@@ -76,16 +76,31 @@ const DAY_MS = 86_400_000;
  * out nonsense; it does not try to prove the learner was active.
  */
 export function badActivity(delta: Delta, now: Date = new Date()): string | null {
-  const latest = new Date(now.getTime() + 2 * DAY_MS).toISOString().slice(0, 10);
   for (const day of Object.keys(delta.activity)) {
-    const t = Date.parse(`${day}T00:00:00Z`);
-    if (Number.isNaN(t) || new Date(t).toISOString().slice(0, 10) !== day)
-      return `"${day}" is not a date`;
-    if (day > latest) return `"${day}" is in the future`;
-    if (day < "2020-01-01") return `"${day}" is too long ago`;
+    const bad = badDay(day, now);
+    if (bad) return bad;
   }
   return null;
 }
+
+/** Null when `day` is a plausible local date for a learner (see badActivity), otherwise why not. */
+export function badDay(day: string, now: Date = new Date()): string | null {
+  const latest = new Date(now.getTime() + 2 * DAY_MS).toISOString().slice(0, 10);
+  const t = Date.parse(`${day}T00:00:00Z`);
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(day) ||
+    Number.isNaN(t) ||
+    new Date(t).toISOString().slice(0, 10) !== day
+  )
+    return `"${day}" is not a date`;
+  if (day > latest) return `"${day}" is in the future`;
+  if (day < "2020-01-01") return `"${day}" is too long ago`;
+  return null;
+}
+
+/** The learner's day when it is plausible, otherwise today in UTC. */
+export const dayOrToday = (day: string | undefined | null, now: Date = new Date()): string =>
+  day && !badDay(day, now) ? day : now.toISOString().slice(0, 10);
 
 const earliest = (a?: string, b?: string) => (a && b ? (a < b ? a : b) : (a ?? b));
 

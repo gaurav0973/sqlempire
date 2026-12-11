@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import type { Lesson } from "@/content/schema";
+import type { PublicLessonTask } from "@/content/schema";
 import { Check } from "../icons";
 import { RichLine } from "../code-text";
 
@@ -11,7 +11,7 @@ export function LessonTasks({
   active,
   onPick,
 }: {
-  tasks: Lesson["tasks"];
+  tasks: PublicLessonTask[];
   doneTasks: number[];
   active: number;
   onPick: (i: number) => void;

@@ -9,7 +9,9 @@ The three-panel page that problems and lessons share: a left panel, the canvas, 
 `store/use-play.ts` runs, previews and checks a query for both pages, and does not know which kind it is
 driving. The page hands it a **sink** (`store/sinks.ts`) that decides what a result means: a problem's sink
 saves the editor text, counts attempts and solves the problem; a lesson's sink only marks the task done.
-Add a third kind of page by writing a third sink, not by branching in the store. The rules are tested
+Checking is done by the server: the page also hands the store a **checker** (`store/checker.ts`) that posts
+the query to the problem's or the lesson task's check route ([api.md](./api.md)). The browser never has the
+solutions. Add a third kind of page by writing a third sink, not by branching in the store. The rules are tested
 without React or the engine in `store/sinks.test.ts`.
 
 ## Panels
@@ -23,7 +25,9 @@ without React or the engine in `store/sinks.test.ts`.
 ## Left panel on a problem
 
 Tabs: **Problem** (statement, return columns, order rule, tables), **Tables** (every row, with key
-markers), **Hints** (revealed one at a time) and **Concepts** ([concepts.md](./concepts.md)). Prev and next
+markers), **Hints** (revealed one at a time; their text comes from `POST /api/problems/[slug]/hints`, which saves the
+reveal), **Concepts** ([concepts.md](./concepts.md)) and **Submissions** (the learner's past submissions from
+`GET /api/submissions`, newest first; any one can be put back in the editor). Prev and next
 links run along the bottom. A lesson's left panel is in [learn.md](./learn.md).
 
 ## Editor

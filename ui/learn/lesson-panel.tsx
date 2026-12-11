@@ -1,7 +1,12 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import type { InterviewQuestion, Lesson, LessonSummary, ProblemSummary } from "@/content/schema";
+import type {
+  InterviewQuestion,
+  LessonSummary,
+  ProblemSummary,
+  PublicLesson,
+} from "@/content/schema";
 import { TabPanel, Tabs } from "../primitives";
 import { CodeBlock, Prose } from "../code-text";
 import { LessonTasks } from "./lesson-tasks";
@@ -21,7 +26,7 @@ export function LessonPanel({
   interview,
   next,
 }: {
-  lesson: Lesson;
+  lesson: PublicLesson;
   total: number;
   doneTasks: number[];
   active: number;

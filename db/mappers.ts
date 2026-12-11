@@ -28,20 +28,38 @@ export function toSnapshot(
   return out;
 }
 
+/**
+ * Problem rows from a browser's delta. A solve is never taken from the browser: only the check route,
+ * after checking the answer itself, marks a problem solved. So `solved` is always false here, and the
+ * save keeps whatever the database already holds.
+ */
 export function problemRows(userId: string, delta: Delta) {
   return Object.entries(delta.problems).map(([problemSlug, p]) => ({
     userId,
     problemSlug,
-    solved: p.solved,
-    solvedAt: p.solvedAt ? new Date(p.solvedAt) : null,
+    solved: false,
+    solvedAt: null,
     attempts: p.attempts,
     hintsUsed: p.hintsUsed,
     lastQuery: p.lastQuery ?? null,
   }));
 }
 
-export const lessonRows = (userId: string, delta: Delta) =>
-  delta.lessons.map(({ lesson, task }) => ({ userId, lessonSlug: lesson, taskIndex: task }));
+/**
+ * What a checked problem submission changes, given whether the problem was already solved. The rules
+ * match the browser's (store/sinks.ts): every submission before the solve counts as an attempt, the one
+ * that solves it included; once solved, a passing resubmission changes nothing and a failing one is only
+ * logged for the day.
+ */
+export function problemSubmitEffect(alreadySolved: boolean, pass: boolean) {
+  return {
+    /** Added to the problem's attempt count. */
+    attempts: alreadySolved ? 0 : 1,
+    /** Added to the day's submissions. */
+    dayAttempts: alreadySolved && pass ? 0 : 1,
+    firstSolve: pass && !alreadySolved,
+  };
+}
 
 export const activityRows = (userId: string, delta: Delta) =>
   Object.entries(delta.activity).map(([day, a]) => ({ userId, day, ...a }));

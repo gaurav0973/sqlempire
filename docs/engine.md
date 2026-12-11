@@ -29,6 +29,10 @@ there instead of repeating them.
 
 ## Checking an answer
 
+Answers are checked **on the server**, which alone has the reference solutions: the browser's worker only
+runs and draws queries. The server runs the same `LevelSession` in a Node worker thread
+(`engine/check-job.ts`, `engine/check-worker.ts`, `engine/server-check.ts`); see [api.md](./api.md#checking-answers-on-the-server).
+
 `engine/validator.ts` compares the learner's result with the reference solutions and reports exactly what
 differs: wrong columns, wrong row count, missing or extra rows (with a diff), or wrong order on problems
 where order matters. SQLite errors are translated into plain English with a suggested fix

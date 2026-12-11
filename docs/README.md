@@ -11,6 +11,7 @@ One file per feature. Each fact lives in one file; the others link to it.
 | [learn.md](./learn.md) | The Learn track: lessons, tasks, and why the lessons run in this order |
 | [interview.md](./interview.md) | The interview questions: the page, the data file and how they were chosen |
 | [theory.md](./theory.md) | The Theory page: the question file, and the research behind it (keys, ACID, indexes, scaling) |
+| [api.md](./api.md) | Every API route: content, server-side answer checks, hints, progress, submissions, profile, the Clerk webhook |
 | [database.md](./database.md) | The Neon database: what is saved, the schema, how the browser and the account stay in step, the API, setup |
 | [auth.md](./auth.md) | Sign-in with Clerk, which routes are public, and going to production |
 | [profile.md](./profile.md) | The profile page: streaks, the activity graph and their rules |

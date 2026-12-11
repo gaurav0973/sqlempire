@@ -6,6 +6,7 @@ import {
   getLessonSummaries,
   getSummaries,
   loadLessons,
+  toPublicLesson,
 } from "@/content/loader";
 import { LearnWorkspace } from "@/ui/learn/learn-workspace";
 
@@ -40,7 +41,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[slug]">)
     .filter((p): p is NonNullable<typeof p> => !!p);
   return (
     <LearnWorkspace
-      lesson={lesson}
+      lesson={toPublicLesson(lesson)}
       total={all.length}
       nav={{ prev: all[i - 1], next: all[i + 1] }}
       practice={practice}

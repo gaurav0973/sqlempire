@@ -12,7 +12,7 @@ import {
   recentDays,
   addDays,
 } from "@/lib/streak";
-import { badgesFor, statsFor } from "@/lib/gamify";
+import { badgesFor, statsFor, withSaved } from "@/lib/gamify";
 import { isLessonDone, nextStep, solvedCount } from "@/store/rules";
 import { useHydrateProgress, useProgress } from "@/store/use-progress";
 import { buttonClass } from "../button-class";
@@ -21,6 +21,7 @@ import { Progress } from "../chai/ui/progress";
 import { ArrowUpRight } from "../icons";
 import { ActivityGraph } from "./activity-graph";
 import { Badges } from "./badges";
+import { useSavedBadges } from "./use-saved-badges";
 
 const levelName = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
 
@@ -110,6 +111,9 @@ export function ProfileView({
         today,
       )
     : null;
+
+  const saved = useSavedBadges(today, synced);
+  const badges = stats ? withSaved(badgesFor(stats), saved) : null;
 
   const step = nextStep(lessons, taskCounts, slugs, state);
   const next =
@@ -253,9 +257,9 @@ export function ProfileView({
         ) : null}
       </section>
 
-      {stats ? (
+      {badges ? (
         <div className="mt-6">
-          <Badges badges={badgesFor(stats)} />
+          <Badges badges={badges} />
         </div>
       ) : null}
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   applyDelta,
   badActivity,
+  dayOrToday,
   DeltaSchema,
   diffProgress,
   emptySnapshot,
@@ -204,5 +205,15 @@ describe("activity", () => {
     );
     expect(DeltaSchema.safeParse({ activity: { "12/11/2026": day(1) } }).success).toBe(false);
     expect(DeltaSchema.safeParse({ activity: { "2026-12-11": day(-1) } }).success).toBe(false);
+  });
+});
+
+describe("dayOrToday", () => {
+  const now = new Date("2026-12-11T12:00:00Z");
+  it("keeps a plausible local day and falls back to today in UTC", () => {
+    expect(dayOrToday("2026-12-12", now)).toBe("2026-12-12");
+    expect(dayOrToday("2026-02-30", now)).toBe("2026-12-11");
+    expect(dayOrToday("2030-01-01", now)).toBe("2026-12-11");
+    expect(dayOrToday(undefined, now)).toBe("2026-12-11");
   });
 });

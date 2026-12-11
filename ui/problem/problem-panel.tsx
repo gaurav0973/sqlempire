@@ -5,7 +5,7 @@ import {
   leetcodeUrl,
   SECTIONS,
   type Concept,
-  type Problem,
+  type PublicProblem,
   type ProblemSummary,
 } from "@/content/schema";
 import { CodeBlock, InlineCode, Prose } from "../code-text";
@@ -15,8 +15,13 @@ import { Badge, Button, TabPanel, Tabs } from "../primitives";
 import { ArrowUpRight, Bulb, Check, Lock } from "../icons";
 import { ProblemFeedback } from "./problem-feedback";
 import { TablesPanel } from "./tables-panel";
+import { SubmissionsList } from "./submissions-list";
+import { useHints } from "./use-hints";
 
-type Tab = "problem" | "tables" | "hints" | "concepts" | "feedback";
+/** Every problem has three hints; their text comes from the server as they are revealed. */
+const HINTS = 3;
+
+type Tab = "problem" | "tables" | "hints" | "concepts" | "feedback" | "submissions";
 
 const levelName = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
 
@@ -29,7 +34,7 @@ export function ProblemPanel({
   next,
   attempts,
 }: {
-  problem: Problem;
+  problem: PublicProblem;
   /** The glossary entries this problem uses, shown in the Concepts tab. */
   concepts: Concept[];
   solved: boolean;
@@ -49,6 +54,7 @@ export function ProblemPanel({
   }
   const tab: Tab = picked === "feedback" && !verdict ? "problem" : picked;
   const section = SECTIONS.find((s) => s.id === problem.section)!;
+  const hints = useHints(problem.slug, hintsRevealed);
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="px-4 pt-4">
@@ -106,6 +112,7 @@ export function ProblemPanel({
             label: "Concepts",
             badge: <span className="text-ink-muted text-[10px]">{concepts.length}</span>,
           },
+          { id: "submissions", label: "Submissions" },
         ]}
       />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
@@ -177,17 +184,23 @@ export function ProblemPanel({
           className="flex flex-col gap-2 outline-none"
         >
           <p className="text-ink-muted text-xs">Each hint says more. The third is the answer.</p>
-          {problem.hints.map((h, i) => (
+          {Array.from({ length: HINTS }, (_, i) => (
             <div
               key={i}
               className={`rounded-xl border p-3 text-sm ${i < hintsRevealed ? "border-card-edge-hover" : "border-border text-ink-muted border-dashed"}`}
             >
               <p className="text-ink-muted mb-1 text-xs font-medium">Hint {i + 1}</p>
               {i < hintsRevealed ? (
-                i === 2 ? (
-                  <CodeBlock code={h} />
+                hints.hints[i] === undefined ? (
+                  <p className="text-ink-muted text-xs" role="status">
+                    {hints.failed
+                      ? "Could not load this hint. Reload the page to try again."
+                      : "Loading…"}
+                  </p>
+                ) : i === 2 ? (
+                  <CodeBlock code={hints.hints[i]} />
                 ) : (
-                  <Prose text={h} className="leading-relaxed" />
+                  <Prose text={hints.hints[i]} className="leading-relaxed" />
                 )
               ) : i === hintsRevealed ? (
                 <Button
@@ -215,6 +228,14 @@ export function ProblemPanel({
           {concepts.map((c) => (
             <ConceptNote key={c.name} concept={c} />
           ))}
+        </TabPanel>
+        <TabPanel
+          idPrefix="brief"
+          id="submissions"
+          active={tab === "submissions"}
+          className="outline-none"
+        >
+          {tab === "submissions" ? <SubmissionsList slug={problem.slug} /> : null}
         </TabPanel>
       </div>
     </div>

@@ -7,10 +7,13 @@ the one the screens read, so the site works the same offline and never waits on 
 
 | Data | Where | Why |
 | --- | --- | --- |
-| Problems, lessons, theory, interview and concepts | Files in `content/`, built into the site; theory, interview and concepts also served by `GET /api/content/[kind]` | Easy to edit, reviewed in git, checked at build time. Content is deliberately **not** in the database |
-| Running a query, the canvas, checking an answer | The browser (sql.js) | No server round trip; the flow is unchanged |
-| Solved, attempts, hints used, last query, lesson tasks passed | **Database**, mirrored in the browser | Follows the learner across devices |
+| Problems, lessons, theory, interview and concepts | Files in `content/`, served by the API ([api.md](./api.md)) | Easy to edit, reviewed in git, checked at build time. Content is deliberately **not** in the database |
+| Running a query and the canvas | The browser (sql.js) | No server round trip while typing |
+| Checking an answer, solutions and hints | **The server** | The browser never has the answers, and a solve cannot be faked |
+| Solved, attempts, hints used, last query, lesson tasks passed | **Database**, mirrored in the browser | Follows the learner across devices. Solves and passed tasks are written only by the check routes |
+| Every submission (query, verdict, time) | **Database** | The Submissions tab, and a history that is not just counters |
 | What they did each day (submissions, solves, lesson tasks) | **Database**, mirrored in the browser | Streaks and the profile graph |
+| Badges earned, with the date | **Database** | A badge is never taken away, even if the rules change |
 | Layout, theme, playback speed | The browser only | Belongs to a device, not a person |
 | Name, email, password, sign-in methods | Clerk | Identity is Clerk's; the database stores only its user id |
 
@@ -27,7 +30,13 @@ the one the screens read, so the site works the same offline and never waits on 
   (sent by their browser), so a streak follows their calendar. Counts only go up, and two devices on the same day
   merge by taking the larger value, not the sum.
 
-All three progress tables reference `users` with `ON DELETE CASCADE`, so deleting a user removes their progress.
+- `submissions`: `id`, `user_id`, `kind` (`problem` or `lesson`), `slug`, `task` (lessons only), `query`,
+  `pass`, `verdict` (the verdict kind, or `error`), `created_at`. Indexed by (`user_id`, `kind`, `slug`,
+  `created_at`). Written only by the check routes.
+- `user_badges`: primary key (`user_id`, `badge_id`); `earned_at`. Saved by `GET /api/profile` the first
+  time a badge is earned.
+
+Every table references `users` with `ON DELETE CASCADE`, so deleting a user removes their progress.
 Slugs are not foreign keys because the content is not in the database; the API checks them against
 `content/generated/slugs.json` instead (regenerated on every build, and a test fails if it goes stale).
 
@@ -47,33 +56,27 @@ Slugs are not foreign keys because the content is not in the database; the API c
 - If this browser held progress for a different account, it is dropped instead of merged into the new one.
   On sign-out the browser copy is cleared after pending changes are sent.
 
-## The API (`app/api/progress/route.ts`)
+## The API
 
-Signed-in only; the proxy answers a signed-out call with 401 and the handler checks again.
-
-- `GET` returns `{ problems, lessons }` for the caller.
-- `PATCH` takes a delta and saves it. Rejected with 400 if a slug or task number is not in the content, a
-  value is out of range, or the body is malformed; 413 over 600 KB.
-- `DELETE` forgets the caller's progress.
-- The user id always comes from the session, never from the request body. 503 `database_not_configured`
-  means `DATABASE_URL` is missing; the site keeps working on the browser copy.
+The routes, what they accept and their errors are in [api.md](./api.md). In short: `GET/PATCH/DELETE
+/api/progress` for the mirrored progress (PATCH cannot mark a solve or a passed task), the check routes for
+submissions, `GET /api/submissions` and `GET /api/profile`.
 
 ## Setup
 
 1. Create a Neon project and copy the **pooled** connection string.
 2. Put it in `.env.local` as `DATABASE_URL=` (the line is already there, empty), and in the host's
    environment variables for production. It is a secret: never prefix it with `NEXT_PUBLIC_`.
-3. Create the tables: `npm run db:migrate` (applies `drizzle/`). `npm run db:push` is a shortcut for a
+3. Create the tables: `npm run db:migrate` (applies `drizzle/`; `0002` adds `submissions` and
+   `user_badges`, and must be applied before deploying the server-side checks). `npm run db:push` is a shortcut for a
    throwaway database.
 4. After changing `db/schema.ts`, run `npm run db:generate` and commit the new file in `drizzle/`.
    `npm run db:studio` opens a browser view of the data.
 
 ## Not built yet
 
-- Per-attempt history (every submission with its query and result). `daily_activity` is only the daily total.
-- Moving the answer check to the server, which would also hide the solutions.
-- Deleting a user's rows when they delete their Clerk account (a Clerk webhook; `ON DELETE CASCADE` does the rest).
-- Showing the "could not sync" notice in the interface (the store sets `degradedReason`; nothing displays it).
+- Progress saved in the browser before server checks existed, and never synced, keeps its solved ticks on
+  that device but is not counted by the server until the problem is submitted again.
 
 ## Rules
 

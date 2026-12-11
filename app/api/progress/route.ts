@@ -1,45 +1,31 @@
-import { auth } from "@clerk/nextjs/server";
-import { NextResponse } from "next/server";
 import known from "@/content/generated/slugs.json";
-import { DatabaseNotConfigured } from "@/db/client";
 import { clearProgress, loadProgress, saveDelta } from "@/db/progress";
+import { failed, json, noContent, readJson, requireUser } from "@/lib/http";
 import { badActivity, DeltaSchema, MAX_BODY_BYTES, unknownContent } from "@/lib/progress-sync";
 
-/** The signed-in learner's saved progress. Every answer is private to them and never cached. */
-const NO_STORE = { "Cache-Control": "private, no-store" };
-
-const json = (body: unknown, status: number) =>
-  NextResponse.json(body, { status, headers: NO_STORE });
-
-function failed(e: unknown) {
-  if (e instanceof DatabaseNotConfigured) return json({ error: "database_not_configured" }, 503);
-  console.error("progress api", e instanceof Error ? e.message : e);
-  return json({ error: "server_error" }, 500);
-}
-
+/**
+ * The signed-in learner's saved progress. Every answer is private to them and never cached.
+ *
+ * PATCH saves what the browser changed (query, attempts, hints, daily counts). It cannot mark a problem
+ * solved or a lesson task passed: only the check routes do that, after checking the answer on the server.
+ */
 export async function GET() {
-  const { userId } = await auth();
-  if (!userId) return json({ error: "unauthorized" }, 401);
+  const user = await requireUser();
+  if ("response" in user) return user.response;
   try {
-    return json(await loadProgress(userId), 200);
+    return json(await loadProgress(user.userId));
   } catch (e) {
-    return failed(e);
+    return failed(e, "progress api");
   }
 }
 
 export async function PATCH(request: Request) {
-  const { userId } = await auth();
-  if (!userId) return json({ error: "unauthorized" }, 401);
+  const user = await requireUser();
+  if ("response" in user) return user.response;
 
-  const text = await request.text();
-  if (text.length > MAX_BODY_BYTES) return json({ error: "too_large" }, 413);
-  let body: unknown;
-  try {
-    body = JSON.parse(text);
-  } catch {
-    return json({ error: "invalid_json" }, 400);
-  }
-  const parsed = DeltaSchema.safeParse(body);
+  const read = await readJson(request, MAX_BODY_BYTES);
+  if ("response" in read) return read.response;
+  const parsed = DeltaSchema.safeParse(read.body);
   if (!parsed.success) return json({ error: "invalid_body" }, 400);
   const unknown = unknownContent(parsed.data, known);
   if (unknown) return json({ error: "unknown_content", detail: unknown }, 400);
@@ -47,20 +33,20 @@ export async function PATCH(request: Request) {
   if (implausible) return json({ error: "invalid_activity", detail: implausible }, 400);
 
   try {
-    await saveDelta(userId, parsed.data);
-    return new NextResponse(null, { status: 204, headers: NO_STORE });
+    await saveDelta(user.userId, parsed.data);
+    return noContent();
   } catch (e) {
-    return failed(e);
+    return failed(e, "progress api");
   }
 }
 
 export async function DELETE() {
-  const { userId } = await auth();
-  if (!userId) return json({ error: "unauthorized" }, 401);
+  const user = await requireUser();
+  if ("response" in user) return user.response;
   try {
-    await clearProgress(userId);
-    return new NextResponse(null, { status: 204, headers: NO_STORE });
+    await clearProgress(user.userId);
+    return noContent();
   } catch (e) {
-    return failed(e);
+    return failed(e, "progress api");
   }
 }

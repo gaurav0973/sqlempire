@@ -42,8 +42,10 @@ merge of this browser and the account ([database.md](./database.md)).
 
 ## Badges (`lib/gamify.ts`, tested)
 
-Nothing extra is stored: the badges are worked out from progress the learner already has, so the same
-progress always gives the same result and nothing can drift out of step.
+Badges are worked out from the progress a learner has. `GET /api/profile` works them out on the server from
+the database and saves each one the first time it is earned, with the date (`user_badges`). A saved badge
+stays earned, and shows "Earned 11 Dec 2026", even if the rules change later. Until the server answers (or
+if it cannot be reached) the page shows the badges worked out from this browser's progress.
 
 - **The list:** solves (1, 10, 25, 50), a hard problem, ten solves without a hint, a cleared section and all
   sections, a finished lesson and all lessons, 50 lesson tasks, streaks of 3, 7 and 30 days, and 100 actions.

@@ -2,14 +2,15 @@
 /**
  * Main-thread facade over the SQL worker: lazy start, per-call watchdog timeouts (terminate and
  * respawn on overrun), crash recovery, and automatic re-seeding of the current problem after restart.
+ * It runs and draws queries only; answers are checked on the server (store/checker.ts).
  */
 import * as Comlink from "comlink";
 import type { Table } from "@/content/schema";
 import type { VizOutcome } from "@/visualizer/types";
 import { timeoutError } from "./errors";
-import type { CheckSpec, SessionMode } from "./session";
+import type { SessionMode } from "./session";
 import type { WorkerApi } from "./sql.worker";
-import { LIMITS, type CheckOutcome, type FriendlyError, type RunOutcome } from "./types";
+import { LIMITS, type FriendlyError, type RunOutcome } from "./types";
 
 class TimeoutErr extends Error {}
 class CrashErr extends Error {}
@@ -123,9 +124,6 @@ export class SqlEngine {
 
   run(sql: string): Promise<RunOutcome> {
     return this.call<RunOutcome>((a) => a.run(sql), LIMITS.runTimeoutMs);
-  }
-  check(sql: string, spec: CheckSpec): Promise<CheckOutcome> {
-    return this.call<CheckOutcome>((a) => a.check(sql, spec), LIMITS.runTimeoutMs * 2);
   }
   visualize(sql: string): Promise<VizOutcome> {
     return this.call<VizOutcome>((a) => a.visualize(sql), LIMITS.vizTimeoutMs);

@@ -19,6 +19,11 @@ const eslintConfig = defineConfig([
               message:
                 "The content loader is server-only (node:fs). Take the data as props from a page.",
             },
+            {
+              group: ["@/db/*", "@/engine/server-check", "@/lib/http"],
+              message:
+                "Server-only: the browser reaches the database and the answer checker through app/api.",
+            },
           ],
         },
       ],
@@ -31,6 +36,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The bundled answer-check worker (scripts/build-check-worker.mjs).
+    "engine/generated/**",
   ]),
 ]);
 
