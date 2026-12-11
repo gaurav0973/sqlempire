@@ -54,3 +54,27 @@ export async function sendAdmin(
     return "network_error";
   }
 }
+
+/** Like sendAdmin, but keeps the list of problems an admin route found with what was sent. */
+export async function sendAdminForm(
+  url: string,
+  method: "POST" | "PUT" | "PATCH",
+  body: unknown,
+): Promise<{ ok: true } | { ok: false; problems: string[] }> {
+  try {
+    const r = await fetch(url, {
+      method,
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (r.ok) return { ok: true };
+    const b = (await r.json().catch(() => null)) as { error?: string; problems?: string[] } | null;
+    return {
+      ok: false,
+      problems: b?.problems ?? [`Did not work (${b?.error ?? `HTTP ${r.status}`}).`],
+    };
+  } catch {
+    return { ok: false, problems: ["Could not reach the server."] };
+  }
+}

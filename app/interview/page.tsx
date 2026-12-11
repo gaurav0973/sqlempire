@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { getLessonSummaries, loadInterview } from "@/content/loader";
+import { getLessonSummaries } from "@/content/loader";
+import { getCatches } from "@/content/questions";
 import { Backdrop } from "@/ui/chai/backdrop";
 import { InterviewList } from "@/ui/interview/interview-list";
 
@@ -10,11 +11,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/interview" },
 };
 
-export default function InterviewPage() {
+export default async function InterviewPage() {
   return (
     <div className="relative">
       <Backdrop />
-      <InterviewList lessons={getLessonSummaries()} questions={loadInterview()} />
+      <InterviewList lessons={getLessonSummaries()} questions={await getCatches()} />
     </div>
   );
 }

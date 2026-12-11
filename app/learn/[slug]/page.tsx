@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
-  getInterviewFor,
   getLesson,
   getLessonSummaries,
   getSummaries,
@@ -9,6 +8,7 @@ import {
   toPublicLesson,
 } from "@/content/loader";
 import { LearnWorkspace } from "@/ui/learn/learn-workspace";
+import { getCatchesFor } from "@/content/questions";
 
 export const dynamicParams = false;
 
@@ -45,7 +45,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[slug]">)
       total={all.length}
       nav={{ prev: all[i - 1], next: all[i + 1] }}
       practice={practice}
-      interview={getInterviewFor(lesson.slug)}
+      interview={await getCatchesFor(lesson.slug)}
     />
   );
 }

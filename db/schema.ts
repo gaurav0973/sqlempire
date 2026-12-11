@@ -19,6 +19,7 @@ import {
   smallint,
   text,
   timestamp,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 const at = (name: string) => timestamp(name, { withTimezone: true });
@@ -179,4 +180,55 @@ export const adminAudit = pgTable(
     createdAt: at("created_at").notNull().defaultNow(),
   },
   (t) => [index("admin_audit_created_idx").on(t.createdAt)],
+);
+
+/**
+ * The theory questions (database basics, keys, ACID, indexes and so on), edited from the admin dashboard.
+ * Shown on /theory. Order is the topic's place in THEORY_TOPICS, then `position`. `content/theory.json`
+ * is the seed and a backup (`npm run db:seed-questions`), not what the site reads once these rows exist.
+ */
+export const theoryQuestions = pgTable(
+  "theory_questions",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    /** A slug from THEORY_TOPICS. */
+    topic: text("topic").notNull(),
+    question: text("question").notNull(),
+    answer: text("answer").notNull(),
+    example: text("example"),
+    position: integer("position").notNull(),
+    createdAt: at("created_at").notNull().defaultNow(),
+    updatedAt: at("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("theory_questions_question_uq").on(sql`lower(${t.question})`),
+    index("theory_questions_order_idx").on(t.topic, t.position),
+  ],
+);
+
+/**
+ * The catches (what interviewers ask about each lesson's topic), edited from the admin dashboard. Shown on
+ * /interview and inside each lesson. Order is the lesson's place in the course, then `position`.
+ * `content/interview.json` is the seed and a backup.
+ */
+export const catchQuestions = pgTable(
+  "catch_questions",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    /** The slug of the lesson that teaches the topic (a file in content/learn). */
+    lesson: text("lesson").notNull(),
+    /** "concept", "query" or "trap". */
+    kind: text("kind").notNull(),
+    question: text("question").notNull(),
+    answer: text("answer").notNull(),
+    example: text("example"),
+    position: integer("position").notNull(),
+    createdAt: at("created_at").notNull().defaultNow(),
+    updatedAt: at("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("catch_questions_question_uq").on(sql`lower(${t.question})`),
+    index("catch_questions_order_idx").on(t.lesson, t.position),
+    check("catch_questions_kind", sql`${t.kind} in ('concept', 'query', 'trap')`),
+  ],
 );

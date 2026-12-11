@@ -21,6 +21,10 @@ const WORDS: Record<string, string> = {
   grantBadge: "Gave a badge",
   revokeBadge: "Took a badge away",
   deleteSubmission: "Deleted a submission",
+  addQuestion: "Added a question",
+  editQuestion: "Edited a question",
+  moveQuestion: "Moved a question",
+  deleteQuestion: "Deleted a question",
   announcementOn: "Switched the banner on",
   announcementOff: "Switched the banner off",
 };

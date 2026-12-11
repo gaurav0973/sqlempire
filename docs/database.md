@@ -37,6 +37,10 @@ the one the screens read, so the site works the same offline and never waits on 
   time a badge is earned.
 - `site_settings`: `key` (primary key), `value`, `updated_at`, `updated_by`. Switches an admin sets from the
   dashboard; for now only `announcement`. Not learner data.
+- `theory_questions`: `id`, `topic` (a slug from `THEORY_TOPICS`), `question`, `answer`, `example`, `position`.
+  Unique on `lower(question)`. Edited on the dashboard; seeded from `content/theory.json`.
+- `catch_questions`: `id`, `lesson` (a lesson slug), `kind` (`concept`, `query`, `trap`), `question`, `answer`,
+  `example`, `position`. Unique on `lower(question)`. Edited on the dashboard; seeded from `content/interview.json`.
 - `admin_audit`: `id`, `admin_id`, `action`, `target`, `detail`, `created_at`. What the admins did from the
   dashboard. Append-only; `target` is not a foreign key, so entries outlive the person they were about.
 
@@ -73,7 +77,8 @@ submissions, `GET /api/submissions` and `GET /api/profile`.
    environment variables for production. It is a secret: never prefix it with `NEXT_PUBLIC_`.
 3. Create the tables: `npm run db:migrate` (applies `drizzle/`; `0002` adds `submissions` and
    `user_badges`, and must be applied before deploying the server-side checks; `0003` adds `site_settings`
-   and `admin_audit` for the dashboard). `npm run db:push` is a shortcut for a
+   and `admin_audit` for the dashboard; `0004` adds `theory_questions` and `catch_questions`, then run
+   `npm run db:seed-questions` once to fill them). `npm run db:push` is a shortcut for a
    throwaway database.
 4. After changing `db/schema.ts`, run `npm run db:generate` and commit the new file in `drizzle/`.
    `npm run db:studio` opens a browser view of the data.

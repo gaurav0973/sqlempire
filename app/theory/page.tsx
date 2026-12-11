@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { loadTheory } from "@/content/loader";
+import { getTheory } from "@/content/questions";
 import { Backdrop } from "@/ui/chai/backdrop";
 import { TheoryList } from "@/ui/theory/theory-list";
 
@@ -10,11 +10,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/theory" },
 };
 
-export default function TheoryPage() {
+export default async function TheoryPage() {
   return (
     <div className="relative">
       <Backdrop />
-      <TheoryList questions={loadTheory()} />
+      <TheoryList questions={await getTheory()} />
     </div>
   );
 }

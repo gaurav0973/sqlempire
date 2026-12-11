@@ -27,6 +27,7 @@ function DailyChart({ daily }: { daily: Data["daily"] }) {
   const w = 600;
   const h = 140;
   const bar = w / daily.length;
+  const bw = Math.min(bar - 4, 14);
   const total = daily.reduce((n, d) => n + d.submissions, 0);
   return (
     <figure className="flex flex-col gap-2">
@@ -43,18 +44,18 @@ function DailyChart({ daily }: { daily: Data["daily"] }) {
             <g key={d.day}>
               <title>{`${fmtDay(d.day)}: ${d.submissions} submissions, ${d.passes} correct, ${d.newUsers} new`}</title>
               <rect
-                x={i * bar + 2}
+                x={i * bar + (bar - bw) / 2}
                 y={h - hs}
-                width={bar - 4}
+                width={bw}
                 height={Math.max(hs, d.submissions ? 1 : 0)}
                 rx="2"
                 fill="currentColor"
                 opacity="0.25"
               />
               <rect
-                x={i * bar + 2}
+                x={i * bar + (bar - bw) / 2}
                 y={h - hp}
-                width={bar - 4}
+                width={bw}
                 height={Math.max(hp, d.passes ? 1 : 0)}
                 rx="2"
                 fill="var(--highlight)"

@@ -2,6 +2,7 @@ import "server-only";
 import { desc, eq, sql, type SQL } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { getDb } from "./client";
+import { rows } from "./raw";
 import {
   adminAudit,
   dailyActivity,
@@ -14,11 +15,6 @@ import {
 } from "./schema";
 
 /** Everything the admin dashboard reads or changes. Only the admin API routes call these. */
-
-async function rows<T>(query: SQL): Promise<T[]> {
-  const r = (await getDb().execute(query)) as unknown as { rows?: T[] } | T[];
-  return Array.isArray(r) ? r : (r.rows ?? []);
-}
 
 const num = (v: unknown) => Number(v ?? 0);
 
@@ -36,46 +32,45 @@ export interface Overview {
 }
 
 export async function overview(): Promise<Overview> {
-  const [u] = await rows<Record<string, unknown>>(sql`
-    select count(*)::int as saved,
-      count(*) filter (where created_at > now() - interval '7 days')::int as new7,
-      count(*) filter (where last_seen_at > now() - interval '1 day')::int as active1,
-      count(*) filter (where last_seen_at > now() - interval '7 days')::int as active7,
-      count(*) filter (where last_seen_at > now() - interval '30 days')::int as active30
-    from users`);
-  const [s] = await rows<Record<string, unknown>>(sql`
-    select count(*)::int as total,
-      count(*) filter (where created_at > now() - interval '1 day')::int as last24h,
-      count(*) filter (where created_at > now() - interval '7 days')::int as last7d,
-      count(*) filter (where created_at > now() - interval '7 days' and pass)::int as pass7d
-    from submissions`);
-  const [solves] = await rows<{ n: number }>(
-    sql`select count(*)::int as n from problem_progress where solved`,
-  );
-  const [tasks] = await rows<{ n: number }>(
-    sql`select count(*)::int as n from lesson_task_progress`,
-  );
-  const daily = await rows<Record<string, unknown>>(sql`
-    select to_char(d, 'YYYY-MM-DD') as day,
-      (select count(*) from submissions where created_at::date = d)::int as submissions,
-      (select count(*) from submissions where created_at::date = d and pass)::int as passes,
-      (select count(*) from users where created_at::date = d)::int as new_users
-    from generate_series(current_date - 29, current_date, interval '1 day') as d
-    order by d`);
-  const verdicts = await rows<{ verdict: string; count: number }>(sql`
-    select verdict, count(*)::int as count from submissions
-    where created_at > now() - interval '30 days' group by verdict order by count desc`);
   const perProblem = sql`
     select slug, count(*)::int as submissions, count(*) filter (where pass)::int as passes,
       count(distinct user_id)::int as people
     from submissions where kind = 'problem' group by slug`;
-  const mostTried = await rows<Overview["mostTried"][number]>(
-    sql`select * from (${perProblem}) t order by submissions desc limit 8`,
-  );
-  const hardest = await rows<Overview["hardest"][number]>(
-    sql`select * from (${perProblem}) t where submissions >= 5
-        order by passes::float / submissions asc, submissions desc limit 8`,
-  );
+  // Independent reads, so they go out together.
+  const [[u], [s], [solves], [tasks], daily, verdicts, mostTried, hardest] = await Promise.all([
+    rows<Record<string, unknown>>(sql`
+      select count(*)::int as saved,
+        count(*) filter (where created_at > now() - interval '7 days')::int as new7,
+        count(*) filter (where last_seen_at > now() - interval '1 day')::int as active1,
+        count(*) filter (where last_seen_at > now() - interval '7 days')::int as active7,
+        count(*) filter (where last_seen_at > now() - interval '30 days')::int as active30
+      from users`),
+    rows<Record<string, unknown>>(sql`
+      select count(*)::int as total,
+        count(*) filter (where created_at > now() - interval '1 day')::int as last24h,
+        count(*) filter (where created_at > now() - interval '7 days')::int as last7d,
+        count(*) filter (where created_at > now() - interval '7 days' and pass)::int as pass7d
+      from submissions`),
+    rows<{ n: number }>(sql`select count(*)::int as n from problem_progress where solved`),
+    rows<{ n: number }>(sql`select count(*)::int as n from lesson_task_progress`),
+    rows<Record<string, unknown>>(sql`
+      select to_char(d, 'YYYY-MM-DD') as day,
+        (select count(*) from submissions where created_at::date = d)::int as submissions,
+        (select count(*) from submissions where created_at::date = d and pass)::int as passes,
+        (select count(*) from users where created_at::date = d)::int as new_users
+      from generate_series(current_date - 29, current_date, interval '1 day') as d
+      order by d`),
+    rows<{ verdict: string; count: number }>(sql`
+      select verdict, count(*)::int as count from submissions
+      where created_at > now() - interval '30 days' group by verdict order by count desc`),
+    rows<Overview["mostTried"][number]>(
+      sql`select * from (${perProblem}) t order by submissions desc limit 8`,
+    ),
+    rows<Overview["hardest"][number]>(
+      sql`select * from (${perProblem}) t where submissions >= 5
+          order by passes::float / submissions asc, submissions desc limit 8`,
+    ),
+  ]);
   return {
     users: {
       saved: num(u?.saved),
@@ -148,12 +143,12 @@ export async function listUsers(opts: {
         )})`
       : sql`where false`
     : sql``;
-  const page = await rows<Record<string, unknown>>(
-    sql`select t.* from (${userCounts}) t ${filter} order by t.last_seen_at desc limit ${opts.limit} offset ${opts.offset}`,
-  );
-  const [t] = await rows<{ n: number }>(
-    sql`select count(*)::int as n from (${userCounts}) t ${filter}`,
-  );
+  const [page, [t]] = await Promise.all([
+    rows<Record<string, unknown>>(
+      sql`select t.* from (${userCounts}) t ${filter} order by t.last_seen_at desc limit ${opts.limit} offset ${opts.offset}`,
+    ),
+    rows<{ n: number }>(sql`select count(*)::int as n from (${userCounts}) t ${filter}`),
+  ]);
   return { rows: page.map(toUserRow), total: t?.n ?? 0 };
 }
 

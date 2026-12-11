@@ -1,10 +1,6 @@
-import {
-  getInterviewFor,
-  getLessonSummaries,
-  getPublicLesson,
-  getSummaries,
-} from "@/content/loader";
+import { getLessonSummaries, getPublicLesson, getSummaries } from "@/content/loader";
 import { contentResponse, notFound } from "@/lib/http";
+import { getCatchesFor } from "@/content/questions";
 
 /**
  * One lesson as the lesson page shows it: its teaching, tables and tasks (without their solutions),
@@ -20,7 +16,7 @@ export async function GET(request: Request, { params }: RouteContext<"/api/lesso
   return contentResponse(request, {
     lesson,
     practice: lesson.practice.map((s) => problems.find((p) => p.slug === s)).filter(Boolean),
-    interview: getInterviewFor(slug),
+    interview: await getCatchesFor(slug),
     prev: all[i - 1] ?? null,
     next: all[i + 1] ?? null,
   });

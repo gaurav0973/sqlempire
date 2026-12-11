@@ -69,6 +69,8 @@ Every route here needs an admin: 401 when signed out, 404 when signed in but not
 | `GET /api/admin/content` | Per problem, lesson task and badge numbers, next to the counts in `content/` |
 | `GET /api/admin/system` | Table sizes, migrations, which settings are present (yes or no), runtime |
 | `GET`/`PUT /api/admin/settings` | The announcement banner. Logged |
+| `GET`/`POST`/`PUT`/`PATCH`/`DELETE /api/admin/questions/[kind]` | `kind` is `theory` or `catches`. List; add; change (`id` in the body); move up or down in its topic or lesson; delete (`?id=`). Checked by `content/question-rules.ts`, logged, and the pages refresh |
+| `GET /api/admin/questions/export?kind=` | The questions as `theory.json` or `interview.json`, to keep a copy in the repo |
 | `GET /api/admin/audit` | The latest 100 admin actions |
 
 ## Webhook

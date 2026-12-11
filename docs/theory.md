@@ -1,10 +1,11 @@
 # Theory questions
 
 The theory questions interviewers ask besides writing queries. They are live on the Theory page (`/theory`, the
-third tab after Learn and Practice) and stored once in `content/theory.json`. The query questions
-are in [interview.md](./interview.md).
+third tab after Learn and Practice). They live in the database (table `theory_questions`) and are edited from
+the admin dashboard, Questions tab; `content/theory.json` is the seed and a backup. The query questions are in
+[interview.md](./interview.md). See [dashboard.md](./dashboard.md#questions-in-the-database).
 
-## The page and the file
+## The page, the table and the seed file
 
 - Questions sit under topics (`THEORY_TOPICS`), each opening to a short answer and, sometimes, an example.
 - `content/theory.json`: an array in topic order, each with `id` (from 1), `topic` (a slug from `THEORY_TOPICS`

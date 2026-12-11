@@ -112,7 +112,13 @@ export function ConfirmButton({
   const [asking, setAsking] = useState(false);
   if (!asking)
     return (
-      <Button size="sm" variant="outline" disabled={disabled} onClick={() => setAsking(true)}>
+      <Button
+        size="sm"
+        variant="outline"
+        className="self-start"
+        disabled={disabled}
+        onClick={() => setAsking(true)}
+      >
         {label}
       </Button>
     );

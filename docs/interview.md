@@ -4,6 +4,10 @@ The SQL questions interviewers ask, one set per lesson, with a short answer each
 both reading one file: the Catches page (route `/interview`, the last tab, after Learn, Practice and Theory)
 lists all of them, and each lesson's Learn tab ends with its own.
 
+**They live in the database** (table `catch_questions`) and are edited from the admin dashboard, Questions tab:
+add, change, move up or down inside a lesson, delete. `content/interview.json` is the seed and a backup, not what
+the site reads once the table has rows. See [dashboard.md](./dashboard.md#questions-in-the-database).
+
 The theory questions (keys, transactions, indexes) are separate: see [theory.md](./theory.md).
 
 ## The page
@@ -19,11 +23,13 @@ The theory questions (keys, transactions, indexes) are separate: see [theory.md]
 - The recursive CTE question does not say what the canvas can draw; that is stated once, in
   [visualizer.md](./visualizer.md#limitations).
 
-## File format
+## Format
 
-`content/interview.json`, schema `InterviewQuestionSchema`: an array in lesson order, each with
+The same fields in the table, in `content/interview.json` (the seed and the Download file) and in the
+schema `InterviewQuestionSchema`: an array in lesson order, each with
 
-- `id`: its position, from 1;
+- `id`: its position, from 1 in the file (in the database an id is just a stable number; order comes from the
+  lesson and a `position`);
 - `lesson`: the slug of the lesson that teaches the topic;
 - `kind`: `concept` (explain it), `query` (write it) or `trap` (spot the bug);
 - `question` (up to 200 characters) and `answer` (up to 360), with `backticks` for code;
@@ -33,9 +39,12 @@ The theory questions (keys, transactions, indexes) are separate: see [theory.md]
 
 - **Each question appears once.** If two topics could host a question, it sits in the later one, where the
   learner has all the pieces. A test rejects the same question twice.
-- **Every lesson has at least one,** and the ids run in lesson order (the loader and a test check both).
+- **Every lesson has at least one,** and the ids run in lesson order (the loader and a test check both, on the
+  seed file).
 - **Examples run.** `content/interview.test.ts` runs each example on its lesson's own tables, so an example
-  cannot go stale.
+  cannot go stale. That test covers the seed file only: a catch added on the dashboard is checked for its shape
+  (`content/question-rules.ts`) but its example is not run, so try it on the lesson's canvas first. Download the
+  list and run `npm test` to check everything.
 - **The lesson teaches, the page rehearses.** A lesson walks through a technique; the answer here is the
   short version to say aloud. Keep answers to the reason, and do not copy the lesson's walkthrough.
 - **Checked on SQLite,** the engine on the site. Where it differs from MySQL (which LeetCode uses), the answer

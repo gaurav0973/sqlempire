@@ -25,7 +25,7 @@ flowchart LR
 
 | Path | Responsibility |
 | --- | --- |
-| `content/` | The data and its rules: problem, lesson, interview, theory and glossary JSON, the Zod schema, the loader, homepage copy (`home.ts`), table helpers (`tables.ts`) |
+| `content/` | The data and its rules: problem, lesson and glossary JSON, the seed files for theory and catches, `question-rules.ts` and `questions.ts` (the cached readers), the Zod schema, the loader, homepage copy (`home.ts`), table helpers (`tables.ts`) |
 | `engine/` | Running SQL: worker, client with watchdog, guard, session, validator, friendly errors ([engine.md](./engine.md)) |
 | `visualizer/` | Clause parser, stage computation, the canvas flow model ([visualizer.md](./visualizer.md)) |
 | `store/` | Saved progress and the page stores ([progress.md](./progress.md)) |
@@ -61,8 +61,11 @@ flowchart LR
 - **Depend on interfaces.** Progress goes through the `ProgressStore` interface, SQL through the engine
   client, so either can be replaced without touching the UI. The browser copy of progress is the one the
   screens use; the account copy is synced behind it.
-- **Content is files, not database rows.** Problems, lessons, theory, interview and concepts stay in
-  `content/` (reviewed in git, checked at build time). The database holds only per-learner data.
+- **Problems, lessons and concepts are files; theory and catches are database rows.** Problems, lessons and
+  the glossary stay in `content/` (reviewed in git, checked at build time: every solution is run). The theory
+  questions and the catches are in the database so an admin can edit them from the dashboard without a
+  deploy; `content/theory.json` and `content/interview.json` seed them and stand in when there is no database
+  (`content/questions.ts`). The rest of the database is per-learner data and the admin's own records.
 - **The browser never gets the answers.** Pages pass `PublicProblem` and `PublicLesson`
   (`toPublicProblem`, `toPublicLesson`): no solutions, no hints. Answers are checked by the server and
   every route is listed in [api.md](./api.md). Lint stops `ui/` and `store/` importing `db/`,

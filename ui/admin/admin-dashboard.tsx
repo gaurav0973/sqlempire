@@ -4,17 +4,20 @@ import { TabPanel, Tabs } from "../primitives";
 import { AuditTab } from "./audit-tab";
 import { ContentTab } from "./content-tab";
 import { OverviewTab } from "./overview-tab";
+import { QuestionsTab } from "./questions-tab";
 import { SiteTab } from "./site-tab";
 import { SubmissionsTab } from "./submissions-tab";
 import { SystemTab } from "./system-tab";
 import { UsersTab } from "./users-tab";
 
-type Tab = "overview" | "users" | "submissions" | "content" | "site" | "system" | "audit";
+type Tab =
+  "overview" | "users" | "submissions" | "questions" | "content" | "site" | "system" | "audit";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "users", label: "People" },
   { id: "submissions", label: "Submissions" },
+  { id: "questions", label: "Questions" },
   { id: "content", label: "Content" },
   { id: "site", label: "Site" },
   { id: "system", label: "System" },
@@ -32,7 +35,7 @@ export function AdminDashboard({ selfId }: { selfId: string }) {
           Run SQL Empire: people, submissions, content health, the site message and the system.
         </p>
       </header>
-      <div className="border-border overflow-x-auto border-b">
+      <div className="border-border overflow-x-auto overflow-y-hidden border-b pb-px">
         <Tabs
           idPrefix="admin"
           label="Dashboard sections"
@@ -52,6 +55,7 @@ export function AdminDashboard({ selfId }: { selfId: string }) {
           {t.id === "overview" ? <OverviewTab /> : null}
           {t.id === "users" ? <UsersTab selfId={selfId} /> : null}
           {t.id === "submissions" ? <SubmissionsTab /> : null}
+          {t.id === "questions" ? <QuestionsTab /> : null}
           {t.id === "content" ? <ContentTab /> : null}
           {t.id === "site" ? <SiteTab /> : null}
           {t.id === "system" ? <SystemTab /> : null}

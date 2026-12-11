@@ -1,12 +1,5 @@
 import demo from "@/content/generated/demo.json";
-import {
-  getLessonSummaries,
-  getProblem,
-  getSummaries,
-  loadInterview,
-  loadLessons,
-  loadTheory,
-} from "@/content/loader";
+import { getLessonSummaries, getProblem, getSummaries, loadLessons } from "@/content/loader";
 import { SECTIONS } from "@/content/schema";
 import { tableShapes } from "@/content/tables";
 import { buildFlow } from "@/visualizer/flow";
@@ -15,13 +8,15 @@ import { Backdrop } from "@/ui/chai/backdrop";
 import { AnimatedBadge } from "@/ui/chai/blocks/animated-badge";
 import { CtaPanel, StatStrip } from "@/ui/chai/blocks/landing";
 import { HomeActions } from "@/ui/home/home-actions";
+import { getCatches, getTheory } from "@/content/questions";
 import { Faq, HowItWorks, WhatsInside } from "@/ui/home/home-sections";
 import { LandingDemo } from "@/ui/home/landing-demo";
 import { SiteFooter } from "@/ui/home/site-footer";
 import { Reveal } from "@/ui/reveal";
 
 /** The homepage: composes the hero, the demo and the sections; the copy lives in content/home.ts. */
-export default function Home() {
+export default async function Home() {
+  const [theory, catches] = await Promise.all([getTheory(), getCatches()]);
   const problems = getSummaries();
   const lessons = getLessonSummaries();
   const demoProblem = getProblem(demo.slug)!;
@@ -58,7 +53,7 @@ export default function Home() {
               { value: String(SECTIONS.length), label: "sections, from SELECT to regex" },
               { value: String(lessons.length), label: "lessons, from SELECT to DELETE" },
               {
-                value: String(loadTheory().length + loadInterview().length),
+                value: String(theory.length + catches.length),
                 label: "theory questions and catches",
               },
             ]}
