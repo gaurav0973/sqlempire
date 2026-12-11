@@ -2,7 +2,7 @@
 
 ## Done
 
-1. **Scaffold:** static export, Tailwind, lint, format and test tooling.
+1. **Scaffold:** Next.js, Tailwind, lint, format and test tooling (first a static export, later the server runtime).
 2. **Engine:** worker, guard, watchdog, row caps, validator with diffs, friendly errors.
 3. **Visualizer:** every clause in [visualizer.md](./visualizer.md), with editor highlighting and a fallback.
 4. **Content:** the 50 problems as JSON, every reference solution agreeing.
@@ -25,20 +25,35 @@
     one check flow through play sinks ([workspace.md](./workspace.md)), the "where next" rule as a tested
     function, the loader kept off the client by a lint rule, and the plans for a database, Clerk and Dodo
     Payments ([database.md](./database.md), [auth.md](./auth.md), [payments.md](./payments.md)).
+18. **Sign-in and the server runtime:** Clerk, the gate in `proxy.ts` (everything except the home page needs
+    sign-in), and the move from a static export to a Next.js server build ([auth.md](./auth.md),
+    [deployment.md](./deployment.md)).
+19. **Progress in the account:** Neon through Drizzle, merged on sign-in and synced as small changes, with
+    the browser copy still driving the screens ([database.md](./database.md)).
+20. **Profile page:** a daily streak and a year of activity ([profile.md](./profile.md)).
+21. **Logo:** the mark in the header, the tab, app icons, the social preview and the sign-in card; a
+    one-line footer.
+22. **Content API:** theory, interview and concepts served at `/api/content/[kind]`, still from files.
 
 ## Next
 
 - **Architecture, still to do:** a second adapter behind the engine worker so the watchdog and reseed logic
   can be tested; splitting a problem into a public part and a checker part so solutions can be served
-  separately; one server runtime for the database, auth and payments.
+  separately; payments on the server runtime that now exists.
 - **Review fixes not done:** the canvas fitting its content on first load, links from a solved problem to its
   lesson and interview question, and larger tap targets and text on phones.
 - **Review pass:** light theme and phone width across all 50 problems.
 - **E2E tests:** Playwright for open problem, write query, submit, marked solved. Playwright is configured
   (`npm run test:e2e`) but has no specs yet.
+- **Production launch:** the Clerk production instance, OAuth apps, a Neon production branch and the host
+  variables ([deployment.md](./deployment.md#going-live-once)).
+- **Sync follow-ups:** show the "could not sync" notice outside the profile page, per-submission history,
+  deleting a learner's rows when they delete their account ([database.md](./database.md#not-built-yet)),
+  and a test of two browsers syncing one account.
+- **Public copy:** the homepage and page descriptions still say "no sign-up", which is no longer true.
 - **Security headers** ([deployment.md](./deployment.md#not-set-up-yet)).
-- **SEO:** sitemap, robots.txt and OpenGraph images. Problem and lesson pages already have titles and
-  descriptions.
+- **SEO:** sitemap and robots.txt. Lessons and problems are behind sign-in, so only the home page can be
+  indexed unless that changes. The social preview image exists.
 - **Lighthouse pass,** 90+ on all four.
 - **Name:** decide whether to keep "SQL Empire".
 
@@ -48,6 +63,8 @@ Visualizer limits are in [visualizer.md](./visualizer.md#limitations). Beyond th
 
 - Integer division differs from MySQL ([engine.md](./engine.md#sqlite-versus-mysql)).
 - A recursive CTE is drawn as one card, without its steps ([visualizer.md](./visualizer.md#limitations)).
+- Solutions are in the page data for signed-in learners, because the browser checks answers
+  ([payments.md](./payments.md)).
 - Only the sample rows on the site are checked, so a query can pass here and fail one of LeetCode's hidden
   tests.
 - Only a few problems have been looked at on screen in every section; the rest are covered by tests that

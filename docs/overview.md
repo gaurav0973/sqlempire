@@ -12,16 +12,17 @@ Live at sqlempire.mauryai.ai. The name "SQL Empire" is kept for now; the empire 
 
 ## Scope
 
-- No accounts, no backend, no payments: a fully static site.
+- Sign-in with Clerk is required for everything except the home page ([auth.md](./auth.md)). No payments yet.
 - SQL runs only in the browser ([engine.md](./engine.md)).
-- Progress stays in the browser ([progress.md](./progress.md)).
-- Minimal gamification: solved ticks and per-section counts. No XP, ranks, streaks, map or locks; every
-  problem is open.
+- Progress is saved to the learner's account in Neon, and mirrored in the browser so the screens never wait ([progress.md](./progress.md), [database.md](./database.md)).
+- Minimal gamification: solved ticks, per-section counts, and a daily streak with a year of activity on the
+  profile page ([profile.md](./profile.md)). No XP, ranks, map or locks; every problem is open to a signed-in
+  learner.
 
 ## Definition of done
 
-A visitor opens the site, picks any of the 50 problems, writes a query, watches every step of it run,
-submits it, sees specific feedback, and has it marked solved, without signing up, on desktop and on
+A learner signs in, picks any of the 50 problems, writes a query, watches every step of it run,
+submits it, sees specific feedback, and has it marked solved and saved to their account, on desktop and on
 mobile. The build fails if any content file is invalid or any reference solution disagrees. The site
 deploys with one command.
 
@@ -34,7 +35,7 @@ ranks from Soldier to Emperor, in maroon, gold and parchment. In December 2026 i
 | --- | --- |
 | 50 original levels plus a tutorial | The 50 LeetCode Top SQL 50 problems, same tables and outputs |
 | Empire story per level | Plain statement in our own words |
-| Map, unlocks, XP, ranks, streak, stars | Solved ticks and per-section counts |
+| Map, unlocks, XP, ranks, streak, stars | Solved ticks, per-section counts and a daily streak |
 | Maroon, gold and parchment | ChaiUI ([design.md](./design.md)) |
 | A step-by-step player under a stepper | The three-panel canvas workspace ([workspace.md](./workspace.md)) |
 

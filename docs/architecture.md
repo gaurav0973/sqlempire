@@ -1,8 +1,9 @@
 # Architecture
 
-A statically exported Next.js (App Router) site in strict TypeScript, with Tailwind v4, Zustand,
-framer-motion and Zod. Every page is pre-rendered at build time from validated JSON; in the browser, SQL
-runs in a Web Worker.
+A Next.js (App Router) site in strict TypeScript, with Tailwind v4, Zustand, framer-motion and Zod, on the
+server runtime ([deployment.md](./deployment.md)). The content pages are pre-rendered at build time from
+validated JSON; sign-in is Clerk, progress is saved to Neon through Drizzle; in the browser, SQL runs in a
+Web Worker.
 
 ```mermaid
 flowchart LR
@@ -10,13 +11,14 @@ flowchart LR
     JSON["content/*.json"] --> Loader["content/loader.ts<br/>Zod + cross-file checks"]
     Loader --> Validate["scripts/validate-content.ts<br/>runs every solution"]
     Loader --> Demo["scripts/build-demo.ts<br/>homepage demo"]
-    Loader --> Pages["static pages"]
+    Loader --> Pages["prerendered pages"]
   end
   subgraph Browser
     UI["ui/ + store/"] -->|Comlink| Worker["engine/sql.worker.ts<br/>sql.js"]
     Worker --> Viz["visualizer/<br/>stages and flow"]
   end
   Pages --> UI
+  UI -->|"/api/progress"| API["app/api + db/<br/>Clerk session, Drizzle, Neon"]
 ```
 
 ## Folders
@@ -32,11 +34,16 @@ flowchart LR
 | `ui/learn/` | The lesson pages: list, workspace wiring, lesson panel, tasks, output, done card ([learn.md](./learn.md)) |
 | `ui/interview/` | The Interview page: the filterable list and the question item ([interview.md](./interview.md)) |
 | `ui/theory/` | The Theory page list ([theory.md](./theory.md)) |
+| `ui/profile/` | The profile page and the activity graph ([profile.md](./profile.md)) |
 | `ui/home/` | Homepage sections, demo and hero buttons ([homepage.md](./homepage.md)) |
 | `ui/chai/` | ChaiUI theme pieces, registry components (`ui/`) and landing blocks (`blocks/`) ([design.md](./design.md)) |
 | `ui/` (root) | Small shared pieces: primitives, icons, editor, editor-styled text (`code-text`), result table, errors, verdict |
-| `app/` | Routes only: `/`, `/learn`, `/learn/[slug]`, `/problems`, `/problems/[slug]`, `/interview`, `/theory`, error and not-found |
-| `scripts/` | Build steps: content validation, homepage demo, copying the WASM |
+| `app/` | Routes only: `/`, `/learn`, `/learn/[slug]`, `/problems`, `/problems/[slug]`, `/interview`, `/theory`, `/profile`, `/sign-in`, `/sign-up`, the API (`/api/progress`, `/api/content/[kind]`), the icons and manifest, error and not-found |
+| `lib/` | Pure shared logic with no framework: progress merge and diff (`progress-sync`), streaks (`streak`), small helpers |
+| `db/` | The database: Drizzle schema, lazy Neon client, queries, row mappers ([database.md](./database.md)). Server only |
+| `drizzle/` | Generated SQL migrations (`npm run db:generate`); applied with `npm run db:migrate` |
+| `proxy.ts` | The sign-in gate: which routes are public ([auth.md](./auth.md)) |
+| `scripts/` | Build steps: content validation, homepage demo, slug list, copying the WASM, regenerating the logo files |
 
 ## Code rules
 
@@ -52,6 +59,9 @@ flowchart LR
 - **The loader stays on the server.** `content/loader.ts` reads files with `node:fs`, so an ESLint rule
   rejects importing it from `ui/`, `store/` or `visualizer/`. A page loads the data and passes it down as props.
 - **Depend on interfaces.** Progress goes through the `ProgressStore` interface, SQL through the engine
-  client, so either can be replaced without touching the UI.
+  client, so either can be replaced without touching the UI. The browser copy of progress is the one the
+  screens use; the account copy is synced behind it.
+- **Content is files, not database rows.** Problems, lessons, theory, interview and concepts stay in
+  `content/` (reviewed in git, checked at build time). The database holds only per-learner data.
 - **No dead code.** A test or the type checker should fail when something is removed; unused exports and
   files are deleted rather than kept "just in case".

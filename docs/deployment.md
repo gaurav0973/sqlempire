@@ -1,31 +1,51 @@
 # Deployment
 
-`npm run build` validates the content, generates the homepage demo and writes a fully static site to
-`out/`. Any static host works.
+The site is a Next.js **server build**, because sign-in (Clerk) and the progress API need a server. It is not
+a static export any more. `npm run build` validates the content, generates the homepage demo and the slug
+list, and builds into `.next/`; `npm start` runs it with `next start` on port 3000. Pages that need no
+request data (lessons, problems, theory, interview) are still prerendered at build time, so they load as fast
+as before. Only `/api/*`, `/sign-in`, `/sign-up` and the middleware run on the server.
 
-- **Vercel:** `npm run deploy` (runs `vercel deploy --prod`). Set `NEXT_PUBLIC_SITE_URL` in the project
-  settings.
-- **Cloudflare Pages:** build command `npm run build`, output directory `out`.
+## Hosting
+
+Any host that runs a Node.js Next.js server. **Vercel** is the tested path: `npm run deploy` runs
+`vercel deploy --prod`. A purely static host (such as plain Cloudflare Pages) can no longer serve the site.
+
 - **Custom domain `sqlempire.mauryai.ai`:** add the domain in the host's dashboard, then add a DNS record at
-  the `mauryai.ai` provider: `CNAME sqlempire → cname.vercel-dns.com` for Vercel, or
-  `CNAME sqlempire → <project>.pages.dev` for Cloudflare Pages.
+  the `mauryai.ai` provider: `CNAME sqlempire → cname.vercel-dns.com`.
 
 ## Environment
 
-See `.env.example`:
+See `.env.example`. Set these in the host for the **Production** environment:
 
-- `NEXT_PUBLIC_SITE_URL`: canonical URLs and OpenGraph.
-- `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` and `NEXT_PUBLIC_PLAUSIBLE_SRC`: optional analytics, off unless the domain is
-  set. No cookies, no personal data.
+| Variable | What | Secret |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Canonical URLs and OpenGraph | No |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk, the production key (`pk_live_...`) | No |
+| `CLERK_SECRET_KEY` | Clerk, the production key (`sk_live_...`) | **Yes** |
+| `DATABASE_URL` | Neon pooled connection string ([database.md](./database.md)) | **Yes** |
+| `NEXT_PUBLIC_PLAUSIBLE_DOMAIN`, `NEXT_PUBLIC_PLAUSIBLE_SRC` | Optional analytics, off unless the domain is set. No cookies | No |
+
+`NEXT_PUBLIC_*` values are read at build time, so redeploy after changing them. `.env.local` holds the
+development keys and is never committed. Use a separate Neon branch for production so test data stays out.
+
+## Going live (once)
+
+1. Neon: create the production branch, copy its pooled connection string, run `npm run db:migrate` against it.
+2. Clerk: create the production instance for the domain, add the DNS records Clerk lists, and create your own
+   Google and GitHub OAuth apps (the development ones use Clerk's shared test credentials). Details in
+   [auth.md](./auth.md).
+3. Put the variables above in the host, redeploy, then sign in on the live site and solve a task to check
+   that it appears in the database.
 
 ## CI
 
 GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request: `npm ci`,
-route type generation, `npm run check`, the build, and a production dependency audit.
+route type generation, `npm run check`, the build, and a production dependency audit. It needs no secrets:
+the build works without the Clerk and database variables, and no test touches Clerk or the database.
 
 ## Not set up yet
 
-Security headers: there is no `vercel.json` or `public/_headers` with a Content-Security-Policy. When one is
-written it must allow `wasm-unsafe-eval` (for sql.js), and later the Clerk and Dodo origins
-([auth.md](./auth.md), [payments.md](./payments.md)). A static export cannot set headers itself, so this
-comes with the server runtime ([database.md](./database.md#why-it-needs-a-server-runtime)).
+Security headers: there is no Content-Security-Policy. The server runtime can now set them (`next.config.ts`).
+When one is written it must allow `wasm-unsafe-eval` (for sql.js), the Clerk origins and, later, Dodo
+([auth.md](./auth.md), [payments.md](./payments.md)).

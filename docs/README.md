@@ -11,16 +11,17 @@ One file per feature. Each fact lives in one file; the others link to it.
 | [learn.md](./learn.md) | The Learn track: lessons, tasks, and why the lessons run in this order |
 | [interview.md](./interview.md) | The interview questions: the page, the data file and how they were chosen |
 | [theory.md](./theory.md) | The Theory page: the question file, and the research behind it (keys, ACID, indexes, scaling) |
-| [database.md](./database.md) | Planned: a database for progress, and why the site needs a server runtime first |
-| [auth.md](./auth.md) | Planned: sign-in with Clerk, and the identity seam |
+| [database.md](./database.md) | The Neon database: what is saved, the schema, how the browser and the account stay in step, the API, setup |
+| [auth.md](./auth.md) | Sign-in with Clerk, which routes are public, and going to production |
+| [profile.md](./profile.md) | The profile page: streaks, the activity graph and their rules |
 | [payments.md](./payments.md) | Planned: Dodo Payments, entitlements and gated content |
 | [engine.md](./engine.md) | Running SQL in the browser: the worker, safety limits, SQLite versus MySQL, checking answers |
 | [visualizer.md](./visualizer.md) | Turning a query into stages and the canvas flow model, and what it cannot show yet |
 | [workspace.md](./workspace.md) | The three-panel page shared by problems and lessons: panels, editor, canvas controls |
-| [progress.md](./progress.md) | What is saved in the browser, under which keys, and how it migrates |
+| [progress.md](./progress.md) | What is saved, under which browser keys, how it migrates, and daily activity |
 | [homepage.md](./homepage.md) | The landing page layout |
 | [design.md](./design.md) | The ChaiUI look and the copy rules |
-| [deployment.md](./deployment.md) | Building, hosting, the domain, environment variables and CI |
+| [deployment.md](./deployment.md) | Building, hosting, environment variables, going live and CI |
 | [roadmap.md](./roadmap.md) | What is done, what is next, and known limitations |
 | [question.md](./question.md) | The 50 problems, in order |
 

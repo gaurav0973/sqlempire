@@ -4,9 +4,9 @@ Not built. The plan for taking payments, and where it sits in the design.
 
 ## Prerequisites
 
-- A server runtime for checkout sessions and webhooks ([database.md](./database.md#why-it-needs-a-server-runtime)).
-- Identity, so a payment belongs to someone ([auth.md](./auth.md)).
-- A database to record what was bought ([database.md](./database.md)).
+- A server runtime for checkout sessions and webhooks (the site now has one, [deployment.md](./deployment.md)).
+- Identity, so a payment belongs to someone (done, [auth.md](./auth.md)).
+- A database to record what was bought (the database exists, [database.md](./database.md); an entitlements table does not).
 
 ## The plan
 
