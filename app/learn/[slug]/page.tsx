@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/learn/[slug]">): 
   const title = `${l.title}: a visual SQL lesson`;
   return {
     title,
-    description: `${l.summary} Learn it step by step on a live canvas. Free, no sign-up.`,
+    description: `${l.summary} Learn it step by step on a live canvas. Free to use.`,
     alternates: { canonical: `/learn/${l.slug}` },
     openGraph: { title, description: l.summary, url: `/learn/${l.slug}`, type: "article" },
   };

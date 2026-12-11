@@ -17,7 +17,7 @@ export default function GlobalError({ reset }: { error: Error; reset: () => void
       >
         <div style={{ textAlign: "center", padding: 24 }}>
           <h1 style={{ fontWeight: 500 }}>SQL Empire hit a problem</h1>
-          <p>Your progress is stored in your browser and is safe.</p>
+          <p>Your progress is saved to your account and in this browser, so it is safe.</p>
           <button
             onClick={reset}
             style={{

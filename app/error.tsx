@@ -17,7 +17,8 @@ export default function RouteError({
     <div className="mx-auto flex max-w-lg flex-1 flex-col items-center justify-center gap-4 px-6 py-16 text-center">
       <h1 className="text-2xl font-medium sm:text-3xl">Something went wrong</h1>
       <p className="text-ink-muted">
-        This page hit an unexpected error. Your progress is saved in your browser and is safe.
+        This page hit an unexpected error. Your progress is saved to your account and in this
+        browser, so it is safe.
       </p>
       <div className="flex gap-2">
         <Button variant="solid" onClick={reset}>

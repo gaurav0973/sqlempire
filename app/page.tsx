@@ -1,7 +1,14 @@
 import Link from "next/link";
 import demo from "@/content/generated/demo.json";
 import { DEMO_GLOSS } from "@/content/home";
-import { getLessonSummaries, getProblem, getSummaries, loadLessons } from "@/content/loader";
+import {
+  getLessonSummaries,
+  getProblem,
+  getSummaries,
+  loadInterview,
+  loadLessons,
+  loadTheory,
+} from "@/content/loader";
 import { SECTIONS } from "@/content/schema";
 import { tableShapes } from "@/content/tables";
 import { buildFlow } from "@/visualizer/flow";
@@ -67,7 +74,10 @@ export default function Home() {
               { value: String(problems.length), label: "problems, easy to hard" },
               { value: String(SECTIONS.length), label: "sections, from SELECT to regex" },
               { value: String(lessons.length), label: "lessons, from SELECT to DELETE" },
-              { value: "0", label: "sign-ups needed" },
+              {
+                value: String(loadTheory().length + loadInterview().length),
+                label: "interview and theory questions",
+              },
             ]}
           />
         </Reveal>

@@ -18,7 +18,7 @@ export async function generateMetadata({
   if (!p) return {};
   const section = SECTIONS.find((s) => s.id === p.section)!;
   const title = `${p.title} (LeetCode ${p.leetcodeId}), visualised step by step`;
-  const description = `Solve "${p.title}" from the LeetCode Top SQL 50 (${section.name}) and watch your query run clause by clause: ${p.concepts.slice(0, 4).join(", ")}. Free, no sign-up.`;
+  const description = `Solve "${p.title}" from the LeetCode Top SQL 50 (${section.name}) and watch your query run clause by clause: ${p.concepts.slice(0, 4).join(", ")}. Free to use.`;
   return {
     title,
     description,

@@ -79,7 +79,7 @@ export const FAQ: readonly { q: string; a: string }[] = [
   },
   {
     q: "Where is my progress saved?",
-    a: "In this browser's local storage. Clearing site data resets it, and it does not follow you to another device.",
+    a: "In your account, so it follows you to any device you sign in on. A copy is also kept in this browser, so your latest work is not lost if the connection drops.",
   },
   {
     q: "What do I need to know first?",

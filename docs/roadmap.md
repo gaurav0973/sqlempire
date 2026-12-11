@@ -50,7 +50,6 @@
 - **Sync follow-ups:** show the "could not sync" notice outside the profile page, per-submission history,
   deleting a learner's rows when they delete their account ([database.md](./database.md#not-built-yet)),
   and a test of two browsers syncing one account.
-- **Public copy:** the homepage and page descriptions still say "no sign-up", which is no longer true.
 - **Security headers** ([deployment.md](./deployment.md#not-set-up-yet)).
 - **SEO:** sitemap and robots.txt. Lessons and problems are behind sign-in, so only the home page can be
   indexed unless that changes. The social preview image exists.
