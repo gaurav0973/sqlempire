@@ -12,6 +12,7 @@ const isPublic = createRouteMatcher([
   "/sign-up(.*)",
   "/api/webhooks/clerk",
   "/api/announcement",
+  "/api/visit",
   "/robots.txt",
   "/sitemap.xml",
 ]);

@@ -1,17 +1,23 @@
 import Script from "next/script";
+import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
 import { SITE } from "@/lib/site";
 
 /**
- * Optional, privacy-friendly analytics (Plausible): no cookies, no personal data.
- * Disabled unless NEXT_PUBLIC_PLAUSIBLE_DOMAIN is set at build time.
+ * Analytics. Vercel Web Analytics is always on (no cookies, no personal data) and only records when the
+ * site runs on Vercel. Plausible is optional: off unless NEXT_PUBLIC_PLAUSIBLE_DOMAIN is set at build time.
  */
 export function Analytics() {
-  if (!SITE.plausibleDomain) return null;
   return (
-    <Script
-      src={SITE.plausibleSrc}
-      data-domain={SITE.plausibleDomain}
-      strategy="afterInteractive"
-    />
+    <>
+      {/* Vercel Web Analytics: page views and visitors, shown in the Vercel project's Analytics tab. */}
+      <VercelAnalytics />
+      {SITE.plausibleDomain ? (
+        <Script
+          src={SITE.plausibleSrc}
+          data-domain={SITE.plausibleDomain}
+          strategy="afterInteractive"
+        />
+      ) : null}
+    </>
   );
 }

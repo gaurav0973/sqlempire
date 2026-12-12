@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { VisitCount } from "./visit-count";
 
 const LINKS = [
   { label: "Learn", href: "/learn" },
@@ -18,6 +19,7 @@ export function SiteFooter() {
           </span>
           <span className="ml-2 hidden sm:inline">Visual SQL practice, from the first query</span>
         </p>
+        <VisitCount />
         <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-4 gap-y-1">
           {LINKS.map((l) => (
             <Link key={l.href} href={l.href} className="hover:text-brand transition-colors">

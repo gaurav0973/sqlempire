@@ -53,3 +53,7 @@ the build works without the Clerk and database variables, and no test touches Cl
 Security headers: `next.config.ts` sets `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy`. There is still no Content-Security-Policy. The server runtime can now set them (`next.config.ts`).
 When one is written it must allow `wasm-unsafe-eval` (for sql.js), the Clerk origins and, later, Dodo
 ([auth.md](./auth.md), [payments.md](./payments.md)).
+
+## Analytics
+
+`@vercel/analytics` is in the layout (`ui/analytics.tsx`). Turn it on once in Vercel: open the project, then **Analytics**, then **Enable**. After the next deployment, page views and visitors appear there (allow a few minutes, and it is blocked by some ad blockers). The visit count in the footer is separate: it is our own counter (`/api/visit`) and needs `DATABASE_URL`.

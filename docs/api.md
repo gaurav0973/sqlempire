@@ -53,6 +53,7 @@ and drawing the canvas stay in the browser; only the verdict comes from the serv
 | `GET /api/profile?today=YYYY-MM-DD` | `{ today, stats, currentStreak, badges }` worked out from the database; saves newly earned badges with the date |
 | `GET /api/submissions?recent=1`, `&limit=` | The caller's latest submissions across every problem and lesson (the profile's Submissions tab) |
 | `GET /api/announcement` | `{ text }`: the site-wide message an admin switched on, or `null`. Public |
+| `GET`/`POST /api/visit` | `{ visits }`: the total number of visits, shown in the footer. `POST` adds one (the page sends it once per browser session; robots and other sites are not counted). Stored as one row in `site_settings`, with no cookie and nothing about the visitor. Public |
 
 ## Admin (the dashboard; see [dashboard.md](./dashboard.md))
 
