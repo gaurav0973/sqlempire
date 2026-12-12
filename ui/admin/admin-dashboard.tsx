@@ -64,7 +64,7 @@ export function AdminDashboard({ selfId, name }: { selfId: string; name: string 
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 sm:p-8 lg:flex-row lg:gap-8">
         <aside className="lg:sticky lg:top-20 lg:h-fit lg:w-56 lg:shrink-0">
           <div className="mb-4 hidden lg:block">
-            <h1 className="text-2xl font-medium">Dashboard</h1>
+            <p className="text-2xl font-medium">Dashboard</p>
             <p className="text-ink-muted mt-1 text-sm">
               Welcome back, <span className="highlight">{name}</span>
             </p>
@@ -111,7 +111,7 @@ export function AdminDashboard({ selfId, name }: { selfId: string; name: string 
 
         <section className="min-w-0 flex-1" aria-labelledby="admin-heading">
           <header className="mb-5">
-            <h1 className="text-2xl font-medium lg:hidden">Dashboard</h1>
+            <h1 className="text-2xl font-medium lg:sr-only">Dashboard</h1>
             <h2 id="admin-heading" className="text-xl font-medium sm:text-2xl lg:text-[28px]">
               {current.label}
             </h2>

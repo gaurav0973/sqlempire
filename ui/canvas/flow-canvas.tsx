@@ -44,6 +44,8 @@ interface Props {
 }
 
 const MIN_ZOOM = 0.2;
+/** The smallest zoom at which the whole chain still reads comfortably once a replay ends. */
+const READABLE_FIT = 0.6;
 const MAX_ZOOM = 2.5;
 /** Room kept free at the bottom of the canvas for the caption. */
 const CAPTION_H = 76;
@@ -307,13 +309,17 @@ export function FlowCanvas({
         () => {
           following.current = false;
           if (!auto.current) return;
-          // Rest on the result, which is what the learner checks. Fit (0) shows the whole chain.
-          if (flow.finalId) followCards([flow.finalId]);
+          // Rest on the whole chain when it is still easy to read, so the source table is not left out of
+          // view. A long chain would be too small, so then rest on the result, which is what the learner
+          // checks. Fit (0) always shows the whole chain.
+          const whole = fitTarget();
+          if (whole && whole.k >= READABLE_FIT) glideTo(whole);
+          else if (flow.finalId) followCards([flow.finalId]);
         },
         500 + n * gap,
       ),
     );
-  }, [flow, followCards]);
+  }, [flow, followCards, fitTarget, glideTo]);
   useImperativeHandle(ref, () => ({ replay }), [replay]);
   useEffect(
     () => () => {
