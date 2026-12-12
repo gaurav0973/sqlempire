@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { getAnnouncement, logAdmin, setAnnouncement } from "@/db/admin";
 import { requireAdmin } from "@/lib/admin-server";
@@ -26,6 +27,7 @@ export async function PUT(request: Request) {
     return json({ error: "invalid_body" }, 400);
   try {
     await setAnnouncement(parsed.data, admin.adminId);
+    revalidateTag("announcement", { expire: 0 });
     await logAdmin(
       admin.adminId,
       parsed.data.enabled ? "announcementOn" : "announcementOff",

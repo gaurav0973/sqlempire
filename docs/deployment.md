@@ -11,8 +11,8 @@ as before. Only `/api/*`, `/sign-in`, `/sign-up` and the middleware run on the s
 Any host that runs a Node.js Next.js server. **Vercel** is the tested path: `npm run deploy` runs
 `vercel deploy --prod`. A purely static host (such as plain Cloudflare Pages) can no longer serve the site.
 
-- **Custom domain `sqlempire.mauryai.ai`:** add the domain in the host's dashboard, then add a DNS record at
-  the `mauryai.ai` provider: `CNAME sqlempire → cname.vercel-dns.com`.
+- **Custom domain `sqlempire.mauryai.in`:** add the domain in the host's dashboard, then add a DNS record at
+  the `mauryai.in` provider: `CNAME sqlempire → cname.vercel-dns.com`.
 
 ## Environment
 
@@ -20,9 +20,10 @@ See `.env.example`. Set these in the host for the **Production** environment:
 
 | Variable | What | Secret |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Canonical URLs and OpenGraph | No |
+| `NEXT_PUBLIC_SITE_URL` | Canonical URLs, OpenGraph and the sitemap (the default is `https://sqlempire.mauryai.in`) | No |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk, the production key (`pk_live_...`) | No |
 | `CLERK_SECRET_KEY` | Clerk, the production key (`sk_live_...`) | **Yes** |
+| `CLERK_WEBHOOK_SIGNING_SECRET` | Clerk, the webhook that deletes a person's data when they delete their account | **Yes** |
 | `DATABASE_URL` | Neon pooled connection string ([database.md](./database.md)) | **Yes** |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN`, `NEXT_PUBLIC_PLAUSIBLE_SRC` | Optional analytics, off unless the domain is set. No cookies | No |
 
@@ -31,7 +32,10 @@ development keys and is never committed. Use a separate Neon branch for producti
 
 ## Going live (once)
 
-1. Neon: create the production branch, copy its pooled connection string, run `npm run db:migrate` against it.
+1. Neon: create the production branch, copy its pooled connection string, run `npm run db:migrate` and then
+   `npm run db:seed-questions` against it (set `DATABASE_URL` in the shell for that one command). Without
+   `DATABASE_URL` in the host the site loads but nothing is saved and the dashboard shows
+   `database_not_configured`.
 2. Clerk: create the production instance for the domain, add the DNS records Clerk lists, and create your own
    Google and GitHub OAuth apps (the development ones use Clerk's shared test credentials). Details in
    [auth.md](./auth.md).
@@ -46,6 +50,6 @@ the build works without the Clerk and database variables, and no test touches Cl
 
 ## Not set up yet
 
-Security headers: there is no Content-Security-Policy. The server runtime can now set them (`next.config.ts`).
+Security headers: `next.config.ts` sets `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy`. There is still no Content-Security-Policy. The server runtime can now set them (`next.config.ts`).
 When one is written it must allow `wasm-unsafe-eval` (for sql.js), the Clerk origins and, later, Dodo
 ([auth.md](./auth.md), [payments.md](./payments.md)).

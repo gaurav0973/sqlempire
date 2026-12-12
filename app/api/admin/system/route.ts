@@ -13,7 +13,7 @@ export async function GET() {
         database: !!process.env.DATABASE_URL,
         clerkPublishableKey: !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
         clerkSecretKey: !!process.env.CLERK_SECRET_KEY,
-        clerkWebhookSecret: !!process.env.CLERK_WEBHOOK_SECRET,
+        clerkWebhookSecret: !!process.env.CLERK_WEBHOOK_SIGNING_SECRET,
       },
       runtime: {
         node: process.version,

@@ -8,7 +8,7 @@ An admin is a Clerk user whose public metadata is `{ "role": "admin" }`. That is
 
 - The header shows a **Dashboard** link to admins only. Hiding the link is a courtesy.
 - The page (`app/dashboard/page.tsx`) asks Clerk again on the server and shows the ordinary 404 page to everyone else, so it does not announce itself.
-- Every `/api/admin/*` route calls `requireAdmin()` (`lib/admin-server.ts`), which asks Clerk for the user on each request. A signed-out call is 401, a signed-in non-admin gets 404, and removing the role takes effect at once.
+- Every `/api/admin/*` route calls `requireAdmin()` (`lib/admin-server.ts`), which asks Clerk for the user on each request. A signed-out call is 401, a signed-in non-admin gets 404, and removing the role takes effect within 30 seconds. It also refuses a request the browser says came from another site (`Sec-Fetch-Site`), so a page elsewhere cannot make an admin act here.
 
 To make the first admin, set the metadata in the Clerk dashboard (Users, the person, Public metadata). After that an admin can make or remove admins from the People tab. An admin cannot remove their own access or delete their own data, so the site is never left without one.
 

@@ -8,7 +8,7 @@ is the product; the problem text, checking and progress exist to put a learner i
 problem. Before the problems, a short Learn track teaches the basics on the same canvas. Two more pages help with
 interviews: [Theory](./theory.md) (keys, ACID, indexes, scaling) and [Catches](./interview.md) (the query questions interviewers use to trip people up).
 
-Live at sqlempire.mauryai.ai. The name "SQL Empire" is kept for now; the empire theme is gone.
+Live at sqlempire.mauryai.in. The name "SQL Empire" is kept for now; the empire theme is gone.
 
 ## Scope
 

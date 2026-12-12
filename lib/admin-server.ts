@@ -1,5 +1,6 @@
 import "server-only";
 import { auth, clerkClient } from "@clerk/nextjs/server";
+import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { isAdminMetadata } from "./admin-role";
 import { json } from "./http";
@@ -16,6 +17,10 @@ const REMEMBER_MS = 30_000;
 export async function requireAdmin(): Promise<{ adminId: string } | { response: NextResponse }> {
   const { userId } = await auth();
   if (!userId) return { response: json({ error: "unauthorized" }, 401) };
+  // The browser says where a request came from. Another site's page cannot make an admin act here.
+  const origin = (await headers()).get("sec-fetch-site");
+  if (origin && origin !== "same-origin" && origin !== "none")
+    return { response: json({ error: "forbidden" }, 403) };
   if ((recent.get(userId) ?? 0) > Date.now()) return { adminId: userId };
   try {
     const user = await (await clerkClient()).users.getUser(userId);

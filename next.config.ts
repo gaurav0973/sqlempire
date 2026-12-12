@@ -16,6 +16,22 @@ const nextConfig: NextConfig = {
     "/api/lessons/*/tasks/*/check": ["./engine/generated/check-worker.cjs"],
   },
   reactStrictMode: true,
+  // Cheap protections that need no allow-list: no guessing file types, no framing of the site by another
+  // page, a short referrer, and no camera, microphone or location. (A Content-Security-Policy is still to
+  // do: docs/deployment.md.)
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
+  },
   experimental: {
     agentFeedback: true,
   },
