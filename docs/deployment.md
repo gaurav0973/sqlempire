@@ -25,7 +25,7 @@ See `.env.example`. Set these in the host for the **Production** environment:
 | `CLERK_SECRET_KEY` | Clerk, the production key (`sk_live_...`) | **Yes** |
 | `CLERK_WEBHOOK_SIGNING_SECRET` | Clerk, the webhook that deletes a person's data when they delete their account | **Yes** |
 | `DATABASE_URL` | Neon pooled connection string ([database.md](./database.md)) | **Yes** |
-| `NEXT_PUBLIC_PLAUSIBLE_DOMAIN`, `NEXT_PUBLIC_PLAUSIBLE_SRC` | Optional analytics, off unless the domain is set. No cookies | No |
+| `NEXT_PUBLIC_PLAUSIBLE_DOMAIN`, `NEXT_PUBLIC_PLAUSIBLE_SRC` | Optional Plausible analytics, off unless the domain is set. No cookies | No |
 
 `NEXT_PUBLIC_*` values are read at build time, so redeploy after changing them. `.env.local` holds the
 development keys and is never committed. The Neon project has two branches: `production` (the default, used by the live site through `DATABASE_URL` in Vercel) and `development` (used by `.env.local` on your machine). A schema-only `development` branch has the tables but no rows and no migration history, so fill it with `npm run db:seed-questions`. Run `npm run db:migrate` only on a database that was set up with it, or it will try to create tables that already exist.
@@ -50,10 +50,13 @@ the build works without the Clerk and database variables, and no test touches Cl
 
 ## Not set up yet
 
-Security headers: `next.config.ts` sets `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy`. There is still no Content-Security-Policy. The server runtime can now set them (`next.config.ts`).
+Also still open: Google sign-in on production (needs your own Google credentials in Clerk) and a `www` domain (see [roadmap.md](./roadmap.md)).
+
+
+Security headers: `next.config.ts` sets `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy`. There is still no Content-Security-Policy.
 When one is written it must allow `wasm-unsafe-eval` (for sql.js), the Clerk origins and, later, Dodo
 ([auth.md](./auth.md), [payments.md](./payments.md)).
 
 ## Analytics
 
-`@vercel/analytics` is in the layout (`ui/analytics.tsx`). Turn it on once in Vercel: open the project, then **Analytics**, then **Enable**. After the next deployment, page views and visitors appear there (allow a few minutes, and it is blocked by some ad blockers). The visit count in the footer is separate: it is our own counter (`/api/visit`) and needs `DATABASE_URL`.
+`@vercel/analytics` is in the layout (`ui/analytics.tsx`). Turn it on once in Vercel: open the project, then **Analytics**, then **Enable**. After the next deployment, page views and visitors appear there (allow a few minutes, and it is blocked by some ad blockers). `@vercel/speed-insights` is there too: turn it on under the project's **Speed Insights** tab the same way. The visit count in the footer is separate: it is our own counter (`/api/visit`) and needs `DATABASE_URL`.

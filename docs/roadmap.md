@@ -50,9 +50,12 @@
 - **Sync follow-ups:** show the "could not sync" notice outside the profile page, per-submission history,
   deleting a learner's rows when they delete their account ([database.md](./database.md#not-built-yet)),
   and a test of two browsers syncing one account.
-- **Security headers** ([deployment.md](./deployment.md#not-set-up-yet)).
-- **SEO:** sitemap and robots.txt. Lessons and problems are behind sign-in, so only the home page can be
-  indexed unless that changes. The social preview image exists.
+- **Content-Security-Policy.** The other security headers are set in `next.config.ts`. A policy needs an
+  allow-list for Clerk and the SQL engine and should be tried in report-only mode first.
+- **SEO:** `robots.txt` and `sitemap.xml` exist (`app/robots.ts`, `app/sitemap.ts`). Lessons and problems are
+  behind sign-in, so only the home page can be indexed unless that changes. The social preview image exists.
+- **`www` domain:** `www.sqlempire.mauryai.in` does not resolve; add a DNS record and the domain in Vercel if wanted.
+- **Google sign-in on production:** needs your own Google OAuth credentials in Clerk.
 - **Lighthouse pass,** 90+ on all four.
 - **Name:** decide whether to keep "SQL Empire".
 

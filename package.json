@@ -42,6 +42,7 @@
     "@radix-ui/react-slot": "^1.5.3",
     "@tanstack/react-virtual": "^3.14.32",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "codemirror": "^6.0.2",

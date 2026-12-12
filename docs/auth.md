@@ -7,7 +7,7 @@ learners only.
 
 | Route | Signed out |
 | --- | --- |
-| `/`, `/sign-in`, `/sign-up`, `/robots.txt`, `/sitemap.xml` | Open |
+| `/`, `/sign-in`, `/sign-up`, `/robots.txt`, `/sitemap.xml`, `/api/announcement`, `/api/visit`, `/api/webhooks/clerk` | Open (the webhook checks Clerk's signature) |
 | Every other page (`/learn`, `/problems`, `/interview`, `/theory` and their pages) | Sent to `/sign-in`, then brought back |
 | `/api/*` | `401` JSON |
 

@@ -34,14 +34,16 @@ flowchart LR
 | `ui/learn/` | The lesson pages: list, workspace wiring, lesson panel, tasks, output, done card ([learn.md](./learn.md)) |
 | `ui/interview/` | The Catches page (route `/interview`): the filterable list and the question item ([interview.md](./interview.md)) |
 | `ui/theory/` | The Theory page list ([theory.md](./theory.md)) |
+| `ui/admin/` | The dashboard: one file per tab, the side menu (`admin-nav`), shared pieces and the count-up hook ([dashboard.md](./dashboard.md)) |
 | `ui/profile/` | The profile page and the activity graph ([profile.md](./profile.md)) |
 | `ui/home/` | Homepage sections, demo and hero buttons ([homepage.md](./homepage.md)) |
 | `ui/chai/` | ChaiUI theme pieces, registry components (`ui/`) and landing blocks (`blocks/`) ([design.md](./design.md)) |
 | `ui/` (root) | Small shared pieces: primitives, icons, editor, editor-styled text (`code-text`), result table, errors, verdict |
-| `app/` | Routes only: `/`, `/learn`, `/learn/[slug]`, `/problems`, `/problems/[slug]`, `/interview`, `/theory`, `/profile`, `/sign-in`, `/sign-up`, the API (`/api/progress`, `/api/content/[kind]`), the icons and manifest, error and not-found |
+| `app/` | Routes only: `/`, `/learn`, `/learn/[slug]`, `/problems`, `/problems/[slug]`, `/interview`, `/theory`, `/profile`, `/dashboard` (admins only), `/sign-in`, `/sign-up`, `robots.txt` and `sitemap.xml`, the API (`/api/progress`, `/api/content/[kind]`, `/api/admin/*`, `/api/visit`, `/api/announcement`), the icons and manifest, error and not-found |
 | `lib/` | Pure shared logic with no framework: progress merge and diff (`progress-sync`), streaks (`streak`), small helpers |
 | `db/` | The database: Drizzle schema, lazy Neon client, queries, row mappers ([database.md](./database.md)). Server only |
 | `drizzle/` | Generated SQL migrations (`npm run db:generate`); applied with `npm run db:migrate` |
+| `next.config.ts` | Security headers on every response (nosniff, no framing, short referrer, no camera, microphone or location) |
 | `proxy.ts` | The sign-in gate: which routes are public ([auth.md](./auth.md)) |
 | `scripts/` | Build steps: content validation, homepage demo, slug list, copying the WASM, regenerating the logo files |
 

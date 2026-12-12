@@ -1,5 +1,6 @@
 import Script from "next/script";
 import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SITE } from "@/lib/site";
 
 /**
@@ -11,6 +12,8 @@ export function Analytics() {
     <>
       {/* Vercel Web Analytics: page views and visitors, shown in the Vercel project's Analytics tab. */}
       <VercelAnalytics />
+      {/* Vercel Speed Insights: how fast pages feel to real visitors (Core Web Vitals), in the Speed Insights tab. */}
+      <SpeedInsights />
       {SITE.plausibleDomain ? (
         <Script
           src={SITE.plausibleSrc}

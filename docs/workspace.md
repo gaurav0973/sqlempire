@@ -50,7 +50,9 @@ left panel**: it appears after the first submission and opens by itself each tim
 - **Live:** it redraws about 350 ms after typing stops. Half-typed SQL keeps the last good picture with a
   short note.
 - **Replay:** each new picture replays left to right with a camera that follows the data, at most about
-  12 seconds. Panning or zooming yourself stops the camera; Fit hands it back.
+  12 seconds. It ends on the whole chain when that is still readable (zoom 60% or more), so the source table
+  stays in view, and on the result card when the chain is too wide. Panning or zooming yourself stops the
+  camera; Fit hands it back.
 - **Links and verdicts:** dashed curves link each row to its source rows. A JOIN's columns are coloured by
   source table, unmatched rows are marked "no match", GROUP BY buckets are coloured bands, and a row removed
   by WHERE, HAVING, DISTINCT or LIMIT is struck through in place with a pill.

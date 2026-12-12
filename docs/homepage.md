@@ -21,6 +21,8 @@ Top to bottom (the words are in `content/home.ts`, the sections in `ui/home/`):
    ([engine.md](./engine.md#sqlite-versus-mysql)).
 7. **Closing call to action and footer.** The footer's links cover Learn, Practice, Theory and Catches.
    The list pages for those four show a slimmer footer without the lesson list (`ui/route-footer.tsx`, from
-   the shared layout), so the source link is never home-only.
+   the shared layout), so the source link is never home-only. The footer also shows how many visits the site has had
+   (`ui/home/visit-count.tsx`, from `/api/visit`; see [api.md](./api.md)). It is hidden until there is a count, and
+   when there is no database.
 
 Sections fade in once as they scroll into view, and appear at once with reduced motion.
