@@ -28,7 +28,7 @@ See `.env.example`. Set these in the host for the **Production** environment:
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN`, `NEXT_PUBLIC_PLAUSIBLE_SRC` | Optional analytics, off unless the domain is set. No cookies | No |
 
 `NEXT_PUBLIC_*` values are read at build time, so redeploy after changing them. `.env.local` holds the
-development keys and is never committed. Use a separate Neon branch for production so test data stays out.
+development keys and is never committed. The Neon project has two branches: `production` (the default, used by the live site through `DATABASE_URL` in Vercel) and `development` (used by `.env.local` on your machine). A schema-only `development` branch has the tables but no rows and no migration history, so fill it with `npm run db:seed-questions`. Run `npm run db:migrate` only on a database that was set up with it, or it will try to create tables that already exist.
 
 ## Going live (once)
 

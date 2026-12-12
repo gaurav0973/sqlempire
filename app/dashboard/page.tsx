@@ -14,10 +14,16 @@ export const metadata: Metadata = {
 export default async function DashboardPage() {
   const user = await currentUser();
   if (!user || !isAdminMetadata(user.publicMetadata)) notFound();
+  // A first name when the account has one, else the username, else the start of the email address.
+  const name =
+    user.firstName ??
+    user.username ??
+    user.primaryEmailAddress?.emailAddress.split("@")[0] ??
+    "admin";
   return (
     <div className="relative">
       <Backdrop />
-      <AdminDashboard selfId={user.id} name={user.firstName ?? "there"} />
+      <AdminDashboard selfId={user.id} name={name} />
     </div>
   );
 }
