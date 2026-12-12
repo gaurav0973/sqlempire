@@ -157,3 +157,62 @@ export const Flame = (p: P) => (
     <path d="M12 3c.5 3.2-3.5 5-3.5 9a3.5 3.5 0 0 0 7 0c0-1-.4-1.8-.9-2.5C15.5 11 17 11.5 17 14a5 5 0 0 1-10 0c0-5 5-6.5 5-11z" />
   </Svg>
 );
+
+/* Icons for the admin dashboard's navigation. */
+export const Grid = (p: P) => (
+  <Svg {...p}>
+    <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+    <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+    <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+    <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+  </Svg>
+);
+export const Users = (p: P) => (
+  <Svg {...p}>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5" />
+    <path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c1.8.6 3.1 2.3 3.5 5.2" />
+  </Svg>
+);
+export const Terminal = (p: P) => (
+  <Svg {...p}>
+    <rect x="2.5" y="4.5" width="19" height="15" rx="2.5" />
+    <path d="m7 10 3 2.5L7 15M12.5 15h4.5" />
+  </Svg>
+);
+export const Help = (p: P) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9.5 9.5a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2-2.5 3.6M12 17.2h.01" />
+  </Svg>
+);
+export const Book = (p: P) => (
+  <Svg {...p}>
+    <path d="M4.5 5.5A2 2 0 0 1 6.5 3.5H19.5v15H6.5a2 2 0 0 0-2 2z" />
+    <path d="M4.5 5.5v15M8.5 8h7" />
+  </Svg>
+);
+export const Sliders = (p: P) => (
+  <Svg {...p}>
+    <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+    <circle cx="15" cy="7" r="2" />
+    <circle cx="9" cy="17" r="2" />
+  </Svg>
+);
+export const Server = (p: P) => (
+  <Svg {...p}>
+    <rect x="3" y="4" width="18" height="7" rx="2" />
+    <rect x="3" y="13" width="18" height="7" rx="2" />
+    <path d="M7 7.5h.01M7 16.5h.01" />
+  </Svg>
+);
+export const List = (p: P) => (
+  <Svg {...p}>
+    <path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" />
+  </Svg>
+);
+export const Refresh = (p: P) => (
+  <Svg {...p}>
+    <path d="M20 11a8 8 0 0 0-14.4-4.2L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.4 4.2L20 15.5M20 20v-4.5h-4.5" />
+  </Svg>
+);

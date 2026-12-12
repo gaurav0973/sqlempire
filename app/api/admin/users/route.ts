@@ -19,7 +19,11 @@ export async function GET(request: Request) {
       total,
       page,
       pageSize: PAGE,
-      users: rows.map((r) => ({ ...r, person: people.get(r.id) ?? null })),
+      users: rows.map((r) => ({
+        ...r,
+        seenToday: Date.now() - Date.parse(r.lastSeenAt) < 24 * 60 * 60 * 1000,
+        person: people.get(r.id) ?? null,
+      })),
     });
   } catch (e) {
     return failed(e, "admin users");

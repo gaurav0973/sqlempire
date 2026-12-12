@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ALL_BADGES } from "@/lib/admin-badges";
 import { Badge, Button } from "../primitives";
 import { CodeBlock } from "../code-text";
-import { Card, ConfirmButton, Notice, PersonCell, TD, TH, fmtDate } from "./admin-ui";
+import { Card, ConfirmButton, Notice, PersonCell, TD, TH, fmtDate, Loading } from "./admin-ui";
 import type { PersonInfo } from "./users-tab";
 import { sendAdmin, useAdminData } from "./use-admin-data";
 
@@ -65,7 +65,7 @@ export function UserPanel({
   };
 
   if (error) return <Notice tone="error">Could not load this person ({error}).</Notice>;
-  if (loading || !data) return <Notice>Loading…</Notice>;
+  if (loading || !data) return <Loading />;
   const { detail, person } = data;
   const self = id === selfId;
   const earned = new Set(detail?.badges.map((b) => b.id));

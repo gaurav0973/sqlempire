@@ -1,5 +1,5 @@
 "use client";
-import { Card, Notice, Stat, TD, TH, fmtDate } from "./admin-ui";
+import { Card, Notice, Stat, TD, TH, fmtDate, Loading } from "./admin-ui";
 import { useAdminData } from "./use-admin-data";
 
 interface Data {
@@ -28,7 +28,7 @@ const uptime = (s: number) =>
 export function SystemTab() {
   const { data, error, loading } = useAdminData<Data>("/api/admin/system");
   if (error) return <Notice tone="error">Could not load system details ({error}).</Notice>;
-  if (loading || !data) return <Notice>Loading…</Notice>;
+  if (loading || !data) return <Loading />;
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

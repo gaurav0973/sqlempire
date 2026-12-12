@@ -1,6 +1,8 @@
 "use client";
 import { useState, type ReactNode } from "react";
 import { Button } from "../primitives";
+import { ArrowUpRight } from "../icons";
+import { useCountUp } from "./use-count-up";
 
 /** Small building blocks shared by the dashboard tabs. */
 
@@ -20,12 +22,108 @@ export const fmtDay = (iso: string) =>
 
 export const pct = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)}%` : "none yet");
 
-export function Stat({ label, value, note }: { label: string; value: ReactNode; note?: string }) {
+/** A card with one big number that counts up. Give it `onClick` and it becomes a button to the full view. */
+export function Stat({
+  label,
+  value,
+  note,
+  delta,
+  onClick,
+  children,
+}: {
+  label: string;
+  value: ReactNode;
+  note?: string;
+  /** A change against before: positive is green, negative red, as text. */
+  delta?: { value: number; of: string };
+  onClick?: () => void;
+  children?: ReactNode;
+}) {
+  const body = (
+    <>
+      <span className="text-ink-muted flex items-center justify-between text-xs">
+        {label}
+        {onClick ? (
+          <ArrowUpRight
+            size={13}
+            className="opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+          />
+        ) : null}
+      </span>
+      <span className="font-montserrat text-3xl font-medium tabular-nums">
+        {typeof value === "number" ? <CountUp value={value} /> : value}
+      </span>
+      {delta ? (
+        <span
+          className={`text-xs ${delta.value > 0 ? "text-success" : delta.value < 0 ? "text-red-400" : "text-ink-muted"}`}
+        >
+          {delta.value > 0 ? "+" : ""}
+          {delta.value} {delta.of}
+        </span>
+      ) : note ? (
+        <span className="text-ink-muted text-xs">{note}</span>
+      ) : null}
+      {children}
+    </>
+  );
+  const cls = "card-chai group flex flex-col gap-1 p-4 text-left";
+  return onClick ? (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`${cls} focus-visible:ring-ring/50 cursor-pointer outline-none focus-visible:ring-[3px]`}
+    >
+      {body}
+    </button>
+  ) : (
+    <div className={cls}>{body}</div>
+  );
+}
+
+function CountUp({ value }: { value: number }) {
+  return <>{useCountUp(value)}</>;
+}
+
+/** A pulsing placeholder while a section loads. */
+export function Loading({ rows = 3 }: { rows?: number }) {
   return (
-    <div className="card-chai flex flex-col gap-1 p-4">
-      <p className="text-ink-muted text-xs">{label}</p>
-      <p className="font-montserrat text-2xl font-medium tabular-nums">{value}</p>
-      {note ? <p className="text-ink-muted text-xs">{note}</p> : null}
+    <div role="status" aria-label="Loading" className="flex flex-col gap-3">
+      {Array.from({ length: rows }, (_, i) => (
+        <div
+          key={i}
+          className="bg-surface-2/60 h-14 animate-pulse rounded-xl"
+          style={{ animationDelay: `${i * 120}ms` }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** A small row of choices where one is on (7, 14 or 30 days). */
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: {
+  value: T;
+  options: { id: T; label: string }[];
+  onChange: (v: T) => void;
+  label: string;
+}) {
+  return (
+    <div role="group" aria-label={label} className="border-border flex rounded-lg border p-0.5">
+      {options.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          aria-pressed={value === o.id}
+          onClick={() => onChange(o.id)}
+          className={`cursor-pointer rounded-md px-2.5 py-1 text-xs transition-colors duration-200 ${value === o.id ? "text-foreground bg-white/10" : "text-ink-muted hover:text-foreground"}`}
+        >
+          {o.label}
+        </button>
+      ))}
     </div>
   );
 }

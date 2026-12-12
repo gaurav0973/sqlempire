@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Button } from "../primitives";
 import { CodeBlock } from "../code-text";
-import { Card, ConfirmButton, Notice, PersonCell, fmtDate } from "./admin-ui";
+import { Card, ConfirmButton, Notice, PersonCell, fmtDate, Loading } from "./admin-ui";
 import type { PersonInfo } from "./users-tab";
 import { sendAdmin, useAdminData } from "./use-admin-data";
 
@@ -71,7 +71,7 @@ export function SubmissionsTab() {
     >
       {msg ? <Notice>{msg}</Notice> : null}
       {error ? <Notice tone="error">Could not load submissions ({error}).</Notice> : null}
-      {loading ? <Notice>Loading…</Notice> : null}
+      {loading ? <Loading /> : null}
       {data && !rows.length ? <Notice>No submissions match.</Notice> : null}
       {rows.length ? (
         <ol className="divide-border divide-y">

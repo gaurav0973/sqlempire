@@ -1,5 +1,5 @@
 "use client";
-import { Card, Notice, PersonCell, TD, TH, fmtDate } from "./admin-ui";
+import { Card, Notice, PersonCell, TD, TH, fmtDate, Loading } from "./admin-ui";
 import type { PersonInfo } from "./users-tab";
 import { useAdminData } from "./use-admin-data";
 
@@ -33,7 +33,7 @@ const WORDS: Record<string, string> = {
 export function AuditTab() {
   const { data, error, loading } = useAdminData<{ entries: Entry[] }>("/api/admin/audit");
   if (error) return <Notice tone="error">Could not load the log ({error}).</Notice>;
-  if (loading || !data) return <Notice>Loading…</Notice>;
+  if (loading || !data) return <Loading />;
   return (
     <Card title="Admin log (latest 100)">
       {data.entries.length ? (

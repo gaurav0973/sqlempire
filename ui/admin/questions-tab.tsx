@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { Button } from "../primitives";
-import { Card, ConfirmButton, Notice } from "./admin-ui";
+import { Card, ConfirmButton, Notice, Loading } from "./admin-ui";
 import { sendAdmin, sendAdminForm, useAdminData } from "./use-admin-data";
 
 type Kind = "theory" | "catches";
@@ -127,7 +127,7 @@ export function QuestionsTab() {
       >
         {msg ? <Notice>{msg}</Notice> : null}
         {error ? <Notice tone="error">Could not load the questions ({error}).</Notice> : null}
-        {loading ? <Notice>Loading…</Notice> : null}
+        {loading ? <Loading /> : null}
         {editing === "new" && data ? (
           <QuestionForm
             kind={kind}

@@ -1,7 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "../primitives";
-import { Card, Notice, PersonCell, TD, TH, fmtDate } from "./admin-ui";
+import { Card, Notice, PersonCell, TD, TH, fmtDate, Loading } from "./admin-ui";
 import { useAdminData } from "./use-admin-data";
 import { UserPanel } from "./user-panel";
 
@@ -17,6 +17,7 @@ export interface PersonInfo {
 interface UserRow {
   id: string;
   lastSeenAt: string;
+  seenToday: boolean;
   solved: number;
   tasks: number;
   submissions: number;
@@ -30,13 +31,43 @@ interface Data {
   users: UserRow[];
 }
 
+type SortKey = "solved" | "tasks" | "submissions" | "badges" | "lastSeenAt";
+
 export function UsersTab({ selfId }: { selfId: string }) {
+  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "lastSeenAt", dir: -1 });
   const [q, setQ] = useState("");
   const [applied, setApplied] = useState("");
   const [page, setPage] = useState(0);
   const [open, setOpen] = useState<string | null>(null);
   const url = `/api/admin/users?page=${page}${applied ? `&q=${encodeURIComponent(applied)}` : ""}`;
   const { data, error, loading, reload } = useAdminData<Data>(url);
+
+  const sorted = useMemo(
+    () =>
+      [...(data?.users ?? [])].sort((a, b) => {
+        const x = sort.key === "lastSeenAt" ? Date.parse(a.lastSeenAt) : a[sort.key];
+        const y = sort.key === "lastSeenAt" ? Date.parse(b.lastSeenAt) : b[sort.key];
+        return (x - y) * sort.dir;
+      }),
+    [data, sort],
+  );
+  const head = (key: SortKey, label: string) => (
+    <th
+      className={TH}
+      aria-sort={sort.key === key ? (sort.dir === 1 ? "ascending" : "descending") : "none"}
+    >
+      <button
+        type="button"
+        onClick={() => setSort((s) => ({ key, dir: s.key === key ? (s.dir === 1 ? -1 : 1) : -1 }))}
+        className="hover:text-foreground flex cursor-pointer items-center gap-1"
+      >
+        {label}
+        <span aria-hidden="true" className={sort.key === key ? "text-foreground" : "opacity-0"}>
+          {sort.dir === 1 ? "↑" : "↓"}
+        </span>
+      </button>
+    </th>
+  );
 
   if (open)
     return (
@@ -90,7 +121,7 @@ export function UsersTab({ selfId }: { selfId: string }) {
       }
     >
       {error ? <Notice tone="error">Could not load people ({error}).</Notice> : null}
-      {loading ? <Notice>Loading…</Notice> : null}
+      {loading ? <Loading /> : null}
       {data && !data.users.length ? <Notice>No one found.</Notice> : null}
       {data?.users.length ? (
         <div className="overflow-x-auto">
@@ -98,15 +129,15 @@ export function UsersTab({ selfId }: { selfId: string }) {
             <thead>
               <tr className="border-border border-b">
                 <th className={TH}>Person</th>
-                <th className={TH}>Solved</th>
-                <th className={TH}>Tasks</th>
-                <th className={TH}>Submissions</th>
-                <th className={TH}>Badges</th>
-                <th className={TH}>Last seen</th>
+                {head("solved", "Solved")}
+                {head("tasks", "Tasks")}
+                {head("submissions", "Submissions")}
+                {head("badges", "Badges")}
+                {head("lastSeenAt", "Last seen")}
               </tr>
             </thead>
             <tbody>
-              {data.users.map((u) => (
+              {sorted.map((u) => (
                 <tr
                   key={u.id}
                   className="border-border hover:bg-surface-2/50 border-b last:border-0"
@@ -125,6 +156,11 @@ export function UsersTab({ selfId }: { selfId: string }) {
                   <td className={`${TD} tabular-nums`}>{u.submissions}</td>
                   <td className={`${TD} tabular-nums`}>{u.badges}</td>
                   <td className={`${TD} text-ink-muted whitespace-nowrap`}>
+                    {u.seenToday ? (
+                      <span className="text-success mr-2 text-[10px]" title="Seen in the last day">
+                        ●
+                      </span>
+                    ) : null}
                     {fmtDate(u.lastSeenAt)}
                   </td>
                 </tr>

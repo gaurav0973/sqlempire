@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Button } from "../primitives";
-import { Card, Notice } from "./admin-ui";
+import { Card, Notice, Loading } from "./admin-ui";
 import { sendAdmin, useAdminData } from "./use-admin-data";
 
 interface Data {
@@ -12,7 +12,7 @@ interface Data {
 export function SiteTab() {
   const { data, error, loading } = useAdminData<Data>("/api/admin/settings");
   if (error) return <Notice tone="error">Could not load settings ({error}).</Notice>;
-  if (loading || !data) return <Notice>Loading…</Notice>;
+  if (loading || !data) return <Loading />;
   return <Announcement initial={data.announcement} />;
 }
 

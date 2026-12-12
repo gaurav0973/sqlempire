@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Card, Notice, Stat, TD, TH, pct } from "./admin-ui";
+import { Card, Notice, Stat, TD, TH, pct, Loading } from "./admin-ui";
 import { useAdminData } from "./use-admin-data";
 
 interface Data {
@@ -43,7 +43,7 @@ export function ContentTab() {
   }, [data, sort]);
 
   if (error) return <Notice tone="error">Could not load content stats ({error}).</Notice>;
-  if (loading || !data) return <Notice>Loading…</Notice>;
+  if (loading || !data) return <Loading />;
   const c = data.counts;
   return (
     <div className="flex flex-col gap-4">
