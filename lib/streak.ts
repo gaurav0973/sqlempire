@@ -122,22 +122,6 @@ export function monthLabels(columns: (HeatCell | null)[][]): (string | null)[] {
   });
 }
 
-/** The most recent days that have any activity, newest first, looking back `within` days from today. */
-export function recentDays(
-  activity: Activity,
-  today: string,
-  limit = 5,
-  within = 30,
-): { day: string; activity: DayActivity }[] {
-  const out: { day: string; activity: DayActivity }[] = [];
-  for (let i = 0; i < within && out.length < limit; i++) {
-    const day = addDays(today, -i);
-    const a = activity[day];
-    if (a && dayTotal(a) > 0) out.push({ day, activity: a });
-  }
-  return out;
-}
-
 /** Total actions (submissions, solves, lesson tasks) in the last `days` days, counting today. */
 export function actionsIn(activity: Activity, today: string, days: number): number {
   const from = addDays(today, -(days - 1));

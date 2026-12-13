@@ -1,10 +1,11 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { SubmissionRow } from "@/lib/answer-check";
 import { usePlay } from "@/store/use-play";
 import { Button } from "./primitives";
 import { CodeBlock } from "./code-text";
 import { Check } from "./icons";
+import { useJson } from "./use-json";
 
 export const VERDICTS: Record<string, string> = {
   pass: "Correct",
@@ -31,30 +32,14 @@ export const when = (iso: string) =>
  */
 export function SubmissionsList({ kind, slug }: { kind: "problem" | "lesson"; slug: string }) {
   const verdict = usePlay((s) => s.verdict);
-  const [rows, setRows] = useState<SubmissionRow[] | null>(null);
-  const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
+  const { data, error } = useJson<{ submissions: SubmissionRow[] }>(
+    `/api/submissions?${kind}=${encodeURIComponent(slug)}&limit=20`,
+    verdict,
+  );
+  const rows = data?.submissions;
 
-  useEffect(() => {
-    const ctrl = new AbortController();
-    fetch(`/api/submissions?${kind}=${encodeURIComponent(slug)}&limit=20`, {
-      signal: ctrl.signal,
-      credentials: "same-origin",
-    })
-      .then((r) =>
-        r.ok ? (r.json() as Promise<{ submissions: SubmissionRow[] }>) : Promise.reject(),
-      )
-      .then((b) => {
-        setRows(b.submissions);
-        setFailed(false);
-      })
-      .catch(() => {
-        if (!ctrl.signal.aborted) setFailed(true);
-      });
-    return () => ctrl.abort();
-  }, [kind, slug, verdict]);
-
-  if (failed && !rows)
+  if (error && !rows)
     return (
       <p className="text-ink-muted text-sm">
         Could not load your submissions. Reload to try again.

@@ -1,10 +1,11 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { lessonTopic, type LessonSummary, type ProblemSummary } from "@/content/schema";
 import type { RecentSubmissionRow } from "@/lib/answer-check";
 import { CodeBlock } from "../code-text";
 import { Check } from "../icons";
+import { useJson } from "../use-json";
 import { VERDICTS, when } from "../submissions-list";
 
 /** The learner's latest submissions across every problem and lesson, newest first, each one openable. */
@@ -15,24 +16,14 @@ export function RecentSubmissions({
   problems: ProblemSummary[];
   lessons: LessonSummary[];
 }) {
-  const [rows, setRows] = useState<RecentSubmissionRow[] | null>(null);
-  const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
+  const { data, error } = useJson<{ submissions: RecentSubmissionRow[] }>(
+    "/api/submissions?recent=1&limit=30",
+  );
+  const rows = data?.submissions;
 
-  useEffect(() => {
-    const ctrl = new AbortController();
-    fetch("/api/submissions?recent=1&limit=30", { signal: ctrl.signal, credentials: "same-origin" })
-      .then((r) =>
-        r.ok ? (r.json() as Promise<{ submissions: RecentSubmissionRow[] }>) : Promise.reject(),
-      )
-      .then((b) => setRows(b.submissions))
-      .catch(() => {
-        if (!ctrl.signal.aborted) setFailed(true);
-      });
-    return () => ctrl.abort();
-  }, []);
-
-  if (failed) return <p className="text-ink-muted text-sm">Could not load your submissions.</p>;
+  if (error && !rows)
+    return <p className="text-ink-muted text-sm">Could not load your submissions.</p>;
   if (!rows)
     return (
       <p className="text-ink-muted text-sm" role="status">

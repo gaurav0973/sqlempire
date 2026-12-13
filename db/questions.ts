@@ -1,7 +1,6 @@
 import "server-only";
 import { eq, sql } from "drizzle-orm";
-import type { CatchInput, TheoryInput } from "@/content/question-rules";
-import { sortCatches, sortTheory } from "@/content/question-rules";
+import { sortCatches, sortTheory, type Kind, type QuestionInput } from "@/content/question-rules";
 import type { InterviewQuestion, TheoryQuestion } from "@/content/schema";
 import { getDb } from "./client";
 import { rows as raw } from "./raw";
@@ -11,8 +10,6 @@ import { catchQuestions, theoryQuestions } from "./schema";
  * Theory questions and catches in the database. The site reads them through content/questions.ts (cached);
  * the dashboard's routes write them here. Order is the group's place (topic or lesson), then `position`.
  */
-
-export type Kind = "theory" | "catches";
 
 const toTheory = (r: typeof theoryQuestions.$inferSelect): TheoryQuestion => ({
   id: r.id,
@@ -41,111 +38,66 @@ export async function listCatches(lessonOrder: readonly string[]): Promise<Inter
   return sortCatches(all, lessonOrder).map(toCatch);
 }
 
+/**
+ * Where each kind lives and what its questions are grouped by. The two tables share `id`, `question`,
+ * `answer`, `example`, `position` and `updatedAt`; a parsed input holds exactly its table's other columns.
+ */
+const KINDS = {
+  theory: { table: theoryQuestions, name: "theory_questions", group: "topic" },
+  catches: { table: catchQuestions, name: "catch_questions", group: "lesson" },
+} as const;
+
+/** One table type for the queries, which only touch what both tables have. */
+const tableOf = (kind: Kind) => KINDS[kind].table as typeof theoryQuestions;
+
+const groupOf = (kind: Kind, v: object) => (v as Record<string, string>)[KINDS[kind].group]!;
+
+/** The columns a parsed input writes. */
+const columns = (v: QuestionInput) =>
+  ({ ...v, example: v.example ?? null }) as unknown as typeof theoryQuestions.$inferInsert;
+
 /** The next free position at the end of a group. */
-const nextPosition = async (
-  table: "theory_questions" | "catch_questions",
-  col: "topic" | "lesson",
-  group: string,
-) => {
+const nextPosition = async (kind: Kind, group: string) => {
+  const { name, group: col } = KINDS[kind];
   const [r] = await raw<{ p: number }>(
-    sql`select coalesce(max(position), 0)::int + 1 as p from ${sql.raw(table)} where ${sql.raw(col)} = ${group}`,
+    sql`select coalesce(max(position), 0)::int + 1 as p from ${sql.raw(name)} where ${sql.raw(col)} = ${group}`,
   );
   return r?.p ?? 1;
 };
 
-export async function createTheory(v: TheoryInput): Promise<number> {
-  const position = await nextPosition("theory_questions", "topic", v.topic);
+export async function createQuestion(kind: Kind, v: QuestionInput): Promise<number> {
+  const position = await nextPosition(kind, groupOf(kind, v));
+  const t = tableOf(kind);
   const [r] = await getDb()
-    .insert(theoryQuestions)
-    .values({
-      topic: v.topic,
-      question: v.question,
-      answer: v.answer,
-      example: v.example ?? null,
-      position,
-    })
-    .returning({ id: theoryQuestions.id });
+    .insert(t)
+    .values({ ...columns(v), position })
+    .returning({ id: t.id });
   return r!.id;
 }
 
-export async function updateTheory(id: number, v: TheoryInput): Promise<boolean> {
-  const [cur] = await getDb().select().from(theoryQuestions).where(eq(theoryQuestions.id, id));
+export async function updateQuestion(kind: Kind, id: number, v: QuestionInput): Promise<boolean> {
+  const t = tableOf(kind);
+  const [cur] = await getDb().select().from(t).where(eq(t.id, id));
   if (!cur) return false;
-  // Moving to another topic puts it at the end of that topic.
-  const position =
-    cur.topic === v.topic ? cur.position : await nextPosition("theory_questions", "topic", v.topic);
+  // Moving to another topic or lesson puts it at the end of that one.
+  const group = groupOf(kind, v);
+  const position = groupOf(kind, cur) === group ? cur.position : await nextPosition(kind, group);
   await getDb()
-    .update(theoryQuestions)
-    .set({
-      topic: v.topic,
-      question: v.question,
-      answer: v.answer,
-      example: v.example ?? null,
-      position,
-      updatedAt: sql`now()`,
-    })
-    .where(eq(theoryQuestions.id, id));
+    .update(t)
+    .set({ ...columns(v), position, updatedAt: sql`now()` })
+    .where(eq(t.id, id));
   return true;
 }
 
-export async function deleteTheory(id: number): Promise<boolean> {
-  const r = await getDb()
-    .delete(theoryQuestions)
-    .where(eq(theoryQuestions.id, id))
-    .returning({ id: theoryQuestions.id });
-  return r.length > 0;
-}
-
-export async function createCatch(v: CatchInput): Promise<number> {
-  const position = await nextPosition("catch_questions", "lesson", v.lesson);
-  const [r] = await getDb()
-    .insert(catchQuestions)
-    .values({
-      lesson: v.lesson,
-      kind: v.kind,
-      question: v.question,
-      answer: v.answer,
-      example: v.example ?? null,
-      position,
-    })
-    .returning({ id: catchQuestions.id });
-  return r!.id;
-}
-
-export async function updateCatch(id: number, v: CatchInput): Promise<boolean> {
-  const [cur] = await getDb().select().from(catchQuestions).where(eq(catchQuestions.id, id));
-  if (!cur) return false;
-  const position =
-    cur.lesson === v.lesson
-      ? cur.position
-      : await nextPosition("catch_questions", "lesson", v.lesson);
-  await getDb()
-    .update(catchQuestions)
-    .set({
-      lesson: v.lesson,
-      kind: v.kind,
-      question: v.question,
-      answer: v.answer,
-      example: v.example ?? null,
-      position,
-      updatedAt: sql`now()`,
-    })
-    .where(eq(catchQuestions.id, id));
-  return true;
-}
-
-export async function deleteCatch(id: number): Promise<boolean> {
-  const r = await getDb()
-    .delete(catchQuestions)
-    .where(eq(catchQuestions.id, id))
-    .returning({ id: catchQuestions.id });
+export async function deleteQuestion(kind: Kind, id: number): Promise<boolean> {
+  const t = tableOf(kind);
+  const r = await getDb().delete(t).where(eq(t.id, id)).returning({ id: t.id });
   return r.length > 0;
 }
 
 /** Swap a question with its neighbour in the same topic or lesson. False when it cannot move that way. */
 export async function moveQuestion(kind: Kind, id: number, dir: "up" | "down"): Promise<boolean> {
-  const table = kind === "theory" ? "theory_questions" : "catch_questions";
-  const col = kind === "theory" ? "topic" : "lesson";
+  const { name: table, group: col } = KINDS[kind];
   const [me] = await raw<{ g: string }>(
     sql`select ${sql.raw(col)} as g from ${sql.raw(table)} where id = ${id}`,
   );
@@ -160,7 +112,7 @@ export async function moveQuestion(kind: Kind, id: number, dir: "up" | "down"): 
   const order = group.map((r) => Number(r.id));
   [order[i], order[j]] = [order[j]!, order[i]!];
   const db = getDb();
-  const t = kind === "theory" ? theoryQuestions : catchQuestions;
+  const t = tableOf(kind);
   const steps = order.map((rid, k) =>
     db
       .update(t)
@@ -180,44 +132,33 @@ export async function seedQuestions(
   catches: InterviewQuestion[],
   force = false,
 ): Promise<{ theory: number; catches: number }> {
+  return {
+    theory: await seedKind("theory", theory, force),
+    catches: await seedKind("catches", catches, force),
+  };
+}
+
+async function seedKind(
+  kind: Kind,
+  list: (TheoryQuestion | InterviewQuestion)[],
+  force: boolean,
+): Promise<number> {
   const db = getDb();
-  const out = { theory: 0, catches: 0 };
-  const [t] = await raw<{ n: number }>(sql`select count(*)::int as n from theory_questions`);
-  if (force || !t?.n) {
-    if (force) await db.delete(theoryQuestions);
-    const pos = new Map<string, number>();
-    const values = theory.map((q) => {
-      const position = (pos.get(q.topic) ?? 0) + 1;
-      pos.set(q.topic, position);
-      return {
-        topic: q.topic,
-        question: q.question,
-        answer: q.answer,
-        example: q.example ?? null,
-        position,
-      };
-    });
-    if (values.length) await db.insert(theoryQuestions).values(values);
-    out.theory = values.length;
-  }
-  const [c] = await raw<{ n: number }>(sql`select count(*)::int as n from catch_questions`);
-  if (force || !c?.n) {
-    if (force) await db.delete(catchQuestions);
-    const pos = new Map<string, number>();
-    const values = catches.map((q) => {
-      const position = (pos.get(q.lesson) ?? 0) + 1;
-      pos.set(q.lesson, position);
-      return {
-        lesson: q.lesson,
-        kind: q.kind,
-        question: q.question,
-        answer: q.answer,
-        example: q.example ?? null,
-        position,
-      };
-    });
-    if (values.length) await db.insert(catchQuestions).values(values);
-    out.catches = values.length;
-  }
-  return out;
+  const t = tableOf(kind);
+  const [have] = await raw<{ n: number }>(
+    sql`select count(*)::int as n from ${sql.raw(KINDS[kind].name)}`,
+  );
+  if (!force && have?.n) return 0;
+  if (force) await db.delete(t);
+  const next = new Map<string, number>();
+  const values = list.map((row) => {
+    // The file numbers its questions; the table numbers its own.
+    const q = { ...row, id: undefined };
+    const group = groupOf(kind, q);
+    const position = (next.get(group) ?? 0) + 1;
+    next.set(group, position);
+    return { ...columns(q as QuestionInput), position };
+  });
+  if (values.length) await db.insert(t).values(values);
+  return values.length;
 }

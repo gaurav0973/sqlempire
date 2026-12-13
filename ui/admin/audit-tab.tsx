@@ -1,7 +1,7 @@
 "use client";
 import { Card, Notice, PersonCell, TD, TH, fmtDate, Loading } from "./admin-ui";
 import type { PersonInfo } from "./users-tab";
-import { useAdminData } from "./use-admin-data";
+import { useJson } from "../use-json";
 
 interface Entry {
   id: number;
@@ -31,7 +31,7 @@ const WORDS: Record<string, string> = {
 
 /** What the admins have done, newest first. */
 export function AuditTab() {
-  const { data, error, loading } = useAdminData<{ entries: Entry[] }>("/api/admin/audit");
+  const { data, error, loading } = useJson<{ entries: Entry[] }>("/api/admin/audit");
   if (error) return <Notice tone="error">Could not load the log ({error}).</Notice>;
   if (loading || !data) return <Loading />;
   return (

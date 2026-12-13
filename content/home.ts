@@ -63,7 +63,6 @@ export const FEATURES: readonly HomeFeature[] = [
   },
 ];
 
-/** A line under the demo for a visitor who has not met a join yet. */
 /** Questions, answered once. */
 export const FAQ: readonly { q: string; a: string }[] = [
   {

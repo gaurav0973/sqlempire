@@ -2,7 +2,7 @@
 /**
  * Main-thread facade over the SQL worker: lazy start, per-call watchdog timeouts (terminate and
  * respawn on overrun), crash recovery, and automatic re-seeding of the current problem after restart.
- * It runs and draws queries only; answers are checked on the server (store/checker.ts).
+ * It draws queries only; answers are checked on the server (store/checker.ts).
  */
 import * as Comlink from "comlink";
 import type { Table } from "@/content/schema";
@@ -10,7 +10,7 @@ import type { VizOutcome } from "@/visualizer/types";
 import { timeoutError } from "./errors";
 import type { SessionMode } from "./session";
 import type { WorkerApi } from "./sql.worker";
-import { LIMITS, type FriendlyError, type RunOutcome } from "./types";
+import { LIMITS, type FriendlyError } from "./types";
 
 class TimeoutErr extends Error {}
 class CrashErr extends Error {}
@@ -29,9 +29,6 @@ export class SqlEngine {
   private loadedKey: string | null = null;
   private level: { key: string; tables: Table[]; mode?: SessionMode } | null = null;
   private crash: { promise: Promise<never>; reject: (e: Error) => void } | null = null;
-  /** Number of restarts, exposed for diagnostics/tests. */
-  restarts = 0;
-
   private spawn() {
     const worker = new Worker(new URL("./sql.worker.ts", import.meta.url), {
       type: "module",
@@ -55,7 +52,6 @@ export class SqlEngine {
   private kill() {
     if (this.worker) {
       this.worker.terminate();
-      this.restarts++;
     }
     this.api?.[Comlink.releaseProxy]?.();
     this.worker = null;
@@ -93,24 +89,12 @@ export class SqlEngine {
     this.level = { key, tables, mode };
   }
 
-  /** Start the worker + WASM download early (e.g. when the editor mounts). */
-  async warmUp(): Promise<void> {
-    try {
-      await this.ready();
-    } catch {
-      /* surfaced on first real call */
-    }
-  }
-
-  /** Outcomes are unions with an `{ ok: false, error }` branch, so failures map onto the same type. */
-  private async call<T extends { ok: boolean }>(
-    fn: (api: Comlink.Remote<WorkerApi>) => unknown,
-    ms: number,
-  ): Promise<T> {
-    const fail = (error: FriendlyError) => ({ ok: false, error }) as unknown as T;
+  async visualize(sql: string): Promise<VizOutcome> {
+    const fail = (error: FriendlyError): VizOutcome => ({ ok: false, error });
+    const ms = LIMITS.vizTimeoutMs;
     try {
       const api = await this.ready();
-      return await this.race(fn(api) as Promise<T>, ms);
+      return await this.race<VizOutcome>(api.visualize(sql), ms);
     } catch (e) {
       if (e instanceof TimeoutErr) {
         this.kill();
@@ -120,16 +104,6 @@ export class SqlEngine {
       this.kill();
       return fail(crashError(e instanceof Error ? e.message : String(e)));
     }
-  }
-
-  run(sql: string): Promise<RunOutcome> {
-    return this.call<RunOutcome>((a) => a.run(sql), LIMITS.runTimeoutMs);
-  }
-  visualize(sql: string): Promise<VizOutcome> {
-    return this.call<VizOutcome>((a) => a.visualize(sql), LIMITS.vizTimeoutMs);
-  }
-  dispose() {
-    this.kill();
   }
 }
 

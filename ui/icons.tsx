@@ -101,12 +101,6 @@ export const Alert = (p: P) => (
     <path d="M12 10v5M12 18h.01" />
   </Svg>
 );
-export const Info = (p: P) => (
-  <Svg {...p}>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 11v6M12 7.5h.01" />
-  </Svg>
-);
 export const ArrowUpRight = (p: P) => (
   <Svg {...p}>
     <path d="M7 17L17 7M8 7h9v9" />

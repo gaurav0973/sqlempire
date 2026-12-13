@@ -1,4 +1,4 @@
-import { getConcepts, getProblem, getPublicProblem, getSummaries } from "@/content/loader";
+import { problemView } from "@/content/views";
 import { contentResponse, notFound } from "@/lib/http";
 
 /**
@@ -7,14 +7,6 @@ import { contentResponse, notFound } from "@/lib/http";
  */
 export async function GET(request: Request, { params }: RouteContext<"/api/problems/[slug]">) {
   const { slug } = await params;
-  const problem = getPublicProblem(slug);
-  if (!problem) return notFound();
-  const all = getSummaries();
-  const i = all.findIndex((p) => p.slug === slug);
-  return contentResponse(request, {
-    problem,
-    concepts: getConcepts(getProblem(slug)!.concepts),
-    prev: all[i - 1] ?? null,
-    next: all[i + 1] ?? null,
-  });
+  const view = problemView(slug);
+  return view ? contentResponse(request, view) : notFound();
 }

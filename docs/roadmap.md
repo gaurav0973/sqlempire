@@ -34,28 +34,30 @@
 21. **Logo:** the mark in the header, the tab, app icons, the social preview and the sign-in card; a
     one-line footer.
 22. **Content API:** theory, interview and concepts served at `/api/content/[kind]`, still from files.
+    Theory and catches later moved to the database.
+23. **Server-checked answers,** with every submission and badge saved, and an admin dashboard
+    ([api.md](./api.md), [dashboard.md](./dashboard.md)).
+24. **Architecture review, second round:** route wrappers for auth and errors, one module per question kind,
+    one view per problem and lesson for pages and API, one browser fetch hook, and dead code removed.
 
 ## Next
 
 - **Architecture, still to do:** a second adapter behind the engine worker so the watchdog and reseed logic
-  can be tested; splitting a problem into a public part and a checker part so solutions can be served
-  separately; payments on the server runtime that now exists.
+  can be tested; one set of response types shared by the dashboard's routes and tabs; payments.
 - **Review fixes not done:** the canvas fitting its content on first load, links from a solved problem to its
   lesson and interview question, and larger tap targets and text on phones.
 - **Review pass:** light theme and phone width across all 50 problems.
 - **E2E tests:** Playwright for open problem, write query, submit, marked solved. Playwright is configured
   (`npm run test:e2e`) but has no specs yet.
-- **Production launch:** the Clerk production instance, OAuth apps, a Neon production branch and the host
-  variables ([deployment.md](./deployment.md#going-live-once)).
-- **Sync follow-ups:** show the "could not sync" notice outside the profile page, per-submission history,
-  deleting a learner's rows when they delete their account ([database.md](./database.md#not-built-yet)),
-  and a test of two browsers syncing one account.
+- **Sync follow-ups:** show the "could not sync" notice outside the profile page, and a test of two browsers
+  syncing one account.
 - **Content-Security-Policy.** The other security headers are set in `next.config.ts`. A policy needs an
   allow-list for Clerk and the SQL engine and should be tried in report-only mode first.
 - **SEO:** `robots.txt` and `sitemap.xml` exist (`app/robots.ts`, `app/sitemap.ts`). Lessons and problems are
   behind sign-in, so only the home page can be indexed unless that changes. The social preview image exists.
 - **`www` domain:** `www.sqlempire.mauryai.in` does not resolve; add a DNS record and the domain in Vercel if wanted.
-- **Google sign-in on production:** needs your own Google OAuth credentials in Clerk.
+- **Google or GitHub sign-in on production:** needs your own OAuth credentials in Clerk
+  ([deployment.md](./deployment.md#going-live-once)); only email sign-in is on today.
 - **Lighthouse pass,** 90+ on all four.
 - **Name:** decide whether to keep "SQL Empire".
 
@@ -65,8 +67,6 @@ Visualizer limits are in [visualizer.md](./visualizer.md#limitations). Beyond th
 
 - Integer division differs from MySQL ([engine.md](./engine.md#sqlite-versus-mysql)).
 - A recursive CTE is drawn as one card, without its steps ([visualizer.md](./visualizer.md#limitations)).
-- Solutions are in the page data for signed-in learners, because the browser checks answers
-  ([payments.md](./payments.md)).
 - Only the sample rows on the site are checked, so a query can pass here and fail one of LeetCode's hidden
   tests.
 - Only a few problems have been looked at on screen in every section; the rest are covered by tests that

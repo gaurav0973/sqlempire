@@ -2,24 +2,20 @@ import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { QUESTIONS_TAG } from "@/content/questions";
 import { getLessonSummaries } from "@/content/loader";
-import { CatchInput, TheoryInput, problems } from "@/content/question-rules";
+import { isKind, parseQuestion, type Kind } from "@/content/question-rules";
 import { THEORY_TOPICS } from "@/content/schema";
 import {
-  createCatch,
-  createTheory,
-  deleteCatch,
-  deleteTheory,
+  createQuestion,
+  deleteQuestion,
   listCatches,
   listTheory,
   moveQuestion,
-  updateCatch,
-  updateTheory,
-  type Kind,
+  updateQuestion,
 } from "@/db/questions";
 import { logAdmin } from "@/db/admin";
 import { isDuplicate } from "@/db/raw";
-import { requireAdmin } from "@/lib/admin-server";
-import { failed, json, readJson } from "@/lib/http";
+import { adminRoute } from "@/lib/admin-server";
+import { json, readBody, refuse } from "@/lib/http";
 
 /**
  * The theory questions and the catches, for the dashboard's Questions tab. `kind` is `theory` or `catches`.
@@ -27,148 +23,97 @@ import { failed, json, readJson } from "@/lib/http";
  * one up or down inside its topic or lesson, DELETE removes one. Every change is logged and the pages that
  * show the questions are refreshed.
  */
-const isKind = (k: string): k is Kind => k === "theory" || k === "catches";
+type Context = RouteContext<"/api/admin/questions/[kind]">;
+
 const lessonOrder = () => getLessonSummaries().map((l) => l.slug);
 
 const Id = z.coerce.number().int().min(1);
+const Move = z.object({ id: Id, dir: z.enum(["up", "down"]) });
+
+async function kindOf({ params }: Context): Promise<Kind> {
+  const { kind } = await params;
+  if (!isKind(kind)) throw refuse(404, "not_found");
+  return kind;
+}
+
+function idOf(value: unknown): number {
+  const id = Id.safeParse(value);
+  if (!id.success) throw refuse(400, "invalid_id");
+  return id.data;
+}
+
+function inputOf(kind: Kind, body: unknown) {
+  const parsed = parseQuestion(kind, body, lessonOrder());
+  if (!parsed.ok) throw refuse(400, "invalid", { problems: parsed.problems });
+  return parsed.data;
+}
+
+/** Saving a question that is already on the list is a 409 with a readable reason. */
+async function unlessDuplicate<T>(save: Promise<T>): Promise<T> {
+  try {
+    return await save;
+  } catch (e) {
+    if (!isDuplicate(e)) throw e;
+    throw refuse(409, "invalid", { problems: ["This question is already on the list."] });
+  }
+}
 
 async function changed(adminId: string, action: string, kind: Kind, id: number, detail?: string) {
   await logAdmin(adminId, action, `${kind}:${id}`, detail);
   revalidateTag(QUESTIONS_TAG, { expire: 0 });
 }
 
-function parseInput(kind: Kind, body: unknown) {
-  if (kind === "theory") return TheoryInput.safeParse(body);
-  const r = CatchInput.safeParse(body);
-  if (r.success && !lessonOrder().includes(r.data.lesson))
-    return {
-      success: false as const,
-      error: new z.ZodError([
-        {
-          code: "custom",
-          path: ["lesson"],
-          message: "There is no such lesson.",
-          input: r.data.lesson,
-        },
-      ]),
-    };
-  return r;
-}
-
-export async function GET(_: Request, { params }: RouteContext<"/api/admin/questions/[kind]">) {
-  const admin = await requireAdmin();
-  if ("response" in admin) return admin.response;
-  const { kind } = await params;
-  if (!isKind(kind)) return json({ error: "not_found" }, 404);
-  try {
-    if (kind === "theory")
-      return json({
-        kind,
-        questions: await listTheory(),
-        groups: THEORY_TOPICS.map((t) => ({ id: t.slug, title: t.title })),
-      });
+export const GET = adminRoute("admin questions", async (_, context: Context) => {
+  const kind = await kindOf(context);
+  if (kind === "theory")
     return json({
       kind,
-      questions: await listCatches(lessonOrder()),
-      groups: getLessonSummaries().map((l) => ({ id: l.slug, title: `${l.id}. ${l.title}` })),
+      questions: await listTheory(),
+      groups: THEORY_TOPICS.map((t) => ({ id: t.slug, title: t.title })),
     });
-  } catch (e) {
-    return failed(e, "admin questions");
-  }
-}
+  return json({
+    kind,
+    questions: await listCatches(lessonOrder()),
+    groups: getLessonSummaries().map((l) => ({ id: l.slug, title: `${l.id}. ${l.title}` })),
+  });
+});
 
-export async function POST(
-  request: Request,
-  { params }: RouteContext<"/api/admin/questions/[kind]">,
-) {
-  const admin = await requireAdmin();
-  if ("response" in admin) return admin.response;
-  const { kind } = await params;
-  if (!isKind(kind)) return json({ error: "not_found" }, 404);
-  const read = await readJson(request, 10_000);
-  if ("response" in read) return read.response;
-  const parsed = parseInput(kind, read.body);
-  if (!parsed.success) return json({ error: "invalid", problems: problems(parsed.error) }, 400);
-  try {
-    const id =
-      kind === "theory"
-        ? await createTheory(parsed.data as TheoryInput)
-        : await createCatch(parsed.data as CatchInput);
-    await changed(admin.adminId, "addQuestion", kind, id, parsed.data.question);
-    return json({ id });
-  } catch (e) {
-    if (isDuplicate(e))
-      return json({ error: "invalid", problems: ["This question is already on the list."] }, 409);
-    return failed(e, "admin question add");
-  }
-}
+export const POST = adminRoute("admin question add", async (request, context: Context, adminId) => {
+  const kind = await kindOf(context);
+  const input = inputOf(kind, await readBody(request, 10_000, z.unknown()));
+  const id = await unlessDuplicate(createQuestion(kind, input));
+  await changed(adminId, "addQuestion", kind, id, input.question);
+  return json({ id });
+});
 
-export async function PUT(
-  request: Request,
-  { params }: RouteContext<"/api/admin/questions/[kind]">,
-) {
-  const admin = await requireAdmin();
-  if ("response" in admin) return admin.response;
-  const { kind } = await params;
-  if (!isKind(kind)) return json({ error: "not_found" }, 404);
-  const read = await readJson(request, 10_000);
-  if ("response" in read) return read.response;
-  const id = Id.safeParse((read.body as { id?: unknown } | null)?.id);
-  if (!id.success) return json({ error: "invalid_id" }, 400);
-  const parsed = parseInput(kind, read.body);
-  if (!parsed.success) return json({ error: "invalid", problems: problems(parsed.error) }, 400);
-  try {
-    const ok =
-      kind === "theory"
-        ? await updateTheory(id.data, parsed.data as TheoryInput)
-        : await updateCatch(id.data, parsed.data as CatchInput);
-    if (!ok) return json({ error: "not_found" }, 404);
-    await changed(admin.adminId, "editQuestion", kind, id.data, parsed.data.question);
-    return json({ ok: true });
-  } catch (e) {
-    if (isDuplicate(e))
-      return json({ error: "invalid", problems: ["This question is already on the list."] }, 409);
-    return failed(e, "admin question edit");
-  }
-}
+export const PUT = adminRoute("admin question edit", async (request, context: Context, adminId) => {
+  const kind = await kindOf(context);
+  const body = await readBody(request, 10_000, z.unknown());
+  const id = idOf((body as { id?: unknown } | null)?.id);
+  const input = inputOf(kind, body);
+  if (!(await unlessDuplicate(updateQuestion(kind, id, input)))) throw refuse(404, "not_found");
+  await changed(adminId, "editQuestion", kind, id, input.question);
+  return json({ ok: true });
+});
 
-export async function PATCH(
-  request: Request,
-  { params }: RouteContext<"/api/admin/questions/[kind]">,
-) {
-  const admin = await requireAdmin();
-  if ("response" in admin) return admin.response;
-  const { kind } = await params;
-  if (!isKind(kind)) return json({ error: "not_found" }, 404);
-  const read = await readJson(request, 1_000);
-  if ("response" in read) return read.response;
-  const body = z.object({ id: Id, dir: z.enum(["up", "down"]) }).safeParse(read.body);
-  if (!body.success) return json({ error: "invalid_body" }, 400);
-  try {
-    const moved = await moveQuestion(kind, body.data.id, body.data.dir);
-    if (moved) await changed(admin.adminId, "moveQuestion", kind, body.data.id, body.data.dir);
+export const PATCH = adminRoute(
+  "admin question move",
+  async (request, context: Context, adminId) => {
+    const kind = await kindOf(context);
+    const { id, dir } = await readBody(request, 1_000, Move);
+    const moved = await moveQuestion(kind, id, dir);
+    if (moved) await changed(adminId, "moveQuestion", kind, id, dir);
     return json({ ok: moved });
-  } catch (e) {
-    return failed(e, "admin question move");
-  }
-}
+  },
+);
 
-export async function DELETE(
-  request: Request,
-  { params }: RouteContext<"/api/admin/questions/[kind]">,
-) {
-  const admin = await requireAdmin();
-  if ("response" in admin) return admin.response;
-  const { kind } = await params;
-  if (!isKind(kind)) return json({ error: "not_found" }, 404);
-  const id = Id.safeParse(new URL(request.url).searchParams.get("id"));
-  if (!id.success) return json({ error: "invalid_id" }, 400);
-  try {
-    const ok = kind === "theory" ? await deleteTheory(id.data) : await deleteCatch(id.data);
-    if (!ok) return json({ error: "not_found" }, 404);
-    await changed(admin.adminId, "deleteQuestion", kind, id.data);
+export const DELETE = adminRoute(
+  "admin question delete",
+  async (request, context: Context, adminId) => {
+    const kind = await kindOf(context);
+    const id = idOf(new URL(request.url).searchParams.get("id"));
+    if (!(await deleteQuestion(kind, id))) throw refuse(404, "not_found");
+    await changed(adminId, "deleteQuestion", kind, id);
     return json({ ok: true });
-  } catch (e) {
-    return failed(e, "admin question delete");
-  }
-}
+  },
+);

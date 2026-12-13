@@ -15,9 +15,8 @@ Not built. The plan for taking payments, and where it sits in the design.
   billing.
 - **Billing runs only on the server.** It creates a checkout session, receives Dodo's webhook, verifies its
   signature, and writes the entitlement. It is the only module that cannot ship to the browser.
-- **Gated content needs a server check.** Today every solution ships in the page, because the browser checks
-  answers. Anything paid must be checked and served by the server, so the problem shape splits into a public
-  part and a checker part first.
+- **Gated content needs a server check.** Answers are already checked on the server and pages get only the
+  public shape of a problem. Anything paid must likewise be served only after the entitlement check.
 - Free stays free: the 50 problems and the Learn track need no payment unless decided otherwise.
 
 ## Open choices

@@ -7,6 +7,7 @@ import type { CheckJob } from "@/engine/check-job";
 import type { SessionMode } from "@/engine/session";
 import type { CheckOutcome } from "@/engine/types";
 import { z } from "zod";
+import { dayOrToday } from "./progress-sync";
 
 const modeOf = (p: { kind: "query" | "mutation"; checkQuery?: string }): SessionMode =>
   p.kind === "mutation" ? { kind: "mutation", checkQuery: p.checkQuery! } : { kind: "query" };
@@ -42,6 +43,16 @@ export function lessonJob(l: Lesson, task: number, sql: string): CheckJob | null
   };
 }
 
+/** What a submission saves about a check. A query that could not run is a failed "error". */
+export function toSubmission(outcome: CheckOutcome, query: string, day: string | undefined) {
+  return {
+    query,
+    pass: outcome.ok && outcome.verdict.pass,
+    verdict: outcome.ok ? outcome.verdict.kind : "error",
+    day: dayOrToday(day),
+  };
+}
+
 /**
  * What the browser sends to a check route. `submit` false is the quiet check after Run (nothing is
  * saved); true is a submission, which is saved. `day` is the learner's local date, for the streak.
@@ -54,7 +65,6 @@ export const CheckRequestSchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
 });
-export type CheckRequest = z.output<typeof CheckRequestSchema>;
 
 /** One saved submission, as GET /api/submissions lists it. */
 export interface SubmissionRow {

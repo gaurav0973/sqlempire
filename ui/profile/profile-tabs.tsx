@@ -9,6 +9,7 @@ import { Level } from "../chai/ui/level";
 import { TabPanel, Tabs } from "../primitives";
 import { Badges } from "./badges";
 import { RecentSubmissions } from "./recent-submissions";
+import { isLessonDone } from "@/store/rules";
 
 type Tab = "solved" | "submissions" | "lessons" | "badges";
 const NAMES = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
@@ -35,9 +36,7 @@ export function ProfileTabs({
     .filter((p) => state.problems[p.slug]?.solved)
     .map((p) => ({ p, at: state.problems[p.slug]!.solvedAt }))
     .sort((x, y) => (y.at ?? "").localeCompare(x.at ?? ""));
-  const lessonsDone = lessons.filter(
-    (l, i) => (state.lessons[l.slug]?.length ?? 0) >= taskCounts[i]!,
-  );
+  const lessonsDone = lessons.filter((l, i) => isLessonDone(state.lessons, l.slug, taskCounts[i]!));
   return (
     <section aria-label="Details" className="card-chai overflow-hidden">
       <Tabs

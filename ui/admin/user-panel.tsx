@@ -5,7 +5,7 @@ import { Badge, Button } from "../primitives";
 import { CodeBlock } from "../code-text";
 import { Card, ConfirmButton, Notice, PersonCell, TD, TH, fmtDate, Loading } from "./admin-ui";
 import type { PersonInfo } from "./users-tab";
-import { sendAdmin, useAdminData } from "./use-admin-data";
+import { sendJson, useJson } from "../use-json";
 
 interface Detail {
   detail: {
@@ -51,14 +51,15 @@ export function UserPanel({
   selfId: string;
   onBack: () => void;
 }) {
-  const { data, error, loading, reload } = useAdminData<Detail>(`/api/admin/users/${id}`);
+  const { data, error, loading, reload } = useJson<Detail>(`/api/admin/users/${id}`);
   const [msg, setMsg] = useState<string | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const [badge, setBadge] = useState(ALL_BADGES[0]!.id);
 
   const act = async (body: Record<string, unknown>, done: string) => {
     setMsg(null);
-    const err = await sendAdmin(`/api/admin/users/${id}`, "POST", body);
+    const sent = await sendJson(`/api/admin/users/${id}`, "POST", body);
+    const err = sent.ok ? null : sent.error;
     setMsg(err ? `Did not work (${err}).` : done);
     if (!err && body.action === "delete") return onBack();
     if (!err) reload();

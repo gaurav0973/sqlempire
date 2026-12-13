@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { Button } from "../primitives";
 import { Card, ConfirmButton, Notice, Loading } from "./admin-ui";
-import { sendAdmin, sendAdminForm, useAdminData } from "./use-admin-data";
+import { sendJson, useJson } from "../use-json";
 
 type Kind = "theory" | "catches";
 interface Q {
@@ -35,7 +35,7 @@ export function QuestionsTab() {
   const [group, setGroup] = useState("all");
   const [editing, setEditing] = useState<number | "new" | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
-  const { data, error, loading, reload } = useAdminData<Data>(`/api/admin/questions/${kind}`);
+  const { data, error, loading, reload } = useJson<Data>(`/api/admin/questions/${kind}`);
 
   const groupOf = (q: Q) => (kind === "theory" ? q.topic : q.lesson) ?? "";
   const shown = useMemo(
@@ -53,13 +53,14 @@ export function QuestionsTab() {
   };
 
   const move = async (id: number, dir: "up" | "down") => {
-    const r = await sendAdminForm(`/api/admin/questions/${kind}`, "PATCH", { id, dir });
+    const r = await sendJson(`/api/admin/questions/${kind}`, "PATCH", { id, dir });
     setMsg(r.ok ? null : r.problems.join(" "));
     reload();
   };
 
   const remove = async (id: number) => {
-    const err = await sendAdmin(`/api/admin/questions/${kind}?id=${id}`, "DELETE");
+    const sent = await sendJson(`/api/admin/questions/${kind}?id=${id}`, "DELETE");
+    const err = sent.ok ? null : sent.error;
     setMsg(err ? `Did not work (${err}).` : "Deleted. The site updates within moments.");
     if (!err) reload();
   };
@@ -283,7 +284,7 @@ function QuestionForm({
       answer,
       example,
     };
-    const r = await sendAdminForm(`/api/admin/questions/${kind}`, adding ? "POST" : "PUT", body);
+    const r = await sendJson(`/api/admin/questions/${kind}`, adding ? "POST" : "PUT", body);
     setSaving(false);
     if (r.ok)
       onDone(

@@ -1,7 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { lessonTopic, SECTIONS, type LessonSummary, type ProblemSummary } from "@/content/schema";
+import { SECTIONS, type LessonSummary, type ProblemSummary } from "@/content/schema";
 import { actionsIn, activeDaysIn, currentStreak, localDay, longestStreak } from "@/lib/streak";
 import { badgesFor, nextBadge, statsFor, withSaved } from "@/lib/gamify";
 import { isLessonDone, nextStep, solvedCount } from "@/store/rules";
@@ -80,19 +80,7 @@ export function ProfileView({
     .sort((a, b) => (b.earnedAt ?? "").localeCompare(a.earnedAt ?? ""))
     .slice(0, 4);
 
-  const step = nextStep(lessons, taskCounts, slugs, state);
-  const next =
-    step.kind === "lesson"
-      ? {
-          href: `/learn/${lessons[step.index]!.slug}`,
-          label: `Continue: ${lessonTopic(lessons[step.index]!)}`,
-        }
-      : step.kind === "problem"
-        ? {
-            href: `/problems/${step.slug}`,
-            label: `Continue: ${problems.find((p) => p.slug === step.slug)!.title}`,
-          }
-        : { href: "/learn", label: "Start learning" };
+  const next = nextStep(lessons, taskCounts, problems, state);
 
   const count = (pred: (p: ProblemSummary) => boolean) => {
     const all = problems.filter(pred);

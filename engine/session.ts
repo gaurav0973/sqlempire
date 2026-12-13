@@ -69,35 +69,36 @@ export class LevelSession {
     }
   }
 
-  /** Run trusted reference SQL (no guard). */
+  /** Run SQL the way the problem does, unguarded: for reference solutions and guarded statements. */
   private reference(sql: string, maxRows: number): ResultSet {
     return this.mode.kind === "mutation"
       ? this.mutate(sql, maxRows)
       : this.exec.query(sql, maxRows);
   }
 
-  run(sql: string, maxRows: number = LIMITS.displayRows): RunOutcome {
+  /** Guard the learner's statement, then run it the way this problem runs statements. */
+  private execute(
+    sql: string,
+    maxRows: number,
+  ):
+    { ok: true; sql: string; result: ResultSet; ms: number } | { ok: false; error: FriendlyError } {
     const g = guardStatement(sql, { mode: this.mode.kind });
-    if (!g.ok)
-      return {
-        ok: false,
-        error: {
-          kind: "blocked",
-          title: g.title,
-          explanation: g.explanation,
-          suggestion: g.suggestion,
-        },
-      };
+    if (!g.ok) {
+      const { title, explanation, suggestion } = g;
+      return { ok: false, error: { kind: "blocked", title, explanation, suggestion } };
+    }
     const t0 = now();
     try {
-      const result =
-        this.mode.kind === "mutation"
-          ? this.mutate(g.sql, maxRows)
-          : this.exec.query(g.sql, maxRows);
-      return { ok: true, result, ms: Math.round(now() - t0) };
+      const result = this.reference(g.sql, maxRows);
+      return { ok: true, sql: g.sql, result, ms: Math.round(now() - t0) };
     } catch (e) {
       return { ok: false, error: this.toError(e, g.sql) };
     }
+  }
+
+  run(sql: string, maxRows: number = LIMITS.displayRows): RunOutcome {
+    const r = this.execute(sql, maxRows);
+    return r.ok ? { ok: true, result: r.result, ms: r.ms } : r;
   }
 
   check(sql: string, spec: CheckSpec): CheckOutcome {
@@ -119,31 +120,14 @@ export class LevelSession {
   }
 
   visualize(sql: string): VizOutcome {
-    const g = guardStatement(sql, { mode: this.mode.kind });
-    if (!g.ok)
-      return {
-        ok: false,
-        error: {
-          kind: "blocked",
-          title: g.title,
-          explanation: g.explanation,
-          suggestion: g.suggestion,
-        },
-      };
-    let final;
-    try {
-      final =
-        this.mode.kind === "mutation"
-          ? this.mutate(g.sql, LIMITS.displayRows)
-          : this.exec.query(g.sql, LIMITS.displayRows);
-    } catch (e) {
-      return { ok: false, error: this.toError(e, g.sql) };
-    }
+    const r = this.execute(sql, LIMITS.displayRows);
+    if (!r.ok) return r;
+    const final = r.result;
     try {
       const viz =
         this.mode.kind === "mutation"
-          ? this.deleteStages(g.sql, final)
-          : computeStages(g.sql, this.exec, { maxRows: LIMITS.vizRows, final });
+          ? this.deleteStages(r.sql, final)
+          : computeStages(r.sql, this.exec, { maxRows: LIMITS.vizRows, final });
       return { ok: true, final, viz };
     } catch (e) {
       return {

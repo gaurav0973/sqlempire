@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CatchInput, TheoryInput, sortCatches, sortTheory } from "./question-rules";
+import { CatchInput, TheoryInput, parseQuestion, sortCatches, sortTheory } from "./question-rules";
 
 const ok = {
   topic: "keys",
@@ -67,5 +67,25 @@ describe("ordering", () => {
       { id: 4, lesson: "select", position: 1 },
     ];
     expect(sortCatches(rows, ["select", "where"]).map((r) => r.id)).toEqual([4, 3, 1, 2]);
+  });
+});
+
+describe("parseQuestion", () => {
+  const catchQ = {
+    lesson: "select",
+    kind: "trap",
+    question: "Does SELECT change the table?",
+    answer: "No. It only reads rows and returns a new result.",
+  };
+  it("picks the rules by kind", () => {
+    expect(parseQuestion("theory", ok, []).ok).toBe(true);
+    expect(parseQuestion("catches", catchQ, ["select"]).ok).toBe(true);
+    expect(parseQuestion("catches", ok, ["select"]).ok).toBe(false);
+  });
+  it("refuses a catch for a lesson that does not exist", () => {
+    expect(parseQuestion("catches", catchQ, ["joins"])).toEqual({
+      ok: false,
+      problems: ["There is no such lesson."],
+    });
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { Card, Notice, Stat, TD, TH, pct, Loading } from "./admin-ui";
-import { useAdminData } from "./use-admin-data";
+import { useJson } from "../use-json";
 
 interface Data {
   counts: { problems: number; lessons: number; tasks: number; theory: number; catches: number };
@@ -26,9 +26,9 @@ interface Data {
 
 type Sort = "id" | "submissions" | "rate" | "solvers";
 
-/** How the content is doing. The content itself is edited in the repo's content/ files. */
+/** How the content is doing. */
 export function ContentTab() {
-  const { data, error, loading } = useAdminData<Data>("/api/admin/content");
+  const { data, error, loading } = useJson<Data>("/api/admin/content");
   const [sort, setSort] = useState<Sort>("id");
   const problems = useMemo(() => {
     const rate = (p: Data["problems"][number]) =>
@@ -55,8 +55,9 @@ export function ContentTab() {
         <Stat label="Badges" value={data.badges.length} />
       </div>
       <p className="text-ink-muted text-sm">
-        Problems, lessons and questions are files in the repo (content/), checked on every build.
-        Change them there. This page shows how each one is doing.
+        Problems and lessons are files in the repo (content/), checked on every build: change them
+        there. Theory questions and catches are edited on the Questions tab. This page shows how
+        each one is doing.
       </p>
       <Card
         title="Problems"

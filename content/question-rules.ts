@@ -51,8 +51,25 @@ export const CatchInput = z.object({
 });
 export type CatchInput = z.infer<typeof CatchInput>;
 
-/** Readable problems from a failed parse, one line each, for the dashboard to show. */
-export const problems = (e: z.ZodError): string[] => e.issues.map((i) => i.message);
+export type Kind = "theory" | "catches";
+export const isKind = (k: unknown): k is Kind => k === "theory" || k === "catches";
+export type QuestionInput = TheoryInput | CatchInput;
+
+/**
+ * Check what was typed for a question of this kind. A catch must also name a lesson in `lessonSlugs`.
+ * The problems are readable lines, for the dashboard to show.
+ */
+export function parseQuestion(
+  kind: Kind,
+  body: unknown,
+  lessonSlugs: readonly string[],
+): { ok: true; data: QuestionInput } | { ok: false; problems: string[] } {
+  const r = (kind === "theory" ? TheoryInput : CatchInput).safeParse(body);
+  if (!r.success) return { ok: false, problems: r.error.issues.map((i) => i.message) };
+  if ("lesson" in r.data && !lessonSlugs.includes(r.data.lesson))
+    return { ok: false, problems: ["There is no such lesson."] };
+  return { ok: true, data: r.data };
+}
 
 /** Theory questions in reading order: the topic's place in THEORY_TOPICS, then position, then id. */
 export function sortTheory<T extends { id: number; topic: string; position: number }>(

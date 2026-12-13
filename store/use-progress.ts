@@ -34,8 +34,6 @@ interface ProgressStoreState {
   solve: (slug: string) => boolean;
   /** Record a passed lesson task. */
   completeTask: (lesson: string, task: number) => void;
-  setSettings: (s: Partial<ProgressState["settings"]>) => void;
-  reset: () => Promise<void>;
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -123,12 +121,6 @@ export const useProgress = create<ProgressStoreState>((set, get) => {
       const lessons = withTaskDone(s.lessons, lesson, task);
       if (lessons !== s.lessons)
         commit({ ...s, lessons, activity: bumpActivity(s.activity, localDay(), "tasks") }, true);
-    },
-    setSettings: (patch) =>
-      commit({ ...get().state, settings: { ...get().state.settings, ...patch } }, true),
-    async reset() {
-      await get().backend?.clear();
-      set({ state: emptyProgress() });
     },
   };
 });

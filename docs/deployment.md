@@ -25,7 +25,6 @@ See `.env.example`. Set these in the host for the **Production** environment:
 | `CLERK_SECRET_KEY` | Clerk, the production key (`sk_live_...`) | **Yes** |
 | `CLERK_WEBHOOK_SIGNING_SECRET` | Clerk, the webhook that deletes a person's data when they delete their account | **Yes** |
 | `DATABASE_URL` | Neon pooled connection string ([database.md](./database.md)) | **Yes** |
-| `NEXT_PUBLIC_PLAUSIBLE_DOMAIN`, `NEXT_PUBLIC_PLAUSIBLE_SRC` | Optional Plausible analytics, off unless the domain is set. No cookies | No |
 
 `NEXT_PUBLIC_*` values are read at build time, so redeploy after changing them. `.env.local` holds the
 development keys and is never committed. The Neon project has two branches: `production` (the default, used by the live site through `DATABASE_URL` in Vercel) and `development` (used by `.env.local` on your machine). A schema-only `development` branch has the tables but no rows and no migration history, so fill it with `npm run db:seed-questions`. Run `npm run db:migrate` only on a database that was set up with it, or it will try to create tables that already exist.

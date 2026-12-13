@@ -1,5 +1,6 @@
 import type { ProgressState } from "@/store/types";
 import { activeDaysIn, dayTotal, longestStreak } from "./streak";
+import { isLessonDone } from "@/store/rules";
 
 /**
  * Badges for the profile page, worked out from the progress a learner already has (solves, lesson tasks,
@@ -40,8 +41,8 @@ export function statsFor(
   const cleared = sectionIds.filter((s) =>
     problems.filter((p) => p.section === s).every((p) => state.problems[p.slug]?.solved),
   );
-  const lessonsDone = lessonSlugs.filter(
-    (slug, i) => (state.lessons[slug]?.length ?? 0) >= taskCounts[i]!,
+  const lessonsDone = lessonSlugs.filter((slug, i) =>
+    isLessonDone(state.lessons, slug, taskCounts[i]!),
   ).length;
   const days = Object.values(state.activity);
   return {

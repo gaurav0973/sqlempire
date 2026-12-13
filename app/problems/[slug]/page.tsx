@@ -1,12 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import {
-  getConcepts,
-  getProblem,
-  getSummaries,
-  loadProblems,
-  toPublicProblem,
-} from "@/content/loader";
+import { getProblem, loadProblems } from "@/content/loader";
+import { problemView } from "@/content/views";
 import { SECTIONS } from "@/content/schema";
 import { ProblemWorkspace } from "@/ui/problem/problem-workspace";
 
@@ -35,12 +30,9 @@ export async function generateMetadata({
 
 export default async function ProblemPage({ params }: PageProps<"/problems/[slug]">) {
   const { slug } = await params;
-  const problem = getProblem(slug);
-  if (!problem) notFound();
-  const all = getSummaries();
-  const i = all.findIndex((p) => p.slug === problem.slug);
-  const nav = { prev: all[i - 1], next: all[i + 1] };
-  const concepts = getConcepts(problem.concepts);
-  // Only the public shape goes to the browser: the solutions stay on the server, which checks answers.
-  return <ProblemWorkspace problem={toPublicProblem(problem)} concepts={concepts} nav={nav} />;
+  const view = problemView(slug);
+  if (!view) notFound();
+  const { problem, concepts, prev, next } = view;
+  const nav = { prev: prev ?? undefined, next: next ?? undefined };
+  return <ProblemWorkspace problem={problem} concepts={concepts} nav={nav} />;
 }

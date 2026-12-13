@@ -12,6 +12,7 @@ import {
   nextStep,
   nextUnsolved,
   solvedCount,
+  START,
   withTaskDone,
 } from "./rules";
 import { emptyProgress, PROGRESS_VERSION } from "./types";
@@ -65,9 +66,9 @@ describe("LocalProgressStore", () => {
     expect(s.kind).toBe("memory");
     expect(s.degradedReason).toBeTruthy();
     const p = emptyProgress();
-    p.settings.speed = 2;
+    p.problems.a = { solved: false, attempts: 2, hintsUsed: 0 };
     await s.save(p);
-    expect((await s.load()).settings.speed).toBe(2);
+    expect((await s.load()).problems.a!.attempts).toBe(2);
   });
 
   it("falls back to memory when the quota is exceeded", async () => {
@@ -75,11 +76,11 @@ describe("LocalProgressStore", () => {
     const s = new LocalProgressStore(st);
     st.quota = 10;
     const p = emptyProgress();
-    p.settings.speed = 3;
+    p.problems.a = { solved: false, attempts: 3, hintsUsed: 0 };
     await s.save(p);
     expect(s.kind).toBe("memory");
     expect(s.degradedReason).toMatch(/full/);
-    expect((await s.load()).settings.speed).toBe(3);
+    expect((await s.load()).problems.a!.attempts).toBe(3);
   });
 
   it("recovers from corrupt JSON", async () => {
@@ -94,20 +95,19 @@ describe("LocalProgressStore", () => {
     const s = new MemoryProgressStore();
     const p = emptyProgress();
     await s.save(p);
-    p.settings.speed = 4;
-    expect((await s.load()).settings.speed).toBe(1);
+    p.problems.a = { solved: false, attempts: 4, hintsUsed: 0 };
+    expect((await s.load()).problems).toEqual({});
   });
 });
 
 describe("migrate", () => {
-  it("drops progress from the old levels curriculum but keeps the speed setting", () => {
+  it("drops progress from the old levels curriculum", () => {
     const m = migrate({
       version: 2,
       xp: 300,
       levels: { "1": { completed: true } },
-      settings: { speed: 2 },
     });
-    expect(m).toEqual({ ...emptyProgress(), settings: { speed: 2 } });
+    expect(m).toEqual(emptyProgress());
     expect(migrate({ completed: [1] })).toEqual(emptyProgress());
   });
   it("sanitises bad values", () => {
@@ -118,7 +118,6 @@ describe("migrate", () => {
         junk: "x",
         "Bad Key": { solved: true },
       },
-      settings: { speed: 100 },
     });
     expect(m.problems["big-countries"]).toEqual({
       solved: true,
@@ -129,7 +128,6 @@ describe("migrate", () => {
     });
     expect(m.problems.junk).toBeUndefined();
     expect(m.problems["Bad Key"]).toBeUndefined();
-    expect(m.settings.speed).toBe(4);
   });
   it("resets data from a newer version or garbage", () => {
     expect(migrate({ version: 99 })).toEqual(emptyProgress());
@@ -173,8 +171,8 @@ describe("lesson progress", () => {
     expect(isLessonDone({ select: [0, 1, 2] }, "select", 3)).toBe(true);
   });
   it("adds an empty lesson list when migrating from version 3", () => {
-    const m = migrate({ version: 3, problems: {}, settings: { speed: 2 } });
-    expect(m).toEqual({ ...emptyProgress(), settings: { speed: 2 } });
+    const m = migrate({ version: 3, problems: {} });
+    expect(m).toEqual(emptyProgress());
   });
   it("drops malformed lesson data when loading", () => {
     const m = migrate({
@@ -198,35 +196,40 @@ describe("lesson progress", () => {
 });
 
 describe("nextStep", () => {
-  const lessons = [{ slug: "a" }, { slug: "b" }, { slug: "c" }];
+  const lessons = ["a", "b", "c"].map((slug) => ({ slug, title: `${slug.toUpperCase()}: more` }));
   const counts = [2, 2, 2];
-  const probs = ["p1", "p2"];
+  const probs = ["p1", "p2"].map((slug) => ({ slug, title: slug.toUpperCase() }));
   const solved = { solved: true, attempts: 1, hintsUsed: 0 };
   const go = (st: {
     problems?: Record<string, typeof solved>;
     lessons?: Record<string, number[]>;
   }) =>
     nextStep(lessons, counts, probs, { problems: st.problems ?? {}, lessons: st.lessons ?? {} });
+  const lesson = (slug: string) => ({
+    href: `/learn/${slug}`,
+    label: `Continue: ${slug.toUpperCase()}`,
+  });
+  const problem = { href: "/problems/p2", label: "Continue: P2" };
 
   it("sends a new learner to the start", () => {
-    expect(go({})).toEqual({ kind: "start" });
+    expect(go({})).toEqual(START);
   });
   it("resumes a lesson that is half done before the first unfinished one", () => {
-    expect(go({ lessons: { a: [0, 1], c: [0] } })).toEqual({ kind: "lesson", index: 2 });
+    expect(go({ lessons: { a: [0, 1], c: [0] } })).toEqual(lesson("c"));
   });
   it("goes to the first unfinished lesson when none is half done", () => {
-    expect(go({ lessons: { a: [0, 1] } })).toEqual({ kind: "lesson", index: 1 });
+    expect(go({ lessons: { a: [0, 1] } })).toEqual(lesson("b"));
   });
   it("goes to the next unsolved problem once every lesson is done", () => {
     const all = { a: [0, 1], b: [0, 1], c: [0, 1] };
-    expect(go({ lessons: all, problems: { p1: solved } })).toEqual({ kind: "problem", slug: "p2" });
+    expect(go({ lessons: all, problems: { p1: solved } })).toEqual(problem);
   });
   it("sends a learner with only solved problems to the next unsolved one", () => {
-    expect(go({ problems: { p1: solved } })).toEqual({ kind: "problem", slug: "p2" });
+    expect(go({ problems: { p1: solved } })).toEqual(problem);
   });
   it("goes back to the start when everything is solved", () => {
     const all = { a: [0, 1], b: [0, 1], c: [0, 1] };
-    expect(go({ lessons: all, problems: { p1: solved, p2: solved } })).toEqual({ kind: "start" });
+    expect(go({ lessons: all, problems: { p1: solved, p2: solved } })).toEqual(START);
   });
 });
 
@@ -236,13 +239,11 @@ describe("daily activity", () => {
       version: 4,
       problems: { a: { solved: true, attempts: 1, hintsUsed: 0 } },
       lessons: { x: [0] },
-      settings: { speed: 2 },
     };
     const m = migrate(old);
     expect(m.version).toBe(PROGRESS_VERSION);
     expect(m.activity).toEqual({});
     expect(m.problems.a!.solved).toBe(true);
-    expect(m.settings.speed).toBe(2);
   });
 
   it("repairs bad activity entries", () => {

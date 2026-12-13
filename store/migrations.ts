@@ -7,16 +7,14 @@ const isObj = (x: unknown): x is AnyRecord =>
   typeof x === "object" && x !== null && !Array.isArray(x);
 const num = (x: unknown, fallback: number) =>
   typeof x === "number" && Number.isFinite(x) ? x : fallback;
-const speedOf = (d: AnyRecord) => (isObj(d.settings) ? num(d.settings.speed, 1) : 1);
 
 /**
  * Ordered migrations: `migrations[n]` upgrades data from version n to n+1.
- * v1 and v2 tracked the earlier "levels" curriculum, which no longer exists, so their progress can't
- * be carried over; only the visualizer speed setting survives.
+ * v1 and v2 tracked the earlier "levels" curriculum, which no longer exists, so nothing is carried over.
  */
 const migrations: Record<number, (data: AnyRecord) => AnyRecord> = {
-  1: (d) => ({ version: 2, settings: { speed: speedOf(d) } }),
-  2: (d) => ({ ...emptyProgress(), version: 3, settings: { speed: speedOf(d) } }),
+  1: () => ({ version: 2 }),
+  2: () => ({ ...emptyProgress(), version: 3 }),
   // v4 adds lesson progress, which used to live in its own localStorage key.
   3: (d) => ({ ...d, version: 4, lessons: {} }),
   // v5 adds the day-by-day activity behind streaks and the profile graph.
@@ -57,7 +55,6 @@ function sanitize(d: AnyRecord): ProgressState {
     problems,
     lessons: cleanLessons(d.lessons),
     activity: cleanActivity(d.activity),
-    settings: { speed: Math.max(0.25, Math.min(4, speedOf(d))) },
   };
 }
 

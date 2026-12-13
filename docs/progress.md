@@ -6,12 +6,12 @@ account copy up to date. How that works is in [database.md](./database.md).
 
 | Key | Store | What it holds |
 | --- | --- | --- |
-| `sqlempire:progress` | `store/use-progress.ts` through the `ProgressStore` interface | Per problem: solved, attempts, hints used, last query. Per lesson: the tasks passed. Per day: submissions, solves and tasks. The visualizer speed |
+| `sqlempire:progress` | `store/use-progress.ts` through the `ProgressStore` interface | Per problem: solved, attempts, hints used, last query. Per lesson: the tasks passed. Per day: submissions, solves and tasks. |
 | `sqlempire:owner` | `ui/progress-sync.tsx` | Which account this browser's progress belongs to, so a second person never inherits it |
 | `sqlempire:layout` | `store/use-layout.ts` | Panel widths and folds (a device preference, not progress) |
 | `chaiui-theme` | `ui/chai/theme-provider.tsx` | Light or dark (a device preference) |
 
-Layout, theme and speed are never sent to the account.
+Layout and theme are never sent to the account.
 
 ## Progress (problems, lessons and days)
 
@@ -26,7 +26,7 @@ Layout, theme and speed are never sent to the account.
   profile graph ([profile.md](./profile.md)).
 - One way to load it: call `useHydrateProgress()` in any component that reads progress.
 - Versioned with migrations (`store/migrations.ts`), version 5 today (v5 added `activity`). Empire-era
-  progress is dropped, keeping only settings. Lesson progress was once its own key, `sqlempire:learn`: it is
+  progress is dropped. Lesson progress was once its own key, `sqlempire:learn`: it is
   read once from there when the main blob has none. Corrupt data is set aside under
   `sqlempire:progress:corrupt`.
 - The rules (hint cap, first solve, task done, activity bump, next unsolved) are pure functions in

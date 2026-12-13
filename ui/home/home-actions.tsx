@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { lessonTopic, type LessonSummary, type ProblemSummary } from "@/content/schema";
-import { nextStep } from "@/store/rules";
+import { type LessonSummary, type ProblemSummary } from "@/content/schema";
+import { nextStep, START } from "@/store/rules";
 import { useHydrateProgress, useProgress } from "@/store/use-progress";
 import { buttonClass } from "../button-class";
 import { ArrowUpRight } from "../icons";
@@ -25,22 +25,7 @@ export function HomeActions({
   useHydrateProgress();
 
   // Before progress loads (and on the server) everyone is a first-time visitor.
-  const step = hydrated
-    ? nextStep(
-        lessons,
-        taskCounts,
-        problems.map((p) => p.slug),
-        state,
-      )
-    : ({ kind: "start" } as const);
-  let main = { href: "/learn", label: "Start learning" };
-  if (step.kind === "lesson") {
-    const lesson = lessons[step.index]!;
-    main = { href: `/learn/${lesson.slug}`, label: `Continue: ${lessonTopic(lesson)}` };
-  } else if (step.kind === "problem") {
-    const problem = problems.find((p) => p.slug === step.slug)!;
-    main = { href: `/problems/${problem.slug}`, label: `Continue: ${problem.title}` };
-  }
+  const main = hydrated ? nextStep(lessons, taskCounts, problems, state) : START;
 
   return (
     <div className="mt-4 flex flex-wrap items-center gap-4">

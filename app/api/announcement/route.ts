@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { unstable_cache } from "next/cache";
-import { getAnnouncement } from "@/db/admin";
+import { ANNOUNCEMENT_TAG, getAnnouncement } from "@/db/announcement";
 
-export const ANNOUNCEMENT_TAG = "announcement";
 const cached = unstable_cache(getAnnouncement, ["announcement"], {
   tags: [ANNOUNCEMENT_TAG],
   revalidate: 300,

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Button } from "../primitives";
 import { Card, Notice, Loading } from "./admin-ui";
-import { sendAdmin, useAdminData } from "./use-admin-data";
+import { sendJson, useJson } from "../use-json";
 
 interface Data {
   announcement: { text: string; enabled: boolean };
@@ -10,7 +10,7 @@ interface Data {
 
 /** Things an admin can change on the live site without a deploy. For now: a message at the top of every page. */
 export function SiteTab() {
-  const { data, error, loading } = useAdminData<Data>("/api/admin/settings");
+  const { data, error, loading } = useJson<Data>("/api/admin/settings");
   if (error) return <Notice tone="error">Could not load settings ({error}).</Notice>;
   if (loading || !data) return <Loading />;
   return <Announcement initial={data.announcement} />;
@@ -25,7 +25,8 @@ function Announcement({ initial }: { initial: { text: string; enabled: boolean }
   const save = async () => {
     setSaving(true);
     setMsg(null);
-    const err = await sendAdmin("/api/admin/settings", "PUT", { text, enabled });
+    const sent = await sendJson("/api/admin/settings", "PUT", { text, enabled });
+    const err = sent.ok ? null : sent.error;
     setSaving(false);
     setMsg(
       err

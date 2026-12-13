@@ -8,7 +8,6 @@ import {
   dailyActivity,
   lessonTaskProgress,
   problemProgress,
-  siteSettings,
   submissions,
   userBadges,
   users,
@@ -377,36 +376,7 @@ export async function systemInfo(): Promise<SystemInfo> {
   };
 }
 
-// ---------- settings and audit ----------
-
-export interface Announcement {
-  text: string;
-  enabled: boolean;
-}
-
-const ANNOUNCEMENT = "announcement";
-
-export async function getAnnouncement(): Promise<Announcement> {
-  const [row] = await getDb().select().from(siteSettings).where(eq(siteSettings.key, ANNOUNCEMENT));
-  if (!row) return { text: "", enabled: false };
-  try {
-    const v = JSON.parse(row.value) as Partial<Announcement>;
-    return { text: String(v.text ?? ""), enabled: Boolean(v.enabled) };
-  } catch {
-    return { text: "", enabled: false };
-  }
-}
-
-export async function setAnnouncement(a: Announcement, adminId: string): Promise<void> {
-  const value = JSON.stringify(a);
-  await getDb()
-    .insert(siteSettings)
-    .values({ key: ANNOUNCEMENT, value, updatedBy: adminId })
-    .onConflictDoUpdate({
-      target: siteSettings.key,
-      set: { value, updatedBy: adminId, updatedAt: sql`now()` },
-    });
-}
+// ---------- audit ----------
 
 export async function logAdmin(
   adminId: string,

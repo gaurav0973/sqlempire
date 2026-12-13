@@ -162,11 +162,6 @@ export function toPublicProblem(p: Problem): PublicProblem {
   return out as PublicProblem;
 }
 
-export function getPublicProblem(slug: string): PublicProblem | undefined {
-  const p = getProblem(slug);
-  return p && toPublicProblem(p);
-}
-
 export function toSummary(p: Problem): ProblemSummary {
   const { id, slug, title, leetcodeId, section, difficulty, concepts } = p;
   return { id, slug, title, leetcodeId, section, difficulty, concepts };
@@ -212,11 +207,6 @@ export function toPublicLesson(l: Lesson): PublicLesson {
   };
 }
 
-export function getPublicLesson(slug: string): PublicLesson | undefined {
-  const l = getLesson(slug);
-  return l && toPublicLesson(l);
-}
-
 /** How many tasks each lesson has, in lesson order. */
 export const getTaskCounts = (): number[] => loadLessons().map((l) => l.tasks.length);
 
@@ -258,10 +248,6 @@ export function loadInterview(file = INTERVIEW_FILE): InterviewQuestion[] {
   if (errors.length) throw new ContentError(`Invalid interview content:\n${errors.join("\n")}`);
   if (file === INTERVIEW_FILE) interviewCache = parsed.data;
   return parsed.data;
-}
-
-export function getInterviewFor(lessonSlug: string): InterviewQuestion[] {
-  return loadInterview().filter((q) => q.lesson === lessonSlug);
 }
 
 let theoryCache: TheoryQuestion[] | undefined;

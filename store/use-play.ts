@@ -28,7 +28,6 @@ interface PlayState {
   busy: null | "run" | "check";
   final: ResultSet | null;
   viz: Viz | null;
-  ms: number | null;
   error: FriendlyError | null;
   verdict: Verdict | null;
   /** The last run silently matched the expected answer. */
@@ -37,8 +36,6 @@ interface PlayState {
   highlight: Range | null;
   /** Set right after a correct submission; `first` is true on the first solve. */
   solved: { first: boolean } | null;
-  /** Bumped on every run, so the visualizer restarts even for identical results. */
-  runId: number;
   /** Live preview: why the picture is not following the editor right now (half-typed SQL, etc.). */
   previewNote: string | null;
 
@@ -49,7 +46,6 @@ interface PlayState {
   /** Re-draw the visualization for the current SQL without checking it. Keeps the last good picture. */
   preview: () => Promise<void>;
   submit: (problem: Playable) => Promise<void>;
-  dismissSolved: () => void;
 }
 
 const schemaOf = (p: Playable): SchemaInfo => ({
@@ -65,14 +61,12 @@ export const usePlay = create<PlayState>((set, get) => ({
   busy: null,
   final: null,
   viz: null,
-  ms: null,
   error: null,
   verdict: null,
   looksRight: false,
   lint: [],
   highlight: null,
   solved: null,
-  runId: 0,
   previewNote: null,
 
   init(problem, sql) {
@@ -90,7 +84,6 @@ export const usePlay = create<PlayState>((set, get) => ({
       busy: null,
       final: null,
       viz: null,
-      ms: null,
       error: null,
       verdict: null,
       looksRight: false,
@@ -126,7 +119,6 @@ export const usePlay = create<PlayState>((set, get) => ({
     if (get().busy) return;
     set({ busy: "run", error: null, lint: lintQuery(sql, schemaOf(problem)) });
     const engine = getEngine();
-    const t0 = performance.now();
     const out = await engine.visualize(sql);
     if (!out.ok) {
       set({
@@ -139,13 +131,7 @@ export const usePlay = create<PlayState>((set, get) => ({
       });
       return;
     }
-    set({
-      busy: null,
-      final: out.final,
-      viz: out.viz,
-      ms: Math.round(performance.now() - t0),
-      runId: get().runId + 1,
-    });
+    set({ busy: null, final: out.final, viz: out.viz });
     // Quiet check on the server (saves nothing) so we can nudge the learner to submit. The run is already
     // on screen; the nudge appears when the answer comes back, unless the query has changed meanwhile.
     if (!problem.check) return;
@@ -174,6 +160,4 @@ export const usePlay = create<PlayState>((set, get) => ({
       looksRight: out.verdict.pass,
     });
   },
-
-  dismissSolved: () => set({ solved: null }),
 }));

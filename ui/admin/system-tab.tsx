@@ -1,6 +1,6 @@
 "use client";
 import { Card, Notice, Stat, TD, TH, fmtDate, Loading } from "./admin-ui";
-import { useAdminData } from "./use-admin-data";
+import { useJson } from "../use-json";
 
 interface Data {
   tables: { name: string; rows: number }[];
@@ -26,7 +26,7 @@ const uptime = (s: number) =>
     : `${Math.floor(s / 60)} min`;
 
 export function SystemTab() {
-  const { data, error, loading } = useAdminData<Data>("/api/admin/system");
+  const { data, error, loading } = useJson<Data>("/api/admin/system");
   if (error) return <Notice tone="error">Could not load system details ({error}).</Notice>;
   if (loading || !data) return <Loading />;
   return (

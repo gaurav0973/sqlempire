@@ -28,7 +28,6 @@ export interface ProgressState {
   lessons: Record<string, number[]>;
   /** Keyed by local day, "YYYY-MM-DD". One small entry per day the learner was active. */
   activity: Record<string, DayActivity>;
-  settings: { speed: number };
 }
 
 export function emptyProgress(): ProgressState {
@@ -37,7 +36,6 @@ export function emptyProgress(): ProgressState {
     problems: {},
     lessons: {},
     activity: {},
-    settings: { speed: 1 },
   };
 }
 

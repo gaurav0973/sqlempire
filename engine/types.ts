@@ -70,6 +70,5 @@ export const LIMITS = {
   /** Rows used by each visualizer stage. */
   vizRows: 200,
   /** Watchdog timeouts (ms), enforced on the main thread. */
-  runTimeoutMs: 4000,
   vizTimeoutMs: 8000,
 } as const;

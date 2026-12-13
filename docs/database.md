@@ -14,7 +14,7 @@ the one the screens read, so the site works the same offline and never waits on 
 | Every submission (query, verdict, time) | **Database** | The Submissions tab, and a history that is not just counters |
 | What they did each day (submissions, solves, lesson tasks) | **Database**, mirrored in the browser | Streaks and the profile graph |
 | Badges earned, with the date | **Database** | A badge is never taken away, even if the rules change |
-| Layout, theme, playback speed | The browser only | Belongs to a device, not a person |
+| Layout, theme | The browser only | Belongs to a device, not a person |
 | Name, email, password, sign-in methods | Clerk | Identity is Clerk's; the database stores only its user id |
 
 ## Schema (`db/schema.ts`)

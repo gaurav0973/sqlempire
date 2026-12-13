@@ -1,4 +1,5 @@
 /** Pure progress rules. */
+import { lessonTopic } from "@/content/schema";
 import type { ProblemProgress, ProgressState } from "./types";
 
 /** The most hints a problem has. */
@@ -56,8 +57,11 @@ export function bumpActivity(
 export const isLessonDone = (lessons: ProgressState["lessons"], slug: string, tasks: number) =>
   (lessons[slug]?.length ?? 0) >= tasks;
 
-export type NextStep =
-  { kind: "start" } | { kind: "lesson"; index: number } | { kind: "problem"; slug: string };
+/** A button's destination and words. */
+export interface NextStep {
+  href: string;
+  label: string;
+}
 
 /**
  * Where the learner should go next. A lesson that is half done comes first, then the first lesson not
@@ -65,19 +69,26 @@ export type NextStep =
  * problem is solved yet. A learner with no progress is sent to the start.
  */
 export function nextStep(
-  lessons: { slug: string }[],
+  lessons: { slug: string; title: string }[],
   taskCounts: number[],
-  problemSlugs: string[],
+  problems: { slug: string; title: string }[],
   state: Pick<ProgressState, "problems" | "lessons">,
 ): NextStep {
   const unfinished = lessons.map((l, i) => !isLessonDone(state.lessons, l.slug, taskCounts[i]!));
   const half = lessons.findIndex(
     (l, i) => unfinished[i] && (state.lessons[l.slug]?.length ?? 0) > 0,
   );
-  const index = half >= 0 ? half : unfinished.indexOf(true);
-  if (Object.keys(state.lessons).length > 0 && index >= 0) return { kind: "lesson", index };
-  const solved = solvedCount(problemSlugs, state);
-  const slug = nextUnsolved(problemSlugs, state);
-  if (solved > 0 && slug && solved < problemSlugs.length) return { kind: "problem", slug };
-  return { kind: "start" };
+  const lesson = lessons[half >= 0 ? half : unfinished.indexOf(true)];
+  if (Object.keys(state.lessons).length > 0 && lesson)
+    return { href: `/learn/${lesson.slug}`, label: `Continue: ${lessonTopic(lesson)}` };
+  const slugs = problems.map((p) => p.slug);
+  const solved = solvedCount(slugs, state);
+  const slug = nextUnsolved(slugs, state);
+  if (solved > 0 && solved < slugs.length) {
+    const problem = problems.find((p) => p.slug === slug)!;
+    return { href: `/problems/${problem.slug}`, label: `Continue: ${problem.title}` };
+  }
+  return START;
 }
+
+export const START: NextStep = { href: "/learn", label: "Start learning" };

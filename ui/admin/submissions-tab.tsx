@@ -4,7 +4,7 @@ import { Button } from "../primitives";
 import { CodeBlock } from "../code-text";
 import { Card, ConfirmButton, Notice, PersonCell, fmtDate, Loading } from "./admin-ui";
 import type { PersonInfo } from "./users-tab";
-import { sendAdmin, useAdminData } from "./use-admin-data";
+import { sendJson, useJson } from "../use-json";
 
 interface Row {
   id: number;
@@ -28,7 +28,7 @@ export function SubmissionsTab() {
   const [open, setOpen] = useState<number | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const url = `/api/admin/submissions?limit=30&pass=${pass}${appliedSlug ? `&slug=${encodeURIComponent(appliedSlug)}` : ""}${before ? `&before=${before}` : ""}`;
-  const { data, error, loading, reload } = useAdminData<{ submissions: Row[] }>(url);
+  const { data, error, loading, reload } = useJson<{ submissions: Row[] }>(url);
   const rows = data?.submissions ?? [];
 
   return (
@@ -112,7 +112,8 @@ export function SubmissionsTab() {
                     question="Delete it for good?"
                     yes="Yes, delete"
                     onConfirm={async () => {
-                      const err = await sendAdmin(`/api/admin/submissions?id=${s.id}`, "DELETE");
+                      const sent = await sendJson(`/api/admin/submissions?id=${s.id}`, "DELETE");
+                      const err = sent.ok ? null : sent.error;
                       setMsg(err ? `Did not work (${err}).` : "Submission deleted.");
                       if (!err) reload();
                     }}

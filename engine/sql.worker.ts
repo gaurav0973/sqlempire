@@ -33,14 +33,8 @@ const api = {
     session = new LevelSession(SQL, tables, mode);
     sessionKey = key;
   },
-  run(sql: string) {
-    return current().run(sql);
-  },
   visualize(sql: string) {
     return current().visualize(sql);
-  },
-  ping() {
-    return "pong" as const;
   },
 };
 

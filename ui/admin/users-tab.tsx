@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { Button } from "../primitives";
 import { Card, Notice, PersonCell, TD, TH, fmtDate, Loading } from "./admin-ui";
-import { useAdminData } from "./use-admin-data";
+import { useJson } from "../use-json";
 import { UserPanel } from "./user-panel";
 
 export interface PersonInfo {
@@ -40,7 +40,7 @@ export function UsersTab({ selfId }: { selfId: string }) {
   const [page, setPage] = useState(0);
   const [open, setOpen] = useState<string | null>(null);
   const url = `/api/admin/users?page=${page}${applied ? `&q=${encodeURIComponent(applied)}` : ""}`;
-  const { data, error, loading, reload } = useAdminData<Data>(url);
+  const { data, error, loading, reload } = useJson<Data>(url);
 
   const sorted = useMemo(
     () =>

@@ -4,7 +4,7 @@ import { Button } from "../primitives";
 import { Plus, Refresh } from "../icons";
 import { useAdminGo } from "./admin-nav";
 import { Card, Loading, Notice, Segmented, Stat, fmtDay, pct } from "./admin-ui";
-import { useAdminData } from "./use-admin-data";
+import { useJson } from "../use-json";
 
 interface Row {
   slug: string;
@@ -257,7 +257,7 @@ function Verdicts({ rows }: { rows: Data["verdicts"] }) {
 
 export function OverviewTab() {
   const go = useAdminGo();
-  const { data, error, loading, reload } = useAdminData<Data>("/api/admin/overview");
+  const { data, error, loading, reload } = useJson<Data>("/api/admin/overview");
   const [range, setRange] = useState<"7" | "14" | "30">("30");
 
   if (error) return <Notice tone="error">Could not load the overview ({error}).</Notice>;

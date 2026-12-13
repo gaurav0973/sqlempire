@@ -75,7 +75,6 @@ const identifier = z
   .regex(/^[A-Za-z_][A-Za-z0-9_]*$/, "use letters, digits and underscores");
 
 export const SqlValueSchema = z.union([z.string(), z.number(), z.null()]);
-export type SqlValue = z.infer<typeof SqlValueSchema>;
 
 export const ColumnSchema = z.object({
   name: identifier,
@@ -85,7 +84,6 @@ export const ColumnSchema = z.object({
   references: z.object({ table: identifier, column: identifier }).optional(),
   description: z.string().optional(),
 });
-export type Column = z.infer<typeof ColumnSchema>;
 
 export const TableSchema = z
   .object({
@@ -308,7 +306,6 @@ export const THEORY_TOPICS = [
   { slug: "analytics", title: "Analytics and NoSQL" },
   { slug: "security", title: "Security" },
 ] as const;
-export type TheoryTopic = (typeof THEORY_TOPICS)[number];
 
 export const TheoryQuestionSchema = z.object({
   id: z.number().int().min(1),

@@ -1,14 +1,15 @@
 # The API
 
 Everything the browser reads or saves goes through `app/api`. Pages are still rendered on the server from the
-same data layer (`content/loader.ts`, `db/progress.ts`), so they never fetch their own API; a client that is
+same data layer (`content/views.ts`, `db/progress.ts`), so they never fetch their own API; a client that is
 not this site (a mobile app, a script) gets exactly what the pages show.
 
 Every route except the Clerk webhook needs a signed-in user: the proxy answers a signed-out call with 401
-and each handler checks again. The user id always comes from the session, never from the request. Shared
-helpers (JSON answers, 401, errors, content caching) are in `lib/http.ts`.
+and each handler checks again. The user id always comes from the session, never from the request. A
+handler is wrapped in `userRoute`, `publicRoute` (`lib/http.ts`) or `adminRoute` (`lib/admin-server.ts`):
+the wrapper checks the caller and turns errors into answers, and the handler says `refuse(status, code)`.
 
-## Content (from the files in `content/`, never the database)
+## Content (from the files in `content/`; theory and catches from the database)
 
 Cached privately for 5 minutes with an ETag, since content changes only with a deploy.
 

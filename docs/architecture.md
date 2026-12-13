@@ -25,7 +25,7 @@ flowchart LR
 
 | Path | Responsibility |
 | --- | --- |
-| `content/` | The data and its rules: problem, lesson and glossary JSON, the seed files for theory and catches, `question-rules.ts` and `questions.ts` (the cached readers), the Zod schema, the loader, homepage copy (`home.ts`), table helpers (`tables.ts`) |
+| `content/` | The data and its rules: problem, lesson and glossary JSON, the seed files for theory and catches, `question-rules.ts` and `questions.ts` (the cached readers), `views.ts` (what a problem or lesson page shows), the Zod schema, the loader, homepage copy (`home.ts`), table helpers (`tables.ts`) |
 | `engine/` | Running SQL: worker, client with watchdog, guard, session, validator, friendly errors ([engine.md](./engine.md)) |
 | `visualizer/` | Clause parser, stage computation, the canvas flow model ([visualizer.md](./visualizer.md)) |
 | `store/` | Saved progress and the page stores ([progress.md](./progress.md)) |
@@ -38,7 +38,7 @@ flowchart LR
 | `ui/profile/` | The profile page and the activity graph ([profile.md](./profile.md)) |
 | `ui/home/` | Homepage sections, demo and hero buttons ([homepage.md](./homepage.md)) |
 | `ui/chai/` | ChaiUI theme pieces, registry components (`ui/`) and landing blocks (`blocks/`) ([design.md](./design.md)) |
-| `ui/` (root) | Small shared pieces: primitives, icons, editor, editor-styled text (`code-text`), result table, errors, verdict |
+| `ui/` (root) | Small shared pieces: `use-json` (reads and writes to the API), primitives, icons, editor, editor-styled text (`code-text`), result table, errors, verdict |
 | `app/` | Routes only: `/`, `/learn`, `/learn/[slug]`, `/problems`, `/problems/[slug]`, `/interview`, `/theory`, `/profile`, `/dashboard` (admins only), `/sign-in`, `/sign-up`, `robots.txt` and `sitemap.xml`, the API (`/api/progress`, `/api/content/[kind]`, `/api/admin/*`, `/api/visit`, `/api/announcement`), the icons and manifest, error and not-found |
 | `lib/` | Pure shared logic with no framework: progress merge and diff (`progress-sync`), streaks (`streak`), small helpers |
 | `db/` | The database: Drizzle schema, lazy Neon client, queries, row mappers ([database.md](./database.md)). Server only |

@@ -1,40 +1,44 @@
 import "server-only";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { headers } from "next/headers";
-import { NextResponse } from "next/server";
 import { isAdminMetadata } from "./admin-role";
-import { json } from "./http";
+import { refuse, route } from "./http";
 
-/**
- * The signed-in admin's id, or a response to return. Asks Clerk for the user every time, so removing the
- * role takes effect within 30 seconds. A signed-out call is 401; a signed-in person who is not an admin gets a 404,
- * so the dashboard's API does not announce itself.
- */
 /** Who was an admin a moment ago, so a screen that makes several requests asks Clerk once, not every time. */
 const recent = new Map<string, number>();
 const REMEMBER_MS = 30_000;
 
-export async function requireAdmin(): Promise<{ adminId: string } | { response: NextResponse }> {
+/**
+ * The signed-in admin's id. A yes from Clerk is remembered for 30 seconds, so
+ * removing the role takes effect within that. A signed-out call is 401; a signed-in person who is not an
+ * admin gets a 404, so the dashboard's API does not announce itself.
+ */
+async function signedInAdmin(): Promise<string> {
   const { userId } = await auth();
-  if (!userId) return { response: json({ error: "unauthorized" }, 401) };
+  if (!userId) throw refuse(401, "unauthorized");
   // The browser says where a request came from. Another site's page cannot make an admin act here.
   const origin = (await headers()).get("sec-fetch-site");
-  if (origin && origin !== "same-origin" && origin !== "none")
-    return { response: json({ error: "forbidden" }, 403) };
-  if ((recent.get(userId) ?? 0) > Date.now()) return { adminId: userId };
+  if (origin && origin !== "same-origin" && origin !== "none") throw refuse(403, "forbidden");
+  if ((recent.get(userId) ?? 0) > Date.now()) return userId;
   try {
     const user = await (await clerkClient()).users.getUser(userId);
     if (isAdminMetadata(user.publicMetadata)) {
       recent.set(userId, Date.now() + REMEMBER_MS);
-      return { adminId: userId };
+      return userId;
     }
     recent.delete(userId);
   } catch (e) {
     console.error("admin check", e instanceof Error ? e.message : e);
-    return { response: json({ error: "server_error" }, 500) };
+    throw refuse(500, "server_error");
   }
-  return { response: json({ error: "not_found" }, 404) };
+  throw refuse(404, "not_found");
 }
+
+/** A route for the dashboard: only an admin reaches the handler. */
+export const adminRoute = <C>(
+  where: string,
+  handler: (request: Request, context: C, adminId: string) => Promise<Response>,
+) => route(where, signedInAdmin, handler);
 
 export interface Person {
   id: string;

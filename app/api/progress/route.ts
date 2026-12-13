@@ -1,6 +1,6 @@
 import known from "@/content/generated/slugs.json";
 import { clearProgress, loadProgress, saveDelta } from "@/db/progress";
-import { failed, json, noContent, readJson, requireUser } from "@/lib/http";
+import { json, noContent, readBody, userRoute } from "@/lib/http";
 import { badActivity, DeltaSchema, MAX_BODY_BYTES, unknownContent } from "@/lib/progress-sync";
 
 /**
@@ -9,44 +9,22 @@ import { badActivity, DeltaSchema, MAX_BODY_BYTES, unknownContent } from "@/lib/
  * PATCH saves what the browser changed (query, attempts, hints, daily counts). It cannot mark a problem
  * solved or a lesson task passed: only the check routes do that, after checking the answer on the server.
  */
-export async function GET() {
-  const user = await requireUser();
-  if ("response" in user) return user.response;
-  try {
-    return json(await loadProgress(user.userId));
-  } catch (e) {
-    return failed(e, "progress api");
-  }
-}
+export const GET = userRoute("progress api", async (_, _context: unknown, userId) => {
+  return json(await loadProgress(userId));
+});
 
-export async function PATCH(request: Request) {
-  const user = await requireUser();
-  if ("response" in user) return user.response;
-
-  const read = await readJson(request, MAX_BODY_BYTES);
-  if ("response" in read) return read.response;
-  const parsed = DeltaSchema.safeParse(read.body);
-  if (!parsed.success) return json({ error: "invalid_body" }, 400);
-  const unknown = unknownContent(parsed.data, known);
+export const PATCH = userRoute("progress api", async (request, _context: unknown, userId) => {
+  const parsed = await readBody(request, MAX_BODY_BYTES, DeltaSchema);
+  const unknown = unknownContent(parsed, known);
   if (unknown) return json({ error: "unknown_content", detail: unknown }, 400);
-  const implausible = badActivity(parsed.data);
+  const implausible = badActivity(parsed);
   if (implausible) return json({ error: "invalid_activity", detail: implausible }, 400);
 
-  try {
-    await saveDelta(user.userId, parsed.data);
-    return noContent();
-  } catch (e) {
-    return failed(e, "progress api");
-  }
-}
+  await saveDelta(userId, parsed);
+  return noContent();
+});
 
-export async function DELETE() {
-  const user = await requireUser();
-  if ("response" in user) return user.response;
-  try {
-    await clearProgress(user.userId);
-    return noContent();
-  } catch (e) {
-    return failed(e, "progress api");
-  }
-}
+export const DELETE = userRoute("progress api", async (_, _context: unknown, userId) => {
+  await clearProgress(userId);
+  return noContent();
+});
